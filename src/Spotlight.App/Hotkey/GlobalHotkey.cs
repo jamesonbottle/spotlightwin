@@ -1,8 +1,9 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Spotlight.App.Options;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.Input.KeyboardAndMouse;
-using Windows.Win32.UI.Shell;
 
 namespace Spotlight.App.Hotkeys;
 
@@ -13,14 +14,14 @@ internal sealed class GlobalHotkey : IDisposable
 
     private readonly HWND _window;
 
-    // Held so the native side never calls a collected delegate.
-    private readonly SUBCLASSPROC _procedure;
+    // Lets the static window procedure find this instance.
+    private GCHandle _self;
 
     public unsafe GlobalHotkey(HWND window, HotkeyOptions options)
     {
         _window = window;
-        _procedure = Procedure;
-        PInvoke.SetWindowSubclass(window, _procedure, Id, 0);
+        _self = GCHandle.Alloc(this);
+        PInvoke.SetWindowSubclass(window, &Procedure, Id, (nuint)GCHandle.ToIntPtr(_self));
         IsRegistered = TryRegister(options.Primary) || TryRegister(options.Fallback);
     }
 
@@ -28,10 +29,14 @@ internal sealed class GlobalHotkey : IDisposable
 
     public bool IsRegistered { get; }
 
-    public void Dispose()
+    public unsafe void Dispose()
     {
-        PInvoke.UnregisterHotKey(_window, Id);
-        PInvoke.RemoveWindowSubclass(_window, _procedure, Id);
+        if (_self.IsAllocated)
+        {
+            PInvoke.UnregisterHotKey(_window, Id);
+            PInvoke.RemoveWindowSubclass(_window, &Procedure, Id);
+            _self.Free();
+        }
     }
 
     private bool TryRegister(HotkeyBinding binding)
@@ -43,11 +48,12 @@ internal sealed class GlobalHotkey : IDisposable
         return PInvoke.RegisterHotKey(_window, Id, modifiers, (uint)binding.Key);
     }
 
-    private LRESULT Procedure(HWND window, uint message, WPARAM wParam, LPARAM lParam, nuint subclass, nuint data)
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static LRESULT Procedure(HWND window, uint message, WPARAM wParam, LPARAM lParam, nuint subclass, nuint data)
     {
-        if (message == PInvoke.WM_HOTKEY)
+        if (message == PInvoke.WM_HOTKEY && GCHandle.FromIntPtr((nint)data).Target is GlobalHotkey hotkey)
         {
-            Pressed?.Invoke(this, EventArgs.Empty);
+            hotkey.Pressed?.Invoke(hotkey, EventArgs.Empty);
             return default;
         }
 
