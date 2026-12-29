@@ -110,6 +110,12 @@ foreach ($mode in 'light', 'dark') {
         Check (Wait-Until { Visible }) "$mode a tray click opens"
         Keys '{ESC}'
         Check (Wait-Until { -not (Visible) }) "$mode Esc hides after a tray click"
+        # A right click: the same message carrying WM_CONTEXTMENU and the pointer position.
+        $at = [IntPtr](200 -bor (200 -shl 16))
+        $null = [Ui.User32]::PostMessage((Window), 0x8001, $at, [IntPtr]0x7B)
+        Start-Sleep -Seconds 1
+        Keys '{DOWN}{ENTER}'
+        Check (Wait-Until { Visible }) "$mode tray menu Open opens"
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows"
         Check ([Math]::Abs((Height) - 72) -le 1) "$mode query is cleared on reopen (height $(Height))"
@@ -141,8 +147,15 @@ foreach ($mode in 'light', 'dark') {
         Check (Wait-Until { @(Get-Process notepad -ErrorAction SilentlyContinue).Count -gt $before }) "$mode Enter opens a found file"
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows after a file"
-        Keys '^q'
-        Check (Wait-Until { $process.HasExited }) "$mode Ctrl+Q quits"
+        if ($mode -eq 'light') {
+            Keys '^q'
+        }
+        else {
+            $null = [Ui.User32]::PostMessage((Window), 0x8001, [IntPtr](200 -bor (200 -shl 16)), [IntPtr]0x7B)
+            Start-Sleep -Seconds 1
+            Keys '{DOWN}{DOWN}{ENTER}'
+        }
+        Check (Wait-Until { $process.HasExited }) "$mode quits (Ctrl+Q in light, tray menu in dark)"
         Check ([bool](Get-Process notepad -ErrorAction SilentlyContinue)) "$mode a launched program survives quit"
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
         Check (Wait-Until { (Indexers) -eq 0 }) "$mode indexer exits with the app"
