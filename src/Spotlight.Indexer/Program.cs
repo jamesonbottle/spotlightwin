@@ -1,6 +1,5 @@
-using Spotlight.Contracts;
 using Spotlight.Indexer.Ipc;
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-var version = await LoopbackCheck.GetProtocolVersionAsync(timeout.Token);
-return version == Protocol.Version ? 0 : 1;
+var hits = await LoopbackCheck.SearchAsync("probe", timeout.Token);
+return hits is [{ Name: "probe" }] ? 0 : 1;

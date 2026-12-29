@@ -1,4 +1,3 @@
-using Spotlight.Contracts;
 using Spotlight.Indexer.Ipc;
 using Xunit;
 
@@ -7,10 +6,10 @@ namespace Spotlight.Indexer.Tests;
 public sealed class LoopbackCheckTests
 {
     [Fact]
-    public async Task RoundTripReturnsProtocolVersion()
+    public async Task RoundTripCarriesResults()
     {
-        var version = await LoopbackCheck.GetProtocolVersionAsync(TestContext.Current.CancellationToken);
+        var hits = await LoopbackCheck.SearchAsync("probe", TestContext.Current.CancellationToken);
 
-        Assert.Equal(Protocol.Version, version);
+        Assert.Equal("probe", Assert.Single(hits).Path);
     }
 }

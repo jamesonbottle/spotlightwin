@@ -13,5 +13,6 @@ public static partial class RpcChannel
             new NerdbankMessagePackFormatter { TypeShapeProvider = Witness.GeneratedTypeShapeProvider });
 
     [GenerateShapeFor<int>]
+    [GenerateShapeFor<IReadOnlyList<FileHit>>]
     private sealed partial class Witness;
 }

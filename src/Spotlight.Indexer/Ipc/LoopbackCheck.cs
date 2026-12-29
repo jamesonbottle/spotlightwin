@@ -1,5 +1,6 @@
 using System.IO.Pipes;
 using Spotlight.Contracts;
+using Spotlight.Core.Models;
 using StreamJsonRpc;
 
 namespace Spotlight.Indexer.Ipc;
@@ -12,7 +13,7 @@ public static class LoopbackCheck
 {
     private const PipeOptions Options = PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly;
 
-    public static async Task<int> GetProtocolVersionAsync(CancellationToken cancellationToken)
+    public static async Task<IReadOnlyList<FileHit>> SearchAsync(string query, CancellationToken cancellationToken)
     {
         var pipeName = $"{Protocol.PipeNamePrefix}.{Guid.NewGuid():N}";
         await using var server = new NamedPipeServerStream(
@@ -24,14 +25,25 @@ public static class LoopbackCheck
         await connected;
 
         using var serverRpc = new JsonRpc(RpcChannel.CreateHandler(server));
-        serverRpc.AddLocalRpcTarget(
-            RpcTargetMetadata.FromShape<IProtocolService>(), new ProtocolService(), null);
+        serverRpc.AddLocalRpcTarget(RpcTargetMetadata.FromShape<ISearchService>(), new EchoService(), null);
         serverRpc.StartListening();
 
         using var clientRpc = new JsonRpc(RpcChannel.CreateHandler(client));
-        var proxy = clientRpc.Attach<IProtocolService>();
+        var proxy = clientRpc.Attach<ISearchService>();
         clientRpc.StartListening();
 
-        return await proxy.GetProtocolVersionAsync(cancellationToken);
+        return await proxy.SearchAsync(query, 1, cancellationToken);
+    }
+
+    private sealed class EchoService : ISearchService
+    {
+        public Task<IReadOnlyList<FileHit>> SearchAsync(string query, int limit, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<FileHit>>(
+                [new FileHit(query, query, Category.File, MatchKind.Exact, IsNoisy: false)]);
+
+        public Task<IndexStatus> GetStatusAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(new IndexStatus(Protocol.Version, IndexState.Ready, 0, []));
+
+        public Task ShutdownAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }
