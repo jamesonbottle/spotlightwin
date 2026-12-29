@@ -1,6 +1,9 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using Spotlight.Core;
+using Spotlight.Core.Options;
+using Spotlight.Core.Ranking;
 using Spotlight.Indexer.Index;
 using Spotlight.Indexer.Ntfs;
 
@@ -33,6 +36,8 @@ public static class ScanReport
             }
         }
 
+        TimeQueries(indexes, output, cancellationToken);
+
         using var process = Process.GetCurrentProcess();
         output.WriteLine(string.Create(
             CultureInfo.InvariantCulture, $"Private memory {process.PrivateMemorySize64 / (1024 * 1024)} MB"));
@@ -40,5 +45,29 @@ public static class ScanReport
         // The memory figure is only true while the indexes are still alive.
         GC.KeepAlive(indexes);
         return failures == 0 ? 0 : 1;
+    }
+
+    /// <summary>Times common, rare and missing queries, as typed one key at a time.</summary>
+    private static void TimeQueries(List<VolumeIndex> indexes, TextWriter output, CancellationToken cancellationToken)
+    {
+        var fileTypes = new FileTypeOptions();
+        var search = new IndexSearch(
+            new CategoryCatalog(fileTypes), new NoiseFilter(new NoiseOptions(), fileTypes), SortKey.CreateDefault());
+        var limit = new SearchOptions().FileCandidates;
+        foreach (var query in (string[])["e", "co", "con", "setup", "readme", "vsc", "zzqqxx", @"windows\sys"])
+        {
+            var times = new double[9];
+            for (var run = 0; run < times.Length; run++)
+            {
+                var watch = Stopwatch.StartNew();
+                search.Search(indexes, query, limit, cancellationToken);
+                times[run] = watch.Elapsed.TotalMilliseconds;
+            }
+
+            Array.Sort(times);
+            output.WriteLine(string.Create(
+                CultureInfo.InvariantCulture,
+                $"query {query}: median {times[times.Length / 2]:F0} ms, worst {times[^1]:F0} ms"));
+        }
     }
 }
