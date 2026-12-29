@@ -3,7 +3,6 @@ using System.Runtime.InteropServices;
 using Microsoft.Windows.ApplicationModel.Resources;
 using Windows.Win32;
 using Windows.Win32.Foundation;
-using Windows.Win32.UI.HiDpi;
 using Windows.Win32.UI.Shell;
 using Windows.Win32.UI.WindowsAndMessaging;
 
