@@ -614,7 +614,7 @@ jobs:
 ### Stage 7 - Harden
 - [x] Benchmarks - add
 - [ ] App gate (3a) - run on x64
-- [ ] MSIX package (`packaging/pack-msix.ps1`) - installs unsigned; installed app passes the UI check
+- [x] MSIX package (`packaging/pack-msix.ps1`) - installs unsigned; installed app passes the UI check
 - [ ] **Gate** - section 13
 
 ### Stage 8 - Icons, launch, layout fixes
@@ -686,7 +686,7 @@ Why the change exists. Notable decisions or limits.
 | [x] | 4 | `feat(indexer): enumerate MFT` · `feat(indexer): add record store and path resolver` |
 | [x] | 5 | `feat(ipc): add secured pipe server` · `feat(app): launch elevated indexer` · `feat(search): merge file results` |
 | [x] | 6 | `feat(indexer): tail USN journal` · `feat(indexer): persist snapshot` · `feat(indexer): rescan on journal reset` |
-| [ ] | 7 | `test: add benchmarks` · `build: add installer` |
+| [x] | 7 | `test: add benchmarks` · `build: add installer` |
 | [ ] | 8 | `refactor(ui): size and frame the window by client area` · `refactor(ui): remove clear button and type label` · `feat(ui): show shell icons` · `feat(search): rank shortcuts as programs` · `refactor(app): launch through Explorer` · `feat(app): add app and tray icons` |
 
 ## 13. Done

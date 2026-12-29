@@ -103,3 +103,5 @@
   (microsoft/WindowsAppSDK#6897). The tooling packs before native compilation, so the script
   takes binaries from the publish output, adds the indexer and repacks with `makeappx`. A hand-written layout was rejected: the MSIX tooling generates the
   resource index and the Windows App SDK registrations.
+- **Check (CI, windows-2025, commit 3a9b35f):** the package installs unsigned and the installed app
+  passes the UI check. Installing on Windows 11 itself is not yet verified.
