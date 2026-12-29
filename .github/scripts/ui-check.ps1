@@ -12,6 +12,9 @@ public static extern IntPtr FindWindow(string className, string title);
 [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr window);
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 public struct Rect { public int Left, Top, Right, Bottom; }
+[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+public struct IconId { public int Size; public IntPtr Window; public uint Id; public Guid Item; }
+[DllImport("shell32.dll")] public static extern int Shell_NotifyIconGetRect(ref IconId icon, out Rect rect);
 '@
 $null = [Ui.User32]::SetProcessDPIAware()
 New-Item -ItemType Directory -Force $Shots | Out-Null
@@ -30,6 +33,14 @@ function Frame {
     $null = [Ui.User32]::GetWindowRect((Window), [ref]$outer)
     $null = [Ui.User32]::GetClientRect((Window), [ref]$inner)
     ($outer.Right - $outer.Left - $inner.Right) + ($outer.Bottom - $outer.Top - $inner.Bottom)
+}
+function TrayIconShown {
+    $icon = New-Object Ui.User32+IconId
+    $icon.Size = [System.Runtime.InteropServices.Marshal]::SizeOf($icon)
+    $icon.Window = Window
+    $icon.Id = 1
+    $rect = New-Object Ui.User32+Rect
+    [Ui.User32]::Shell_NotifyIconGetRect([ref]$icon, [ref]$rect) -ge 0
 }
 function Wait-Until([scriptblock]$Condition, [int]$Seconds = 15) {
     $deadline = (Get-Date).AddSeconds($Seconds)
@@ -91,6 +102,14 @@ foreach ($mode in 'light', 'dark') {
         Shot "$mode-selection"
         Keys '{ESC}'
         Check (Wait-Until { -not (Visible) }) "$mode Esc hides"
+        if (Get-Process explorer -ErrorAction SilentlyContinue) {
+            Check (TrayIconShown) "$mode tray icon is there"
+        }
+        # What the shell sends for a left click: WM_APP + 1 carrying NIN_SELECT.
+        $null = [Ui.User32]::PostMessage((Window), 0x8001, [IntPtr]::Zero, [IntPtr]0x400)
+        Check (Wait-Until { Visible }) "$mode a tray click opens"
+        Keys '{ESC}'
+        Check (Wait-Until { -not (Visible) }) "$mode Esc hides after a tray click"
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows"
         Check ([Math]::Abs((Height) - 72) -le 1) "$mode query is cleared on reopen (height $(Height))"

@@ -13,4 +13,6 @@
   <data name="Searching" xml:space="preserve"><value>Searching</value></data>
   <data name="QueryBox.PlaceholderText" xml:space="preserve"><value>Search</value></data>
   <data name="LaunchDots.Status" xml:space="preserve"><value>Opening</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="TrayQuit" xml:space="preserve"><value>Quit</value></data>
 </root>

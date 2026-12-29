@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.Windows.ApplicationModel.Resources;
 using Spotlight.App.Icons;
 using Spotlight.App.Styles;
+using Spotlight.App.Tray;
 using Spotlight.App.Views;
 using Windows.Graphics;
 using Windows.Win32;
@@ -30,6 +31,7 @@ public sealed partial class MainWindow : Window
         _icons = icons;
         Root.Children.Add(view);
         Title = new ResourceLoader().GetString("WindowTitle");
+        AppWindow.SetIcon(AppIcon.FilePath);
         ConfigurePresenter();
         Activated += OnActivated;
         AppWindow.Closing += OnClosing;
