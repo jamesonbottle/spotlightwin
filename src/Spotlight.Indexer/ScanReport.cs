@@ -36,11 +36,12 @@ public static class ScanReport
             }
         }
 
-        TimeQueries(indexes, output, cancellationToken);
-
+        // Measured before the timing runs leave their garbage behind.
         using var process = Process.GetCurrentProcess();
         output.WriteLine(string.Create(
             CultureInfo.InvariantCulture, $"Private memory {process.PrivateMemorySize64 / (1024 * 1024)} MB"));
+
+        TimeQueries(indexes, output, cancellationToken);
 
         // The memory figure is only true while the indexes are still alive.
         GC.KeepAlive(indexes);

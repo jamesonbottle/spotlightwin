@@ -20,6 +20,8 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
             return best.ToSortedList();
         }
 
+        // A path query may match in the folders, so names cannot be skipped for it.
+        var required = query.Contains(PathSeparator, StringComparison.Ordinal) ? 0 : CharacterMask.Of(query);
         var options = new ParallelOptions { CancellationToken = cancellationToken };
         foreach (var volume in volumes)
         {
@@ -41,7 +43,7 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
                     cancellationToken.ThrowIfCancellationRequested();
                     for (var slot = range.Item1; slot < range.Item2; slot++)
                     {
-                        Consider(volume.Volume.Root, store, records, slot, query, folders, top);
+                        Consider(volume.Volume.Root, store, records, slot, query, required, folders, top);
                     }
 
                     return top;
@@ -67,11 +69,12 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
         RecordStore.Snapshot records,
         int slot,
         string query,
+        uint required,
         ConcurrentDictionary<ulong, Folder> folders,
         TopN<SearchResult> top)
     {
         ref readonly var record = ref records[slot];
-        if (record.IsRemoved || record.Id == record.ParentId)
+        if (!CharacterMask.Covers(record.Characters, required) || record.IsRemoved || record.Id == record.ParentId)
         {
             return;
         }

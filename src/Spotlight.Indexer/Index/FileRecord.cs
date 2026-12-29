@@ -19,6 +19,9 @@ public record struct FileRecord
 
     public ushort NameLength { get; set; }
 
+    /// <summary>Lets a search skip the name without reading it.</summary>
+    public uint Characters { get; set; }
+
     public EntryTraits Traits { get; set; }
 
     public readonly bool IsDirectory => (Traits & EntryTraits.Directory) != 0;

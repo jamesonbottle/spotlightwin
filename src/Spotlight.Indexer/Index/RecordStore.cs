@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Spotlight.Core.Matching;
 
 namespace Spotlight.Indexer.Index;
 
@@ -48,6 +49,7 @@ public sealed class RecordStore
             ParentId = parentId,
             NameOffset = _names.Append(name),
             NameLength = (ushort)name.Length,
+            Characters = CharacterMask.Of(name),
             Traits = traits,
         };
         Volatile.Write(ref _count, slot + 1);
