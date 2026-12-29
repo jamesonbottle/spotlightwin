@@ -1,12 +1,10 @@
 <Solution>
   <Configurations>
     <Platform Name="x64" />
-    <Platform Name="ARM64" />
   </Configurations>
   <Folder Name="/src/">
     <Project Path="src/Spotlight.App/Spotlight.App.csproj">
       <Platform Solution="*|x64" Project="x64" />
-      <Platform Solution="*|ARM64" Project="ARM64" />
     </Project>
     <Project Path="src/Spotlight.Contracts/Spotlight.Contracts.csproj" />
     <Project Path="src/Spotlight.Core/Spotlight.Core.csproj" />

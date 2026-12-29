@@ -7,7 +7,7 @@
   BenchmarkDotNet 0.15.8 (latest stable).
 - **Package age:** the 12-month update requirement was dropped by the owner on 2026-12-29.
 - **Stage 0 gate (CI, windows-2025, x64, commit 12e930a):** WinUI builds and AOT-publishes on
-  .NET 11 with warnings as errors, so no .NET 10 fallback. arm64 is not yet published.
+  .NET 11 with warnings as errors, so no .NET 10 fallback.
 
 ## Stage 1
 
@@ -48,7 +48,7 @@
   folder paths cached between queries.
 - **Unexplained:** one earlier stress run read 99.5% idle CPU; two later runs read 0.00%.
 - **Open:** UAC accept and decline with a real prompt (CI has UAC off); 150% and 200% scale, high
-  contrast and animation; arm64 publish and gate; installer. Until installed under
+  contrast and animation; installer. Until installed under
   `%ProgramFiles%`, the elevated indexer sits in a folder a standard user may be able to change.
 
 ## Keystroke search (2026-12-29)
@@ -60,3 +60,7 @@
 - **Parent hint:** kept in the record's former padding, so a record stays 32 bytes.
 - **Limit:** folder parts of a path query fold case per UTF-16 unit, so a cased character outside the
   Basic Multilingual Plane matches there only in the same case.
+
+## Platforms (2026-12-29)
+
+- arm64 dropped by the owner; x64 only.

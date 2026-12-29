@@ -1,7 +1,7 @@
 # CLAUDE.md: Spotlight
 
 ## 0. Progress
-Current stage: **7. Harden** - open: manual checks (stages 3, 5), arm64, installer, 30 ms keystroke target
+Current stage: **7. Harden** - open: manual checks (stages 3, 5), installer, 30 ms keystroke target
 
 - [x] Stage 0 - Scaffold
 - [x] Stage 1 - Core
@@ -61,7 +61,7 @@ Rules
 | BenchmarkDotNet | latest stable | benchmarks |
 
 - TFM - `net11.0-windows10.0.26100.0`; minimum OS `10.0.22000.0`
-- Platforms - x64, arm64
+- Platforms - x64 only (arm64 dropped by the owner, 2026-12-29)
 - Distribution - unpackaged, self-contained, `%ProgramFiles%\Spotlight`
 - Packages - central management, exact pins, no preview or experimental
 - At scaffold - verify versions on nuget.org and WinUI build on .NET 11; if blocked: .NET 10, record reason
@@ -94,7 +94,7 @@ Rules
 - `[ObservableProperty]` - partial properties, not fields
 - `PublishAot` - set in project file, not only on command line
 
-**App gate** (published x64 and arm64 builds)
+**App gate** (published x64 build)
 - Hotkey, app enumeration, search, launch, elevation, IPC - all pass
 - Stability - 1,000 show/search/hide cycles, no crash or hang
 - Gate failure - App only: `PublishAot=false`, `PublishReadyToRun=true`; record reason in `docs/decisions.md`
@@ -600,7 +600,7 @@ jobs:
 
 ### Stage 7 - Harden
 - [x] Benchmarks - add
-- [ ] App gate (3a) - run on x64 and arm64
+- [ ] App gate (3a) - run on x64
 - [ ] Installer to `%ProgramFiles%\Spotlight` - ask before choosing tool
 - [ ] **Gate** - section 13
 
@@ -652,7 +652,6 @@ Why the change exists. Notable decisions or limits.
 - [ ] Commits - real implementations (12a), clean build
 - [ ] Values - single source only (10a)
 - [x] CI - passes on x64
-- [ ] arm64 - published by hand (not in CI)
 - [x] Published output - en-US resources only
 - [x] Build and publish - zero warnings
 - [x] Tests - pass
