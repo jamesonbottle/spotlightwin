@@ -8,3 +8,14 @@
 - **Package age:** the 12-month update requirement was dropped by the owner on 2026-12-29.
 - **Stage 0 gate (CI, windows-2025, x64, commit 12e930a):** WinUI builds and AOT-publishes on
   .NET 11 with warnings as errors, so no .NET 10 fallback. arm64 is not yet published.
+
+## Stage 1
+
+- **Matching (custom code):** BCL span search does the scanning. BCL has no word-start or initials
+  classification; fuzzy-match packages (such as FuzzySharp) return similarity scores, not the
+  ordered match kinds of section 7.
+- **Top-N:** BCL `PriorityQueue`. **Frecency:** custom, a few lines of half-life decay.
+- **Shortcuts:** file names carry no link target, so a `.lnk` counts as represented when it is named
+  after an app in the current results.
+- **Not yet covered:** "app results render first, selection never moves" needs the result merger
+  (stage 5) and the list view (stage 3); Core only guarantees that apps sort first.
