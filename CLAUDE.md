@@ -1,9 +1,9 @@
 # CLAUDE.md: Spotlight
 
 ## 0. Progress
-Current stage: **0. Scaffold** - not started
+Current stage: **1. Core** - not started
 
-- [ ] Stage 0 - Scaffold
+- [x] Stage 0 - Scaffold
 - [ ] Stage 1 - Core
 - [ ] Stage 2 - Contracts
 - [ ] Stage 3 - App: programs only
@@ -541,11 +541,11 @@ jobs:
 **Goal:** top to bottom; gate before next stage.
 
 ### Stage 0 - Scaffold
-- [ ] Root files - create `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `Spotlight.slnx`, `.github/workflows/ci.yml`
-- [ ] Projects - create all `src` and test projects (section 4) with AOT settings
-- [ ] `docs/decisions.md` - create
-- [ ] Spike - window, one COM call, one RPC round trip
-- [ ] **Gate** - AOT publish runs, zero warnings
+- [x] Root files - create `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `Spotlight.slnx`, `.github/workflows/ci.yml`
+- [x] Projects - create all `src` and test projects (section 4) with AOT settings
+- [x] `docs/decisions.md` - create
+- [x] Spike - window, one COM call, one RPC round trip
+- [x] **Gate** - AOT publish runs, zero warnings
 
 ### Stage 1 - Core (test first)
 - [ ] `Models/` - SearchItem, Category, MatchKind
@@ -627,7 +627,7 @@ Why the change exists. Notable decisions or limits.
 **Planned sequence** (split further if needed)
 | Done | Stage | Commits |
 |---|---|---|
-| [ ] | 0 | `build(repo): scaffold solution and package pins` · `build: keep en-US resources only` · `ci: add build and test workflow` · `build: verify AOT spike` |
+| [x] | 0 | `build(repo): scaffold solution and package pins` · `build: keep en-US resources only` · `ci: add build and test workflow` · `build: verify AOT spike` |
 | [ ] | 1 | `feat(core): add search models` · `feat(core): add matcher` · `feat(core): add ranking and top-N` |
 | [ ] | 2 | `feat(contracts): add search service contract` |
 | [ ] | 3 | `feat(app): add single instance and search window` · `feat(app): add global hotkey` · `feat(ui): add dots indicator` · `feat(ui): add metrics and transitions` · `feat(search): enumerate installed apps` · `feat(search): show and launch results` |

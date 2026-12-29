@@ -7,3 +7,5 @@
   BenchmarkDotNet 0.15.8 (latest stable).
 - **Package age:** the 12-month update requirement was dropped by the owner on 2026-12-29.
 - **Core tests:** exit code 8 (no tests) is ignored until Stage 1.
+- **Stage 0 gate (CI, windows-2025, x64, commit 12e930a):** WinUI builds and AOT-publishes on
+  .NET 11 with warnings as errors, so no .NET 10 fallback. arm64 is not yet published.
