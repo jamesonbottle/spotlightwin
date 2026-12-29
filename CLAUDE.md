@@ -641,7 +641,7 @@ Requested by the owner, 2026-12-29. Causes marked "suspected" - confirm before f
 
 **App**
 - [x] App icon - `ApplicationIcon` and window icon
-- [ ] Tray icon - same magnifier; left click opens; menu: Open, Quit; restore after Explorer restart
+- [x] Tray icon - same magnifier; left click opens; menu: Open, Quit; restore after Explorer restart
 - [x] Launch through Explorer - programs stay open after the App quits
 
 - [ ] **Gate** - full list shows 8 whole rows at 100%, 150%, 200%; launched program survives quit; screenshots pass

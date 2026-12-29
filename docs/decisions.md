@@ -91,7 +91,12 @@
 - **Gate (CI, windows-2025, 100% scale):** eight whole rows, no window frame, Explorer is the parent
   and the program survives quit, tray click and menu work.
 - **Open:** 150% and 200% scale; the dotted line over highlighted rows (not seen in CI screenshots);
-  tray icon return after an Explorer restart; rounded corners and border on Windows 11.
+  rounded corners and border on Windows 11.
+
+## Tray restore (2026-12-29)
+
+- **Check (CI, windows-2025, commit 80dac12):** the tray icon returns after an Explorer restart, in the
+  published and in the installed app.
 
 ## MSIX (2026-12-29)
 
