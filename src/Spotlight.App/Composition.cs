@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Spotlight.App.Apps;
 using Spotlight.App.Launching;
 using Spotlight.App.Options;
+using Spotlight.App.Search;
 using Spotlight.App.ViewModels;
 using Spotlight.App.Views;
 using Spotlight.App.Windowing;
@@ -42,12 +43,14 @@ internal static partial class Composition
         var fileTypes = new FileTypeOptions();
         var ui = new UiOptions();
         var hotkeys = new HotkeyOptions();
+        var indexer = new IndexerOptions();
         Bind(builder.Configuration, "Search", section => section.Bind(search), invalid);
         Bind(builder.Configuration, "Ranking", section => section.Bind(ranking), invalid);
         Bind(builder.Configuration, "Noise", section => section.Bind(noise), invalid);
         Bind(builder.Configuration, "FileTypes", section => section.Bind(fileTypes), invalid);
         Bind(builder.Configuration, "Ui", section => section.Bind(ui), invalid);
         Bind(builder.Configuration, "Hotkeys", section => section.Bind(hotkeys), invalid);
+        Bind(builder.Configuration, "Indexer", section => section.Bind(indexer), invalid);
 
         var services = builder.Services;
         services.AddSingleton(search);
@@ -68,12 +71,24 @@ internal static partial class Composition
         services.AddSingleton(provider => new FrecencyStore(provider.GetRequiredService<Frecency>()));
         services.AddSingleton(provider => new AppSearchSource(
             provider.GetRequiredService<Ranker>(), ui, TimeProvider.System));
+        services.AddSingleton(_ => new IndexerConnection(indexer));
+        services.AddSingleton(provider => new FileSearchSource(
+            provider.GetRequiredService<IndexerConnection>(),
+            provider.GetRequiredService<Frecency>(),
+            search,
+            TimeProvider.System));
+        services.AddSingleton<IResultAction>(provider =>
+            new RetryElevationAction(provider.GetRequiredService<IndexerConnection>()));
         services.AddSingleton<IResultAction>(_ => new ShellOpenAction());
         services.AddSingleton(provider => new ResultRowFactory(provider.GetRequiredService<CategoryCatalog>(), ui));
 
         // Source order is render order.
         services.AddSingleton(provider => new SearchViewModel(
-            new ISearchSource[] { provider.GetRequiredService<AppSearchSource>() },
+            new ISearchSource[]
+            {
+                provider.GetRequiredService<AppSearchSource>(),
+                provider.GetRequiredService<FileSearchSource>(),
+            },
             provider.GetServices<IResultAction>().ToArray(),
             provider.GetRequiredService<ResultRowFactory>(),
             provider.GetRequiredService<FrecencyStore>(),
@@ -81,7 +96,8 @@ internal static partial class Composition
             search,
             fileTypes,
             ui,
-            TimeProvider.System));
+            TimeProvider.System,
+            provider.GetRequiredService<IndexerConnection>()));
         services.AddSingleton(provider => new SearchView(provider.GetRequiredService<SearchViewModel>()));
         services.AddSingleton(provider => new MainWindow(provider.GetRequiredService<SearchView>()));
 

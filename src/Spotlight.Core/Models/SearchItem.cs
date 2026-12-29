@@ -11,4 +11,8 @@ public sealed record SearchItem(
     string Name,
     Category Category,
     string Path = "",
-    string? TargetPath = null);
+    string? TargetPath = null)
+{
+    /// <summary>A row that says something and may offer an action, rather than a match.</summary>
+    public bool IsNotice { get; init; }
+}

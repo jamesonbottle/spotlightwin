@@ -19,6 +19,7 @@ public sealed partial class MainWindow : Window
     private int _height;
     private bool _shown;
     private bool _quitting;
+    private bool _held;
 
     public MainWindow(SearchView view)
     {
@@ -38,6 +39,18 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Called before the dispatcher stops, so closing is allowed.</summary>
     public void AllowClose() => _quitting = true;
+
+    /// <summary>Keeps the window through the UAC prompt, which takes the focus.</summary>
+    public void HoldOpen(bool hold)
+    {
+        _held = hold;
+        if (!hold && _shown)
+        {
+            Activate();
+            PInvoke.SetForegroundWindow(Handle);
+            _view.FocusQuery();
+        }
+    }
 
     public void Toggle()
     {
@@ -138,13 +151,13 @@ public sealed partial class MainWindow : Window
 
     private void OnActivated(object sender, WindowActivatedEventArgs args)
     {
-        if (args.WindowActivationState == WindowActivationState.Deactivated)
-        {
-            Dismiss();
-        }
-        else
+        if (args.WindowActivationState != WindowActivationState.Deactivated)
         {
             _view.FocusQuery();
+        }
+        else if (!_held)
+        {
+            Dismiss();
         }
     }
 

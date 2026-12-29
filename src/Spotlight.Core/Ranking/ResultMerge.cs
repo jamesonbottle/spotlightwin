@@ -15,6 +15,9 @@ public static class ResultMerge
         var apps = new AppRepresentation(
             shown.Where(result => result.Item.Category == Category.App).Select(result => result.Item), fileTypes);
 
-        return [.. shown.Concat(late.Where(result => !apps.Covers(result.Item))).Take(limit)];
+        // A notice keeps its place even when matches fill the list.
+        var notices = late.Where(result => result.Item.IsNotice).ToArray();
+        var matches = shown.Concat(late.Where(result => !result.Item.IsNotice && !apps.Covers(result.Item)));
+        return [.. matches.Take(limit - notices.Length), .. notices];
     }
 }

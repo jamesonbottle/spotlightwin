@@ -12,7 +12,9 @@
   <data name="NoResults" xml:space="preserve"><value>No results</value></data>
   <data name="OpenFailed" xml:space="preserve"><value>Could not open</value></data>
   <data name="SearchFailed" xml:space="preserve"><value>Search failed</value></data>
+  <data name="FilesNeedAdmin" xml:space="preserve"><value>File search needs admin. Enter to retry.</value></data>
+  <data name="Indexing" xml:space="preserve"><value>Indexing</value></data>
+  <data name="Searching" xml:space="preserve"><value>Searching</value></data>
   <data name="QueryBox.PlaceholderText" xml:space="preserve"><value>Search</value></data>
-  <data name="SearchDots.Status" xml:space="preserve"><value>Searching</value></data>
   <data name="LaunchDots.Status" xml:space="preserve"><value>Opening</value></data>
 </root>

@@ -38,9 +38,8 @@
             </TextBox>
             <controls:DotsIndicator
                 x:Name="SearchDots"
-                x:Uid="SearchDots"
                 Grid.Column="2"
-                IsActive="{x:Bind ViewModel.IsSearching, Mode=OneWay}" />
+                IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
         </Grid>
 
         <Grid x:Name="MessageRow" Grid.Row="1" Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="Collapsed">

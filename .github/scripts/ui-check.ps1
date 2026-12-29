@@ -58,6 +58,10 @@ function Shot([string]$name) {
 
 $theme = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 New-Item -Force $theme -ErrorAction SilentlyContinue | Out-Null
+$probe = Join-Path $env:USERPROFILE 'spotlightprobe.txt'
+Set-Content $probe 'probe'
+function Indexers { @(Get-Process Spotlight.Indexer -ErrorAction SilentlyContinue).Count }
+
 foreach ($mode in 'light', 'dark') {
     Set-ItemProperty $theme AppsUseLightTheme ([int]($mode -eq 'light'))
     $process = Start-Process $App -PassThru
@@ -92,8 +96,19 @@ foreach ($mode in 'light', 'dark') {
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows again"
+        Check ((Indexers) -eq 1) "$mode indexer runs"
+        Keys 'spotlightprobe'
+        Start-Sleep -Seconds 5
+        Shot "$mode-file"
+        $before = @(Get-Process notepad -ErrorAction SilentlyContinue).Count
+        Keys '{ENTER}'
+        Check (Wait-Until { @(Get-Process notepad -ErrorAction SilentlyContinue).Count -gt $before }) "$mode Enter opens a found file"
+        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+        Keys '% '
+        Check (Wait-Until { Visible }) "$mode Alt+Space shows after a file"
         Keys '^q'
         Check (Wait-Until { $process.HasExited }) "$mode Ctrl+Q quits"
+        Check (Wait-Until { (Indexers) -eq 0 }) "$mode indexer exits with the app"
     }
     finally {
         if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }

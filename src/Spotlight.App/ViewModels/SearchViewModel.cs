@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Windows.ApplicationModel.Resources;
 using Spotlight.App.Launching;
 using Spotlight.App.Options;
+using Spotlight.App.Search;
 using Spotlight.Core;
 using Spotlight.Core.Abstractions;
 using Spotlight.Core.Models;
@@ -23,6 +24,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private readonly FileTypeOptions _fileTypes;
     private readonly UiOptions _ui;
     private readonly TimeProvider _time;
+    private readonly IIndexStatus _index;
     private readonly ResourceLoader _text = new();
     private CancellationTokenSource _current = new();
 
@@ -35,7 +37,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         SearchOptions search,
         FileTypeOptions fileTypes,
         UiOptions ui,
-        TimeProvider time)
+        TimeProvider time,
+        IIndexStatus index)
     {
         _sources = sources;
         _actions = actions;
@@ -46,6 +49,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         _fileTypes = fileTypes;
         _ui = ui;
         _time = time;
+        _index = index;
+        index.Changed += OnIndexChanged;
+        BusyStatus = _text.GetString("Searching");
     }
 
     /// <summary>Raised once the window height may have to change.</summary>
@@ -62,7 +68,13 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     public partial int SelectedIndex { get; set; } = -1;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBusy))]
     public partial bool IsSearching { get; set; }
+
+    [ObservableProperty]
+    public partial string BusyStatus { get; set; }
+
+    public bool IsBusy => IsSearching || _index.IsIndexing;
 
     [ObservableProperty]
     public partial string Message { get; set; } = string.Empty;
@@ -93,6 +105,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             return;
         }
 
+        var query = Query;
         row.IsLaunching = true;
         try
         {
@@ -102,6 +115,13 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         {
             row.IsLaunching = false;
             SetMessage(_text.GetString("OpenFailed"));
+            return;
+        }
+
+        if (!action.DismissesWindow)
+        {
+            row.IsLaunching = false;
+            await RunAsync(query, refresh: true);
             return;
         }
 
@@ -119,11 +139,24 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        _index.Changed -= OnIndexChanged;
         _current.Cancel();
         _current.Dispose();
     }
 
-    async partial void OnQueryChanged(string value)
+    async partial void OnQueryChanged(string value) => await RunAsync(value, refresh: false);
+
+    private async void OnIndexChanged(object? sender, EventArgs e)
+    {
+        BusyStatus = _text.GetString(_index.IsIndexing ? "Indexing" : "Searching");
+        OnPropertyChanged(nameof(IsBusy));
+        await RunAsync(Query, refresh: true);
+    }
+
+    /// <param name="refresh">
+    /// The same query again: the list changes once, at the end, and the selection stays on its item.
+    /// </param>
+    private async Task RunAsync(string query, bool refresh)
     {
         await _current.CancelAsync();
         _current.Dispose();
@@ -132,7 +165,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
         try
         {
-            await SearchAsync(value, cancellation);
+            await SearchAsync(query, refresh, cancellation);
         }
         catch (OperationCanceledException)
         {
@@ -145,7 +178,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         }
     }
 
-    private async Task SearchAsync(string query, CancellationToken cancellation)
+    private async Task SearchAsync(string query, bool refresh, CancellationToken cancellation)
     {
         if (string.IsNullOrWhiteSpace(query))
         {
@@ -172,10 +205,11 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             cancellation.ThrowIfCancellationRequested();
             shown = ResultMerge.Append(shown, results, _search.MaxResults, _fileTypes);
             var last = index == pending.Count - 1;
-            if (shown.Count > 0 || last)
+            if (last || (shown.Count > 0 && !refresh))
             {
                 IsSearching = !last;
-                Show(shown, shown.Count == 0 ? _text.GetString("NoResults") : string.Empty, keepSelection: index > 0);
+                var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
+                Show(shown, message, keepSelection: refresh || index > 0);
             }
         }
     }

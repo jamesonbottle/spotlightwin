@@ -1,13 +1,13 @@
 # CLAUDE.md: Spotlight
 
 ## 0. Progress
-Current stage: **3. App: programs only** - in progress
+Current stage: **5. IPC** - in progress (stage 3 gate: manual visual checks open)
 
 - [x] Stage 0 - Scaffold
 - [x] Stage 1 - Core
 - [x] Stage 2 - Contracts
 - [ ] Stage 3 - App: programs only
-- [ ] Stage 4 - Indexer: scan
+- [x] Stage 4 - Indexer: scan
 - [ ] Stage 5 - IPC
 - [ ] Stage 6 - Live index
 - [ ] Stage 7 - Harden
@@ -574,10 +574,10 @@ jobs:
 - [ ] **Gate** - hotkey → type → Enter opens a program; section 8 alignment and animation pass visual check
 
 ### Stage 4 - Indexer: scan
-- [ ] Indexer `NativeMethods.txt`, `NativeMethods.json`, manifest - add
-- [ ] `Ntfs/` - VolumeHandle, MftEnumerator
-- [ ] `Index/` - NameBuffer, RecordStore, PathResolver
-- [ ] **Gate** - console output matches known files; scan target met
+- [x] Indexer `NativeMethods.txt`, `NativeMethods.json`, manifest - add
+- [x] `Ntfs/` - VolumeHandle, MftEnumerator
+- [x] `Index/` - NameBuffer, RecordStore, PathResolver
+- [x] **Gate** - console output matches known files; scan target met
 
 ### Stage 5 - IPC
 - [ ] Indexer `Ipc/` - pipe ACL, server
@@ -634,7 +634,7 @@ Why the change exists. Notable decisions or limits.
 | [x] | 1 | `feat(core): add search models` · `feat(core): add matcher` · `feat(core): add ranking and top-N` |
 | [x] | 2 | `feat(contracts): add search service contract` |
 | [ ] | 3 | `feat(app): add single instance and search window` · `feat(app): add global hotkey` · `feat(ui): add dots indicator` · `feat(ui): add metrics and transitions` · `feat(search): enumerate installed apps` · `feat(search): show and launch results` |
-| [ ] | 4 | `feat(indexer): enumerate MFT` · `feat(indexer): add record store and path resolver` |
+| [x] | 4 | `feat(indexer): enumerate MFT` · `feat(indexer): add record store and path resolver` |
 | [ ] | 5 | `feat(ipc): add secured pipe server` · `feat(app): launch elevated indexer` · `feat(search): merge file results` |
 | [ ] | 6 | `feat(indexer): tail USN journal` · `feat(indexer): persist snapshot` · `feat(indexer): rescan on journal reset` |
 | [ ] | 7 | `test: add benchmarks` · `build: add installer` |

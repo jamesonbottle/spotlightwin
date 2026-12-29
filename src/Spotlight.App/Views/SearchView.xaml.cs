@@ -70,6 +70,9 @@ public sealed partial class SearchView : UserControl
             case nameof(SearchViewModel.SelectedIndex):
                 ResultList.SelectedIndex = ViewModel.SelectedIndex;
                 break;
+            case nameof(SearchViewModel.BusyStatus):
+                SearchDots.Status = ViewModel.BusyStatus;
+                break;
             case nameof(SearchViewModel.Message):
                 var wasHidden = MessageRow.Visibility == Visibility.Collapsed;
                 MessageText.Text = ViewModel.Message;

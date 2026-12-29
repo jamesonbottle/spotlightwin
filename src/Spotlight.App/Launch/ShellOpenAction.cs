@@ -14,7 +14,7 @@ internal sealed class ShellOpenAction : IResultAction
 {
     private const string AppsFolderPrefix = @"shell:AppsFolder\";
 
-    public bool CanExecute(SearchItem item) => true;
+    public bool CanExecute(SearchItem item) => !item.IsNotice;
 
     public async ValueTask ExecuteAsync(SearchItem item, CancellationToken cancellationToken)
     {

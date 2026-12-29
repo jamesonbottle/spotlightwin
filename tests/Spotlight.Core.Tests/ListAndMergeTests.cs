@@ -24,6 +24,17 @@ public sealed class ListAndMergeTests
     }
 
     [Fact]
+    public void NoticeSurvivesAFullList()
+    {
+        SearchResult Row(string id, bool notice = false) =>
+            new(new SearchItem(id, id, Category.File) { IsNotice = notice }, MatchKind.Prefix, false, 0);
+
+        var merged = ResultMerge.Append([Row("a"), Row("b")], [Row("n", notice: true)], 2, new FileTypeOptions());
+
+        Assert.Equal(["a", "n"], merged.Select(result => result.Item.Id));
+    }
+
+    [Fact]
     public void LateFilesAppendBelowWithoutMovingShownRows()
     {
         var app = Result("app", "Tool", Category.App, target: @"C:\tool.exe");

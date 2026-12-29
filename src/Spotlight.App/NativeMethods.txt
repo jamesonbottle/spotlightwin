@@ -19,3 +19,7 @@ ShellExecuteEx
 SystemParametersInfo
 UnregisterHotKey
 WM_HOTKEY
+GetNamedPipeServerProcessId
+GetProcessId
+SEE_MASK_NOCLOSEPROCESS
+WIN32_ERROR

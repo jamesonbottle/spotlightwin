@@ -19,3 +19,15 @@
   after an app in the current results.
 - **Not yet covered:** "app results render first, selection never moves" needs the result merger
   (stage 5) and the list view (stage 3); Core only guarantees that apps sort first.
+
+## Stage 4
+
+- **Concurrency:** append-only records plus BCL `ConcurrentDictionary` for ids. Publishing immutable
+  copies was rejected: each change would copy the whole table.
+- **Gate (CI, windows-2025, x64):** 1,392,941 entries scanned in 3.7 s; a known file resolved to its path.
+
+## Stage 5
+
+- **Candidates:** the indexer ranks without launch history, so the app asks for 64 and re-ranks. A
+  rarely matched but often opened file past the 64th is not shown.
+- **Indexer window:** built as a Windows program, so elevation opens no console.

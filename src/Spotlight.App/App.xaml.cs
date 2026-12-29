@@ -5,6 +5,7 @@ using Spotlight.App.Apps;
 using Spotlight.App.Hotkeys;
 using Spotlight.App.Launching;
 using Spotlight.App.Options;
+using Spotlight.App.Search;
 using Spotlight.App.Views;
 using Spotlight.App.Windowing;
 
@@ -17,7 +18,7 @@ public partial class App : Application, IDisposable
 
     public App() => InitializeComponent();
 
-    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
         _host = Composition.Build();
         var services = _host.Services;
@@ -34,11 +35,16 @@ public partial class App : Application, IDisposable
         };
         services.GetRequiredService<SearchView>().QuitRequested += (_, _) => Quit(window);
         window.Summon();
+
+        var index = services.GetRequiredService<IndexerConnection>();
+        index.ElevationChanged += (_, _) => window.HoldOpen(index.IsElevating);
+        await index.ConnectAsync();
     }
 
-    private void Quit(MainWindow window)
+    private async void Quit(MainWindow window)
     {
         window.AllowClose();
+        await _host!.Services.GetRequiredService<IndexerConnection>().ShutdownAsync();
         Dispose();
         Exit();
     }
