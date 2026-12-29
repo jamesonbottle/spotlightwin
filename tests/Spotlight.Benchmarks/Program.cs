@@ -1,2 +1,4 @@
-// Benchmarks are added in Stage 7.
-return 0;
+using BenchmarkDotNet.Running;
+using Spotlight.Benchmarks;
+
+BenchmarkSwitcher.FromAssembly(typeof(SearchBenchmarks).Assembly).Run(args);

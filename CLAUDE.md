@@ -466,6 +466,8 @@ jobs:
         run: |
           dotnet test --project tests/Spotlight.Core.Tests -c Release
           dotnet test --project tests/Spotlight.Indexer.Tests -c Release
+      - name: Build benchmarks
+        run: dotnet build tests/Spotlight.Benchmarks -c Release
       - name: Publish indexer
         run: dotnet publish src/Spotlight.Indexer -c Release -r win-x64 -o out/indexer
       - name: Publish app
@@ -522,6 +524,10 @@ jobs:
           } finally {
             if (-not $app.HasExited) { Stop-Process -Id $app.Id }
           }
+      - name: Stability run
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: .github/scripts/stress-check.ps1
       - name: Check locales
         shell: pwsh
         run: |
@@ -537,7 +543,8 @@ jobs:
 - Warnings - errors (`Directory.Build.props`)
 - UI script - `.github/scripts/ui-check.ps1` drives hotkey, search, launch, quit; screenshots in the artifact
 - UAC prompts, visuals at 150%/200% and high contrast - manual check
-- Benchmarks - not in CI
+- Benchmarks - built in CI, not run
+- Stability run - `.github/scripts/stress-check.ps1`, manual workflow runs only
 - Actions - pin to commit SHAs at scaffold
 
 ## 12. Write order
