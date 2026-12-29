@@ -89,6 +89,17 @@ jobs:
       - name: Drive the UI and take screenshots
         shell: pwsh
         run: .github/scripts/ui-check.ps1
+      - name: Pack the MSIX
+        shell: pwsh
+        run: packaging/pack-msix.ps1 -Version "1.0.$env:GITHUB_RUN_NUMBER.0"
+      - name: Install the MSIX unsigned
+        shell: powershell
+        run: |
+          Add-AppxPackage -Path out/msix/Spotlight.msix -AllowUnsigned
+          "AUMID=$((Get-AppxPackage Spotlight).PackageFamilyName)!App" >> $env:GITHUB_ENV
+      - name: Drive the installed package
+        shell: pwsh
+        run: .github/scripts/ui-check.ps1 -App "shell:AppsFolder\$env:AUMID" -Shots out/shots-msix
       - name: Stability run
         if: github.event_name == 'workflow_dispatch'
         shell: pwsh

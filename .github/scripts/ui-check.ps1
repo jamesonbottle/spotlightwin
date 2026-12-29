@@ -85,12 +85,25 @@ function Indexers { @(Get-Process Spotlight.Indexer -ErrorAction SilentlyContinu
 
 Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
 
-$icons = [Ui.User32]::ExtractIconEx((Resolve-Path $App).Path, -1, [IntPtr]::Zero, [IntPtr]::Zero, 0)
-Check ($icons -ge 1) "the program file carries an icon ($icons)"
+# An installed package is started by its shell name, anything else by its path.
+$installed = $App -like 'shell:*'
+if (-not $installed) {
+    $icons = [Ui.User32]::ExtractIconEx((Resolve-Path $App).Path, -1, [IntPtr]::Zero, [IntPtr]::Zero, 0)
+    Check ($icons -ge 1) "the program file carries an icon ($icons)"
+}
+function Start-App {
+    if (-not $installed) { return Start-Process $App -PassThru }
+    Start-Process $App
+    if (-not (Wait-Until { Get-Process Spotlight.App -ErrorAction SilentlyContinue })) { throw 'The package did not start' }
+    $started = Get-Process Spotlight.App
+    $null = $started.Handle
+    Check ($started.Path -like '*\WindowsApps\*') "runs from the installed package ($($started.Path))"
+    $started
+}
 
 foreach ($mode in 'light', 'dark') {
     Set-ItemProperty $theme AppsUseLightTheme ([int]($mode -eq 'light'))
-    $process = Start-Process $App -PassThru
+    $process = Start-App
     try {
         Check (Wait-Until { Visible }) "$mode window appears"
         Start-Sleep -Seconds 3

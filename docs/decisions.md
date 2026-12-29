@@ -92,3 +92,14 @@
   and the program survives quit, tray click and menu work.
 - **Open:** 150% and 200% scale; the dotted line over highlighted rows (not seen in CI screenshots);
   tray icon return after an Explorer restart; rounded corners and border on Windows 11.
+
+## MSIX (2026-12-29)
+
+- **Unsigned MSIX:** chosen by the owner. Needs Windows 11, the unsigned-publisher OID and an
+  administrator PowerShell. Windows installs it under `WindowsApps`, which a standard user cannot
+  change, so the elevated indexer is protected.
+- **`allowElevation`:** restricted capability, needed to start the indexer through UAC.
+- **Build:** single-project MSIX with `UseOptimizedPublish=false`
+  (microsoft/WindowsAppSDK#6897); the script then adds the indexer, drops other languages and
+  repacks with `makeappx`. A hand-written layout was rejected: the MSIX tooling generates the
+  resource index and the Windows App SDK registrations.

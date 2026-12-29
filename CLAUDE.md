@@ -1,7 +1,7 @@
 # CLAUDE.md: Spotlight
 
 ## 0. Progress
-Current stage: **7. Harden** - open: manual checks (stages 3, 5, 8), installer, 30 ms keystroke target
+Current stage: **7. Harden** - open: manual checks (stages 3, 5, 8), 30 ms keystroke target
 
 - [x] Stage 0 - Scaffold
 - [x] Stage 1 - Core
@@ -64,7 +64,7 @@ Rules
 
 - TFM - `net11.0-windows10.0.26100.0`; minimum OS `10.0.22000.0`
 - Platforms - x64 only (arm64 dropped by the owner, 2026-12-29)
-- Distribution - unpackaged, self-contained, `%ProgramFiles%\Spotlight`
+- Distribution - self-contained MSIX, unsigned (`Add-AppxPackage -AllowUnsigned`), chosen by the owner 2026-12-29; unpackaged build stays for development and CI
 - Packages - central management, exact pins, no preview or experimental
 - At scaffold - verify versions on nuget.org and WinUI build on .NET 11; if blocked: .NET 10, record reason
 
@@ -556,6 +556,7 @@ jobs:
 - UI script - `.github/scripts/ui-check.ps1` drives hotkey, search, launch, quit; screenshots in the artifact
 - UAC prompts, visuals at 150%/200% and high contrast - manual check
 - Benchmarks - built in CI, not run
+- MSIX - packed, installed unsigned and driven by the UI check on every run
 - Stability run - `.github/scripts/stress-check.ps1`, manual workflow runs only
 - Actions - pin to commit SHAs at scaffold
 
@@ -613,7 +614,7 @@ jobs:
 ### Stage 7 - Harden
 - [x] Benchmarks - add
 - [ ] App gate (3a) - run on x64
-- [ ] Installer to `%ProgramFiles%\Spotlight` - ask before choosing tool
+- [ ] MSIX package (`packaging/pack-msix.ps1`) - installs unsigned; installed app passes the UI check
 - [ ] **Gate** - section 13
 
 ### Stage 8 - Icons, launch, layout fixes
