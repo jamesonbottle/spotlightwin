@@ -100,6 +100,6 @@
   change, so the elevated indexer is protected.
 - **`allowElevation`:** restricted capability, needed to start the indexer through UAC.
 - **Build:** single-project MSIX with `UseOptimizedPublish=false`
-  (microsoft/WindowsAppSDK#6897); the script then adds the indexer, drops other languages and
-  repacks with `makeappx`. A hand-written layout was rejected: the MSIX tooling generates the
+  (microsoft/WindowsAppSDK#6897). The tooling packs before native compilation, so the script
+  takes binaries from the publish output, adds the indexer and repacks with `makeappx`. A hand-written layout was rejected: the MSIX tooling generates the
   resource index and the Windows App SDK registrations.

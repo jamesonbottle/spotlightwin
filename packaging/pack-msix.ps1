@@ -7,13 +7,14 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $work = Join-Path ([IO.Path]::GetTempPath()) "spotlight-msix-$PID"
+$package = Join-Path $work 'package'
 $layout = Join-Path $work 'layout'
 
 try {
     # Optimized publish skips the step that writes the package (microsoft/WindowsAppSDK#6897).
     dotnet publish src/Spotlight.App -c Release -r win-x64 -p:Platform=x64 `
         -p:WindowsPackageType=MSIX -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=false `
-        -p:UseOptimizedPublish=false -p:DebugType=none "-p:AppxPackageDir=$work/packages/"
+        -p:UseOptimizedPublish=false -p:DebugType=none "-p:AppxPackageDir=$work/packages/" -o $layout
     if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
 
     $built = @(Get-ChildItem "$work/packages" -Recurse -Filter Spotlight.App*.msix |
@@ -24,24 +25,35 @@ try {
         Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
     if (-not $makeappx) { throw 'makeappx.exe not found; install the Windows SDK' }
 
-    & $makeappx.FullName unpack /o /p $built[0].FullName /d $layout | Out-Null
+    & $makeappx.FullName unpack /o /p $built[0].FullName /d $package | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Unpack failed' }
 
-    # Written again by the pack below.
-    foreach ($name in 'AppxBlockMap.xml', '[Content_Types].xml') {
-        Remove-Item -LiteralPath (Join-Path $layout $name) -ErrorAction SilentlyContinue
-    }
+    # The package is written before native compilation, so it holds the managed build. The binaries
+    # come from the publish output; the manifest, resource index and images from the package.
+    # The two footprint files are written again by the pack below.
+    $skip = '.dll', '.exe', '.mui', '.pdb', '.winmd'
+    $root = (Resolve-Path -LiteralPath $package).ProviderPath
+    Get-ChildItem -LiteralPath $root -Recurse -File |
+        Where-Object {
+            $_.Extension -notin $skip -and $_.Name -notin 'AppxBlockMap.xml', '[Content_Types].xml' -and
+            $_.Name -notlike '*.deps.json' -and $_.Name -notlike '*.runtimeconfig.json'
+        } |
+        ForEach-Object {
+            $target = Join-Path $layout ([IO.Path]::GetRelativePath($root, $_.FullName))
+            if (-not (Test-Path -LiteralPath $target)) {
+                New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+                Copy-Item -LiteralPath $_.FullName -Destination $target
+            }
+        }
 
     # The app starts the indexer from its own folder.
     Copy-Item $Indexer (Join-Path $layout 'Spotlight.Indexer.exe')
 
-    # en-US only: the Windows App SDK brings every language.
-    Get-ChildItem $layout -Recurse -Filter *.mui |
-        Where-Object { $_.Directory.Name -ne 'en-us' } |
-        ForEach-Object { $_.Directory.FullName } | Sort-Object -Unique |
-        ForEach-Object { Remove-Item $_ -Recurse -Force }
-
-    if (Test-Path (Join-Path $layout 'coreclr.dll')) { throw 'The package is not the AOT build' }
+    foreach ($managed in 'coreclr.dll', 'Spotlight.App.dll') {
+        if (Test-Path (Join-Path $layout $managed)) { throw "The package is not the AOT build: $managed" }
+    }
+    $foreign = Get-ChildItem $layout -Recurse -Filter *.mui | Where-Object { $_.Directory.Name -ne 'en-us' }
+    if ($foreign) { throw "Other languages in the package: $($foreign.FullName -join ', ')" }
 
     $manifest = Join-Path $layout 'AppxManifest.xml'
     $xml = [xml](Get-Content $manifest -Raw)
