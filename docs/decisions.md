@@ -76,3 +76,8 @@
 - **No clear button:** a short `TextBox` template with only the text and placeholder parts.
   `AcceptsReturn` (hides the button as a side effect) and removing the button from the visual tree
   after load were rejected.
+
+## Recent shortcuts (2026-12-29)
+
+- **Ranked as files:** a noise flag only orders within a category, so a `Windows\Recent` shortcut
+  in the program category still sat above the document it points to (seen in the CI UI check).

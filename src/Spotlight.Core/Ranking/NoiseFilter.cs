@@ -36,6 +36,23 @@ public sealed class NoiseFilter(NoiseOptions options)
         return false;
     }
 
+    /// <summary>The category an entry ranks in, given where it is.</summary>
+    public Category RankAs(Category category, ReadOnlySpan<char> path)
+    {
+        if (category == Category.LooseExecutable)
+        {
+            foreach (var segments in options.DocumentShortcutPaths)
+            {
+                if (ContainsSegments(path, segments))
+                {
+                    return Category.File;
+                }
+            }
+        }
+
+        return category;
+    }
+
     private static bool ContainsSegments(ReadOnlySpan<char> path, ReadOnlySpan<char> segments)
     {
         while (!segments.IsEmpty)

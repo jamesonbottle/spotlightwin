@@ -132,7 +132,7 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
         }
 
         path ??= PathResolver.Resolve(store, root, record.ParentId, name);
-        var item = new SearchItem(path, name.ToString(), category, path);
+        var item = new SearchItem(path, name.ToString(), noise.RankAs(category, path), path);
         top.Add(new SearchResult(item, match, noise.IsNoisy(item), 0));
     }
 }

@@ -46,6 +46,17 @@ public sealed class IndexSearchTests
     }
 
     [Fact]
+    public void RecentShortcutRanksAsAFile()
+    {
+        var windows = Add("Windows", isDirectory: true);
+        var recent = Add("Recent", windows, isDirectory: true);
+        Add("plan.lnk", recent);
+        Add("plan.txt");
+
+        Assert.Equal([@"X:\plan.txt", @"X:\Windows\Recent\plan.lnk"], Find("plan"));
+    }
+
+    [Fact]
     public void KeepsTheBestOfManyMatches()
     {
         for (var index = 0; index < 5000; index++)
