@@ -475,6 +475,8 @@ jobs:
         run: |
           out/indexer/Spotlight.Indexer.exe
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          out/indexer/Spotlight.Indexer.exe --scan
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           $app = Start-Process out/app/Spotlight.App.exe -PassThru
           Add-Type -Namespace Smoke -Name User32 -MemberDefinition @'
           [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -561,14 +563,14 @@ jobs:
 - [x] **Gate** - builds AOT compatible
 
 ### Stage 3 - App: programs only
-- [ ] App `NativeMethods.txt`, `NativeMethods.json` - add
-- [ ] `Program.cs`, `App.xaml` - single instance
-- [ ] `Window/` - placement, backdrop, show/hide
-- [ ] `Hotkey/` - global hotkey
-- [ ] `Controls/DotsIndicator` - build
-- [ ] `Styles/Metrics.xaml`, transitions - build
-- [ ] `Apps/` - enumeration
-- [ ] `ViewModels/`, `Views/`, `Launch/` - in-place list diff, views, launch
+- [x] App `NativeMethods.txt`, `NativeMethods.json` - add
+- [x] `Program.cs`, `App.xaml` - single instance
+- [x] `Window/` - placement, backdrop, show/hide
+- [x] `Hotkey/` - global hotkey
+- [x] `Controls/DotsIndicator` - build
+- [x] `Styles/Metrics.xaml`, transitions - build
+- [x] `Apps/` - enumeration
+- [x] `ViewModels/`, `Views/`, `Launch/` - in-place list diff, views, launch
 - [ ] **Gate** - hotkey → type → Enter opens a program; section 8 alignment and animation pass visual check
 
 ### Stage 4 - Indexer: scan
