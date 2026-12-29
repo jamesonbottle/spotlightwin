@@ -27,6 +27,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private readonly IIndexStatus _index;
     private readonly ResourceLoader _text = new();
     private CancellationTokenSource _current = new();
+    private Task _latest = Task.CompletedTask;
+    private string _shownQuery = string.Empty;
 
     internal SearchViewModel(
         IReadOnlyList<ISearchSource> sources,
@@ -92,6 +94,16 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     public async Task OpenAsync(ResultRow? row = null)
     {
+        // Rows left from an earlier query must not be what Enter opens.
+        if (row is null && _shownQuery != Query)
+        {
+            await _latest;
+            if (_shownQuery != Query)
+            {
+                return;
+            }
+        }
+
         row ??= SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
         if (row is null || row.IsLaunching)
         {
@@ -121,7 +133,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         if (!action.DismissesWindow)
         {
             row.IsLaunching = false;
-            await RunAsync(query, refresh: true);
+            await (_latest = RunAsync(query, refresh: true));
             return;
         }
 
@@ -144,13 +156,13 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         _current.Dispose();
     }
 
-    async partial void OnQueryChanged(string value) => await RunAsync(value, refresh: false);
+    async partial void OnQueryChanged(string value) => await (_latest = RunAsync(value, refresh: false));
 
     private async void OnIndexChanged(object? sender, EventArgs e)
     {
         BusyStatus = _text.GetString(_index.IsIndexing ? "Indexing" : "Searching");
         OnPropertyChanged(nameof(IsBusy));
-        await RunAsync(Query, refresh: true);
+        await (_latest = RunAsync(Query, refresh: true));
     }
 
     /// <param name="refresh">
@@ -158,13 +170,19 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     /// </param>
     private async Task RunAsync(string query, bool refresh)
     {
-        await _current.CancelAsync();
-        _current.Dispose();
+        // The new source is in place before anything is awaited, so a later keystroke cancels this one.
+        var previous = _current;
         _current = new CancellationTokenSource();
         var cancellation = _current.Token;
 
         try
         {
+            using (previous)
+            {
+                await previous.CancelAsync();
+            }
+
+            cancellation.ThrowIfCancellationRequested();
             await SearchAsync(query, refresh, cancellation);
         }
         catch (OperationCanceledException)
@@ -183,7 +201,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         if (string.IsNullOrWhiteSpace(query))
         {
             IsSearching = false;
-            Show([], string.Empty, keepSelection: false);
+            Show(query, [], string.Empty, keepSelection: false);
             return;
         }
 
@@ -209,13 +227,14 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             {
                 IsSearching = !last;
                 var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
-                Show(shown, message, keepSelection: refresh || index > 0);
+                Show(query, shown, message, keepSelection: refresh || index > 0);
             }
         }
     }
 
-    private void Show(IReadOnlyList<SearchResult> results, string message, bool keepSelection)
+    private void Show(string query, IReadOnlyList<SearchResult> results, string message, bool keepSelection)
     {
+        _shownQuery = query;
         var selected = keepSelection && SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
         ListSync.Apply(Rows, results.Select(_rows.Create).ToArray(), ResultRow.Same);
         var index = selected is null ? -1 : Rows.IndexOf(selected);
