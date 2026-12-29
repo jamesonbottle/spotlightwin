@@ -69,6 +69,10 @@
 - **Paths:** written into a reused buffer; a string is made only for an entry that enters the results.
 - **Folder pass:** a path query that no folder holds reads only names starting with its last part.
 
+- **Measured (CI, windows-2025, 1.39M entries, commit c84c6bd, p95):** `e` 64 ms, `co` 60, `con` 45,
+  `setup` 23, `readme` 55, `vsc` 37, `zzqqxx` 2, `windows\sys` 66, `c:\windows\li` 71. The 30 ms target
+  is still missed for most queries. Indexer private memory after loading: 209 MB.
+
 ## Platforms (2026-12-29)
 
 - arm64 dropped by the owner; x64 only.
