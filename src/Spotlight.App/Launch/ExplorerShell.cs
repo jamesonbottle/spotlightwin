@@ -49,8 +49,8 @@ internal static class ExplorerShell
         var desktop = ComVariant.Create((int)PInvoke.CSIDL_DESKTOP);
         var none = default(ComVariant);
         var found = windows.FindWindowSW(
-            &desktop,
-            &none,
+            desktop,
+            none,
             ShellWindowTypeConstants.SWC_DESKTOP,
             out _,
             ShellWindowFindWindowOptions.SWFO_NEEDDISPATCH);
