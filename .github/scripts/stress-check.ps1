@@ -13,9 +13,8 @@ function Visible {
     $window = [Stress.User32]::FindWindow([NullString]::Value, 'Spotlight')
     $window -ne [IntPtr]::Zero -and [Stress.User32]::IsWindowVisible($window)
 }
-# Milliseconds until the window reaches the wanted state, or -1.
-function Wait-For([bool]$visible, [int]$limit = 5000) {
-    $watch = [System.Diagnostics.Stopwatch]::StartNew()
+# Milliseconds on the watch until the window reaches the wanted state, or -1.
+function Wait-For([bool]$visible, [int]$limit = 5000, $watch = [System.Diagnostics.Stopwatch]::StartNew()) {
     while ((Visible) -ne $visible) {
         if ($watch.ElapsedMilliseconds -gt $limit) { return -1 }
         Start-Sleep -Milliseconds 2
@@ -23,6 +22,26 @@ function Wait-For([bool]$visible, [int]$limit = 5000) {
     $watch.ElapsedMilliseconds
 }
 function Keys([string]$keys) { [System.Windows.Forms.SendKeys]::SendWait($keys) }
+# CPU and private memory of each process over an idle half minute, with its busiest threads.
+function Report-Idle([string]$when) {
+    Start-Sleep -Seconds 10
+    $processes = @(Get-Process Spotlight.App, Spotlight.Indexer)
+    $before = @{}
+    foreach ($one in $processes) {
+        $one.Refresh()
+        foreach ($thread in $one.Threads) { $before["$($one.Id)/$($thread.Id)"] = $thread.TotalProcessorTime.TotalSeconds }
+    }
+    Start-Sleep -Seconds 30
+    foreach ($one in $processes) {
+        $one.Refresh()
+        $busy = @(foreach ($thread in $one.Threads) {
+            $thread.TotalProcessorTime.TotalSeconds - [double]$before["$($one.Id)/$($thread.Id)"]
+        }) | Sort-Object -Descending
+        $total = ($busy | Measure-Object -Sum).Sum
+        Write-Host ("STRESS {0} {1}: idle CPU {2:P2} of one core, top threads {3:F1} {4:F1} {5:F1} s, private {6} MB" -f `
+            $when, $one.Name, ($total / 30), $busy[0], $busy[1], $busy[2], [int]($one.PrivateMemorySize64 / 1MB))
+    }
+}
 
 $process = Start-Process $App -PassThru
 try {
@@ -33,10 +52,13 @@ try {
     if (Visible) { Keys '{ESC}' }
     if ((Wait-For $false) -lt 0) { throw 'Window did not hide' }
 
+    Report-Idle 'before'
+
     $latency = New-Object System.Collections.Generic.List[long]
     for ($cycle = 1; $cycle -le $Cycles; $cycle++) {
+        $watch = [System.Diagnostics.Stopwatch]::StartNew()
         Keys '% '
-        $shown = Wait-For $true
+        $shown = Wait-For $true 5000 $watch
         if ($shown -lt 0) { throw "Cycle ${cycle}: not shown" }
         $latency.Add($shown)
         Keys 'co'
@@ -51,14 +73,7 @@ try {
     Write-Host "STRESS $Cycles cycles passed"
     Write-Host "STRESS hotkey to visible: median $($sorted[[int]($Cycles / 2)]) ms, p95 $($sorted[[int]($Cycles * 0.95)]) ms"
 
-    Start-Sleep -Seconds 10
-    $processes = @(Get-Process Spotlight.App, Spotlight.Indexer)
-    $before = ($processes | Measure-Object -Property CPU -Sum).Sum
-    Start-Sleep -Seconds 30
-    $processes | ForEach-Object { $_.Refresh() }
-    $after = ($processes | Measure-Object -Property CPU -Sum).Sum
-    Write-Host ("STRESS idle CPU over 30 s: {0:P2} of one core" -f (($after - $before) / 30))
-    $processes | ForEach-Object { Write-Host "STRESS $($_.Name) private memory $([int]($_.PrivateMemorySize64 / 1MB)) MB" }
+    Report-Idle 'after'
 }
 finally {
     if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
