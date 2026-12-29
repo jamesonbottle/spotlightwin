@@ -40,30 +40,48 @@ internal static class ExplorerShell
     }
 
     /// <summary>The automation object of the desktop view, which lives in Explorer.</summary>
-    private static IShellDispatch2? FindDesktop()
+    private static unsafe IShellDispatch2? FindDesktop()
     {
         PInvoke.CoCreateInstance<IShellWindows>(
             typeof(ShellWindows).GUID, null, CLSCTX.CLSCTX_LOCAL_SERVER, out var windows).ThrowOnFailure();
 
-        using var desktop = ComVariant.Create((int)PInvoke.CSIDL_DESKTOP);
-        using var none = default(ComVariant);
-        windows.FindWindowSW(
-            desktop,
-            none,
+        // Neither variant owns anything, so there is nothing to release.
+        var desktop = ComVariant.Create((int)PInvoke.CSIDL_DESKTOP);
+        var none = default(ComVariant);
+        var found = windows.FindWindowSW(
+            &desktop,
+            &none,
             ShellWindowTypeConstants.SWC_DESKTOP,
             out _,
-            ShellWindowFindWindowOptions.SWFO_NEEDDISPATCH,
-            out var found);
+            ShellWindowFindWindowOptions.SWFO_NEEDDISPATCH);
         if (found is not IServiceProvider provider)
         {
             return null;
         }
 
-        provider.QueryService(PInvoke.SID_STopLevelBrowser, typeof(IShellBrowser).GUID, out var browser);
-        ((IShellBrowser)browser).QueryActiveShellView(out var view);
-        view.GetItemObject((uint)_SVGIO.SVGIO_BACKGROUND, typeof(IDispatch).GUID, out var background);
-        ((IShellFolderViewDual)background).get_Application(out var application);
-        return (IShellDispatch2)application;
+        var service = PInvoke.SID_STopLevelBrowser;
+        var browserId = typeof(IShellBrowser).GUID;
+        provider.QueryService(&service, &browserId, out var browser);
+        Take<IShellBrowser>(browser).QueryActiveShellView(out var view);
+
+        var dispatchId = typeof(IDispatch).GUID;
+        view.GetItemObject((uint)_SVGIO.SVGIO_BACKGROUND, &dispatchId, out var background);
+        return (IShellDispatch2)Take<IShellFolderViewDual>(background).get_Application();
+    }
+
+    /// <summary>Wraps a returned interface pointer and gives up the reference that came with it.</summary>
+    private static unsafe T Take<T>(void* pointer)
+        where T : class
+    {
+        try
+        {
+            return ComInterfaceMarshaller<T>.ConvertToManaged(pointer)
+                ?? throw new InvalidCastException();
+        }
+        finally
+        {
+            ComInterfaceMarshaller<T>.Free(pointer);
+        }
     }
 
     private static unsafe void Execute(IShellDispatch2 shell, string target)
