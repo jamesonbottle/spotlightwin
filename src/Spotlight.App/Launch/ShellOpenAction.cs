@@ -10,7 +10,7 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Spotlight.App.Launching;
 
-/// <summary>Opens a result the way Explorer would, without elevation.</summary>
+/// <summary>Opens a result through Explorer, or directly when no Explorer shell runs.</summary>
 internal sealed class ShellOpenAction : IResultAction
 {
     public bool CanExecute(SearchItem item) => !item.IsNotice;
@@ -19,7 +19,13 @@ internal sealed class ShellOpenAction : IResultAction
     {
         cancellationToken.ThrowIfCancellationRequested();
         var target = AppsFolder.ParsingName(item);
-        await StaTask.Run(() => Open(target));
+        // Explorer reports nothing back, so a path that is gone is caught here.
+        if (item.Path.Length > 0 && !File.Exists(item.Path) && !Directory.Exists(item.Path))
+        {
+            throw new Win32Exception((int)WIN32_ERROR.ERROR_FILE_NOT_FOUND);
+        }
+
+        await StaTask.Run(() => ExplorerShell.TryOpen(target) || Open(target));
     }
 
     private static unsafe bool Open(string target)

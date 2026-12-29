@@ -70,6 +70,8 @@ $probe = Join-Path $env:USERPROFILE 'spotlightprobe.txt'
 Set-Content $probe 'probe'
 function Indexers { @(Get-Process Spotlight.Indexer -ErrorAction SilentlyContinue).Count }
 
+Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+
 foreach ($mode in 'light', 'dark') {
     Set-ItemProperty $theme AppsUseLightTheme ([int]($mode -eq 'light'))
     $process = Start-Process $App -PassThru
@@ -102,7 +104,13 @@ foreach ($mode in 'light', 'dark') {
         Keys '{ENTER}'
         Check (Wait-Until { @(Get-Process notepad -ErrorAction SilentlyContinue).Count -gt $before }) "$mode Enter opens Notepad"
         Check (Wait-Until { -not (Visible) }) "$mode launch hides the window"
-        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+        $parents = @(Get-CimInstance Win32_Process -Filter "Name='notepad.exe'" | ForEach-Object {
+            (Get-Process -Id $_.ParentProcessId -ErrorAction SilentlyContinue).ProcessName
+        })
+        Write-Host "Notepad parents: $($parents -join ', '); shell running: $(@(Get-Process explorer -ErrorAction SilentlyContinue).Count)"
+        if (Get-Process explorer -ErrorAction SilentlyContinue) {
+            Check ($parents -contains 'explorer') "$mode Explorer is the parent of what is launched"
+        }
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows again"
         Check ((Indexers) -eq 1) "$mode indexer runs"
@@ -112,11 +120,12 @@ foreach ($mode in 'light', 'dark') {
         $before = @(Get-Process notepad -ErrorAction SilentlyContinue).Count
         Keys '{ENTER}'
         Check (Wait-Until { @(Get-Process notepad -ErrorAction SilentlyContinue).Count -gt $before }) "$mode Enter opens a found file"
-        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows after a file"
         Keys '^q'
         Check (Wait-Until { $process.HasExited }) "$mode Ctrl+Q quits"
+        Check ([bool](Get-Process notepad -ErrorAction SilentlyContinue)) "$mode a launched program survives quit"
+        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
         Check (Wait-Until { (Indexers) -eq 0 }) "$mode indexer exits with the app"
     }
     finally {
