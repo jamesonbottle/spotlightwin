@@ -1,7 +1,7 @@
 # CLAUDE.md: Spotlight
 
 ## 0. Progress
-Current stage: **7. Harden** - open: manual checks (stages 3, 5), installer, 30 ms keystroke target
+Current stage: **7. Harden** - open: manual checks (stages 3, 5, 8), installer, 30 ms keystroke target
 
 - [x] Stage 0 - Scaffold
 - [x] Stage 1 - Core
@@ -257,7 +257,7 @@ Everything: closed source. Reimplement the technique; copy no code.
    - 1: loose program (`.exe .msi .bat .cmd`) and launcher shortcut (`.lnk .url .appref-ms`)
    - 2: folder
    - 3: file
-2. Noise flag - normal before noisy (`Windows\WinSxS`, `Temp`, `$Recycle.Bin`, `node_modules`, uninstallers)
+2. Noise flag - normal before noisy (`Windows\WinSxS`, `Temp`, `$Recycle.Bin`, `node_modules`, uninstallers); shortcuts under `Windows\Recent` rank as files
 3. Match - exact > prefix > word start / acronym > substring > subsequence (category 0 only)
 4. Frecency - local launch count with time decay
 5. Name - shorter first
@@ -423,7 +423,7 @@ Values in this file - defaults, not literals to scatter.
 | Launch through Explorer | App | `IShellWindows`, `IShellBrowser`, `IShellView`, `IShellFolderViewDual`, `IShellDispatch2` |
 | Result icons | App | `IShellItemImageFactory`, `SHCreateItemFromParsingName`, `DeleteObject` |
 | Tray icon | App | `Shell_NotifyIcon`, `NOTIFYICONDATAW`, `LoadImage`, `TrackPopupMenuEx` |
-| Window border | App | `DwmSetWindowAttribute`, `DWMWA_BORDER_COLOR`, `DWMWA_COLOR_NONE` |
+| Window frame | App | `WM_NCCALCSIZE`, `SetWindowPos`, `DwmSetWindowAttribute`, `DWMWA_COLOR_NONE` |
 | App enumeration | App | `SHGetKnownFolderItem`, `FOLDERID_AppsFolder`, `IShellItem`, `IEnumShellItems`, `BHID_EnumItems` |
 | Global hotkey | App | `RegisterHotKey`, `UnregisterHotKey`, `WM_HOTKEY`, `SetWindowSubclass`, `DefSubclassProc`, `RemoveWindowSubclass` |
 | Animation setting | App | `SystemParametersInfo` |
@@ -620,28 +620,28 @@ jobs:
 Requested by the owner, 2026-12-29. Causes marked "suspected" - confirm before fixing.
 
 **Layout** (measure with a full list: 8 rows, client height 8 + 56 + 8 x 48 + 8 = 456 DIP)
-- [ ] Last row cut off (seen: 8th row, Spotify) - suspected: window size includes a frame; size the client area (`ResizeClient`)
-- [ ] Magnifier and query text sit low - center both in the query row; recheck after the client-size fix
-- [ ] White line around the window - remove DWM border
+- [x] Last row cut off (seen: 8th row, Spotify) - suspected: window size includes a frame; size the client area (`ResizeClient`)
+- [x] Magnifier and query text sit low - center both in the query row; recheck after the client-size fix
+- [x] White line around the window - remove DWM border
 - [ ] Faint diagonal dotted line over highlighted rows - reproduce, find cause (highlight brush, opacity transition, capture or GPU), remove
-- [ ] `ui-check.ps1`, CI smoke test - measure client height, not window rect
+- [x] `ui-check.ps1`, CI smoke test - measure client height, not window rect
 
 **Query row**
-- [ ] Clear (X) button - remove from the `TextBox` template, with its function; Esc unchanged
+- [x] Clear (X) button - remove from the `TextBox` template, with its function; Esc unchanged
 
 **Result rows**
-- [ ] Text type label - remove with `TypeLabel`, `LabelKey` and its strings
-- [ ] Type glyph - move to the right column; launch dots share the column
-- [ ] Shell icons - left column; type glyph stays until loaded and on failure
+- [x] Text type label - remove with `TypeLabel`, `LabelKey` and its strings
+- [x] Type glyph - move to the right column; launch dots share the column
+- [x] Shell icons - left column; type glyph stays until loaded and on failure
 
 **Ranking**
-- [ ] `.lnk .url .appref-ms` - category 1; shortcuts already represented by an app stay removed
-- [ ] `Windows\Recent` - noise path, so document shortcuts do not rank as programs
+- [x] `.lnk .url .appref-ms` - category 1; shortcuts already represented by an app stay removed
+- [x] `Windows\Recent` - noise path, and its shortcuts rank as files, not programs
 
 **App**
-- [ ] App icon - `ApplicationIcon` and window icon
+- [x] App icon - `ApplicationIcon` and window icon
 - [ ] Tray icon - same magnifier; left click opens; menu: Open, Quit; restore after Explorer restart
-- [ ] Launch through Explorer - programs stay open after the App quits
+- [x] Launch through Explorer - programs stay open after the App quits
 
 - [ ] **Gate** - full list shows 8 whole rows at 100%, 150%, 200%; launched program survives quit; screenshots pass
 

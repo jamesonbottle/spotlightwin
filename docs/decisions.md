@@ -81,3 +81,14 @@
 
 - **Ranked as files:** a noise flag only orders within a category, so a `Windows\Recent` shortcut
   in the program category still sat above the document it points to (seen in the CI UI check).
+
+## Icons, tray and launch (2026-12-29)
+
+- **Tray icon:** `Shell_NotifyIcon` as listed in the Win32 map; no tray package was added.
+- **Icon:** Fluent UI System Icons `search` (MIT), rendered in one blue (#0078D4) for light and dark
+  taskbars.
+- **Launch:** Explorer reports no launch errors, so a missing file or folder is checked first.
+- **Gate (CI, windows-2025, 100% scale):** eight whole rows, no window frame, Explorer is the parent
+  and the program survives quit, tray click and menu work.
+- **Open:** 150% and 200% scale; the dotted line over highlighted rows (not seen in CI screenshots);
+  tray icon return after an Explorer restart; rounded corners and border on Windows 11.
