@@ -14,6 +14,7 @@ SEE_MASK_FLAG_NO_UI
 SetForegroundWindow
 SetWindowSubclass
 SHGetKnownFolderItem
+SHOW_WINDOW_CMD
 ShellExecuteEx
 SystemParametersInfo
 UnregisterHotKey
