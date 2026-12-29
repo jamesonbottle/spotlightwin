@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Spotlight.App.Styles;
 using Spotlight.App.ViewModels;
+using Spotlight.Core.Input;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -12,10 +13,14 @@ namespace Spotlight.App.Views;
 
 public sealed partial class SearchView : UserControl
 {
-    public SearchView(SearchViewModel viewModel)
+    public SearchView(SearchViewModel viewModel, SettingsViewModel settings)
     {
         ViewModel = viewModel;
+        Settings = settings;
         InitializeComponent();
+        // The text box would otherwise show its own menu.
+        QueryBox.ContextFlyout = SettingsMenu;
+        QueryBox.SelectionFlyout = null;
         ViewModel.PropertyChanged += OnViewModelChanged;
         // Focus asked for before the first layout is lost.
         Loaded += (_, _) => FocusQuery();
@@ -26,7 +31,12 @@ public sealed partial class SearchView : UserControl
 
     public event EventHandler? HideRequested;
 
+    /// <summary>True while the menu is up, false once it has closed.</summary>
+    public event EventHandler<bool>? MenuChanged;
+
     public SearchViewModel ViewModel { get; }
+
+    public SettingsViewModel Settings { get; }
 
     public void FocusQuery() => QueryBox.Focus(FocusState.Programmatic);
 
@@ -36,9 +46,7 @@ public sealed partial class SearchView : UserControl
 
     private async void OnPreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        var control = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
-            .HasFlag(CoreVirtualKeyStates.Down);
-        var command = KeyMap.Find(e.Key, control);
+        var command = KeyMap.Find(e.Key, IsDown(VirtualKey.Control));
         e.Handled = command != SearchCommand.None;
         switch (command)
         {
@@ -59,6 +67,44 @@ public sealed partial class SearchView : UserControl
                 break;
         }
     }
+
+    private async void OnMenuOpening(object? sender, object e)
+    {
+        MenuChanged?.Invoke(this, true);
+        await Settings.RefreshAsync();
+    }
+
+    private void OnMenuClosed(object? sender, object e)
+    {
+        Settings.CancelRecording();
+        MenuChanged?.Invoke(this, false);
+        FocusQuery();
+    }
+
+    private async void OnStartupToggled(object sender, RoutedEventArgs e) =>
+        await Settings.SetStartsAtSignInAsync(StartupSwitch.IsOn);
+
+    private void OnUseWinClick(object sender, RoutedEventArgs e) => Settings.UseWin = ((CheckBox)sender).IsChecked is true;
+
+    private void OnHotkeyClick(object sender, RoutedEventArgs e) => Settings.BeginRecording();
+
+    private void OnHotkeyKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (!Settings.IsRecording)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        var modifiers = (IsDown(VirtualKey.Control) ? KeyModifiers.Control : default)
+            | (IsDown(VirtualKey.Menu) ? KeyModifiers.Alt : default)
+            | (IsDown(VirtualKey.Shift) ? KeyModifiers.Shift : default)
+            | (IsDown(VirtualKey.LeftWindows) || IsDown(VirtualKey.RightWindows) ? KeyModifiers.Win : default);
+        Settings.Record(modifiers, (int)e.Key);
+    }
+
+    private static bool IsDown(VirtualKey key) =>
+        InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
 
     private async void OnItemClick(object sender, ItemClickEventArgs e) =>
         await ViewModel.OpenAsync((ResultRow)e.ClickedItem);

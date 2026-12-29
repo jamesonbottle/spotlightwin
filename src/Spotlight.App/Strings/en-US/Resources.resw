@@ -13,6 +13,15 @@
   <data name="Searching" xml:space="preserve"><value>Searching</value></data>
   <data name="QueryBox.PlaceholderText" xml:space="preserve"><value>Search</value></data>
   <data name="LaunchDots.Status" xml:space="preserve"><value>Opening</value></data>
-  <data name="TrayOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="IndexingText.Text" xml:space="preserve"><value>Indexing</value></data>
+  <data name="StartupSwitch.Header" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="StartupBlocked" xml:space="preserve"><value>Turned off in Windows startup settings</value></data>
+  <data name="HotkeyLabel.Text" xml:space="preserve"><value>Hotkey</value></data>
+  <data name="UseWinBox.Content" xml:space="preserve"><value>Add Win key</value></data>
+  <data name="PressKeys" xml:space="preserve"><value>Press keys</value></data>
+  <data name="NoHotkey" xml:space="preserve"><value>None</value></data>
+  <data name="HotkeyNeedsModifier" xml:space="preserve"><value>Add Ctrl, Alt or Win</value></data>
+  <data name="HotkeyTaken" xml:space="preserve"><value>Already in use</value></data>
+  <data name="SettingsNotSaved" xml:space="preserve"><value>Could not save</value></data>
   <data name="TrayQuit" xml:space="preserve"><value>Quit</value></data>
 </root>

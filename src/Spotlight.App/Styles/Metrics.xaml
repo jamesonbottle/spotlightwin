@@ -10,7 +10,9 @@
     <Thickness x:Key="WindowPadding">8</Thickness>
     <x:Double x:Key="ResultRowHeight">48</x:Double>
     <x:Double x:Key="GlyphSize">20</x:Double>
-    <x:Double x:Key="DotDimOpacity">0.3</x:Double>
+    <x:Double x:Key="MenuWidth">256</x:Double>
+    <x:Double x:Key="MenuSpacing">8</x:Double>
+    <x:Double x:Key="RightColumnMinWidth">32</x:Double>
     <Thickness x:Key="RowPadding">12,0</Thickness>
     <GridLength x:Key="GlyphColumnWidth">32</GridLength>
     <GridLength x:Key="IconColumnWidth">32</GridLength>
@@ -23,5 +25,5 @@
     <x:Double x:Key="RowFadeInDuration">100</x:Double>
     <x:Double x:Key="RowFadeOutDuration">80</x:Double>
     <x:Double x:Key="EmptyFadeDuration">60</x:Double>
-    <x:Double x:Key="DotStepDuration">500</x:Double>
+    <x:Double x:Key="DotStepDuration">400</x:Double>
 </ResourceDictionary>

@@ -82,6 +82,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     public bool IsBusy => IsSearching || _index.IsIndexing;
 
+    public bool IsIndexing => _index.IsIndexing;
+
     [ObservableProperty]
     public partial string Message { get; set; } = string.Empty;
 
@@ -166,6 +168,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     {
         BusyStatus = _text.GetString(_index.IsIndexing ? "Indexing" : "Searching");
         OnPropertyChanged(nameof(IsBusy));
+        OnPropertyChanged(nameof(IsIndexing));
         await (_latest = RunAsync(Query, refresh: true));
     }
 

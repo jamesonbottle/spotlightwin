@@ -26,7 +26,36 @@
         </ControlTemplate>
     </UserControl.Resources>
 
-    <Grid Padding="{StaticResource WindowPadding}" UseLayoutRounding="True" PreviewKeyDown="OnPreviewKeyDown">
+    <Grid
+        x:Name="Surface"
+        Background="Transparent"
+        Padding="{StaticResource WindowPadding}"
+        UseLayoutRounding="True"
+        PreviewKeyDown="OnPreviewKeyDown">
+        <Grid.ContextFlyout>
+            <!-- The window is one row high when empty, so the menu may reach past it. -->
+            <Flyout x:Name="SettingsMenu" ShouldConstrainToRootBounds="False" Opening="OnMenuOpening" Closed="OnMenuClosed">
+                <StackPanel Width="{StaticResource MenuWidth}" Spacing="{StaticResource MenuSpacing}">
+                    <ToggleSwitch
+                        x:Name="StartupSwitch"
+                        x:Uid="StartupSwitch"
+                        IsOn="{x:Bind Settings.StartsAtSignIn, Mode=OneWay}"
+                        Toggled="OnStartupToggled" />
+                    <TextBlock x:Uid="HotkeyLabel" />
+                    <Button
+                        x:Name="HotkeyButton"
+                        HorizontalAlignment="Stretch"
+                        Content="{x:Bind Settings.HotkeyText, Mode=OneWay}"
+                        Click="OnHotkeyClick"
+                        PreviewKeyDown="OnHotkeyKeyDown" />
+                    <CheckBox x:Uid="UseWinBox" Click="OnUseWinClick" />
+                    <TextBlock
+                        Text="{x:Bind Settings.Note, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Style="{StaticResource CaptionTextBlockStyle}" />
+                </StackPanel>
+            </Flyout>
+        </Grid.ContextFlyout>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -38,7 +67,7 @@
                 <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
                 <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
+                <ColumnDefinition Width="Auto" MinWidth="{StaticResource RightColumnMinWidth}" />
             </Grid.ColumnDefinitions>
             <FontIcon Glyph="{StaticResource GlyphSearch}" FontSize="{StaticResource GlyphSize}" />
             <TextBox
@@ -51,10 +80,14 @@
                 IsSpellCheckEnabled="False"
                 Template="{StaticResource QueryBoxTemplate}"
                 TextChanged="OnTextChanged" />
-            <controls:DotsIndicator
-                x:Name="SearchDots"
-                Grid.Column="3"
-                IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+            <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock
+                    x:Uid="IndexingText"
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Visibility="{x:Bind ViewModel.IsIndexing, Mode=OneWay}" />
+                <controls:DotsIndicator x:Name="SearchDots" IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+            </StackPanel>
         </Grid>
 
         <Grid x:Name="MessageRow" Grid.Row="1" Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="Collapsed">

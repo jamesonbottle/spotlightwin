@@ -1,52 +1,60 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Animation;
 using Spotlight.App.Styles;
 
 namespace Spotlight.App.Controls;
 
-/// <summary>The only progress visual: three dots lighting in turn.</summary>
+/// <summary>The only progress visual: dots typed from none to three, the third blinking.</summary>
 public sealed partial class DotsIndicator : UserControl
 {
-    private const int Count = 3;
+    private const string Still = "...";
 
     public static readonly DependencyProperty IsActiveProperty = DependencyProperty.Register(
         nameof(IsActive), typeof(bool), typeof(DotsIndicator),
         new PropertyMetadata(false, (sender, _) => ((DotsIndicator)sender).Update()));
 
-    private readonly Storyboard _blink = new() { RepeatBehavior = RepeatBehavior.Forever };
-    private readonly TextBlock[] _dots = new TextBlock[Count];
+    private static readonly string[] Frames = [string.Empty, ".", "..", Still, "..", Still];
+
+    private readonly TextBlock _text = new() { Text = Still, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly DispatcherTimer _timer = new();
+    private int _frame;
 
     public DotsIndicator()
     {
-        var panel = new StackPanel
+        // Holds the width of three dots, so that nothing moves while they come and go.
+        var room = new TextBlock { Text = Still, Opacity = 0 };
+        AutomationProperties.SetAccessibilityView(room, AccessibilityView.Raw);
+        var panel = new Grid
         {
-            Orientation = Orientation.Horizontal,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        var step = Motion.Duration("DotStepDuration");
-        var dim = (double)Application.Current.Resources["DotDimOpacity"];
-        for (var index = 0; index < Count; index++)
-        {
-            _dots[index] = new TextBlock { Text = "." };
-            panel.Children.Add(_dots[index]);
+        panel.Children.Add(room);
+        panel.Children.Add(_text);
 
-            var frames = new DoubleAnimationUsingKeyFrames { Duration = step * Count };
-            for (var slot = 0; slot < Count; slot++)
+        _timer.Interval = Motion.Duration("DotStepDuration");
+        _timer.Tick += (_, _) =>
+        {
+            _frame = (_frame + 1) % Frames.Length;
+            _text.Text = Frames[_frame];
+        };
+        // A hidden window raises no unload, only a change of its root.
+        Loaded += (_, _) =>
+        {
+            XamlRoot.Changed += OnRootChanged;
+            Update();
+        };
+        Unloaded += (_, _) =>
+        {
+            if (XamlRoot is { } root)
             {
-                frames.KeyFrames.Add(new DiscreteDoubleKeyFrame
-                {
-                    KeyTime = KeyTime.FromTimeSpan(step * slot),
-                    Value = slot == index ? 1 : dim,
-                });
+                root.Changed -= OnRootChanged;
             }
 
-            Storyboard.SetTarget(frames, _dots[index]);
-            Storyboard.SetTargetProperty(frames, nameof(Opacity));
-            _blink.Children.Add(frames);
-        }
+            _timer.Stop();
+        };
 
         Content = panel;
         Visibility = Visibility.Collapsed;
@@ -65,13 +73,24 @@ public sealed partial class DotsIndicator : UserControl
         set => AutomationProperties.SetName(this, value);
     }
 
+    private void OnRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => Update();
+
     private void Update()
     {
-        _blink.Stop();
         Visibility = IsActive ? Visibility.Visible : Visibility.Collapsed;
-        if (IsActive && Motion.Enabled)
+        if (IsActive && Motion.Enabled && XamlRoot?.IsHostVisible is not false)
         {
-            _blink.Begin();
+            if (!_timer.IsEnabled)
+            {
+                _frame = 0;
+                _text.Text = Frames[_frame];
+                _timer.Start();
+            }
+        }
+        else
+        {
+            _timer.Stop();
+            _text.Text = Still;
         }
     }
 }

@@ -10,6 +10,8 @@ public sealed class HotkeyBinding
 
     public bool Shift { get; set; }
 
+    public bool Win { get; set; }
+
     public VirtualKey Key { get; set; } = VirtualKey.Space;
 }
 

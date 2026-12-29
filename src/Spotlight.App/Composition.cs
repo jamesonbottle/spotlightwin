@@ -7,6 +7,7 @@ using Spotlight.App.Icons;
 using Spotlight.App.Launching;
 using Spotlight.App.Options;
 using Spotlight.App.Search;
+using Spotlight.App.Settings;
 using Spotlight.App.ViewModels;
 using Spotlight.App.Views;
 using Spotlight.App.Windowing;
@@ -84,6 +85,8 @@ internal static partial class Composition
         services.AddSingleton(provider => new ResultRowFactory(provider.GetRequiredService<CategoryCatalog>(), ui));
 
         services.AddSingleton(_ => new ShellIcons(ui));
+        services.AddSingleton(_ => new UserSettings());
+        services.AddSingleton(provider => new SettingsViewModel(provider.GetRequiredService<UserSettings>()));
 
         // Source order is render order.
         services.AddSingleton(provider => new SearchViewModel(
@@ -102,7 +105,8 @@ internal static partial class Composition
             ui,
             TimeProvider.System,
             provider.GetRequiredService<IndexerConnection>()));
-        services.AddSingleton(provider => new SearchView(provider.GetRequiredService<SearchViewModel>()));
+        services.AddSingleton(provider => new SearchView(
+            provider.GetRequiredService<SearchViewModel>(), provider.GetRequiredService<SettingsViewModel>()));
         services.AddSingleton(provider => new MainWindow(
             provider.GetRequiredService<SearchView>(), provider.GetRequiredService<ShellIcons>()));
 

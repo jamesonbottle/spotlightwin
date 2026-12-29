@@ -36,6 +36,7 @@ public sealed partial class MainWindow : Window
         Activated += OnActivated;
         AppWindow.Closing += OnClosing;
         view.HideRequested += (_, _) => Dismiss();
+        view.MenuChanged += (_, open) => HoldForMenu(open);
         view.ViewModel.HideRequested += (_, _) => Dismiss();
         view.ViewModel.LayoutChanged += (_, _) => Resize();
     }
@@ -54,6 +55,23 @@ public sealed partial class MainWindow : Window
             Activate();
             PInvoke.SetForegroundWindow(Handle);
             _view.FocusQuery();
+        }
+    }
+
+    /// <summary>Keeps the window while its menu is open.</summary>
+    public void HoldForMenu(bool open)
+    {
+        _held = open;
+        if (!open)
+        {
+            // A click elsewhere closed the menu: the window goes with it.
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (_shown && PInvoke.GetForegroundWindow() != Handle)
+                {
+                    Dismiss();
+                }
+            });
         }
     }
 
