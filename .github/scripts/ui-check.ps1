@@ -8,6 +8,8 @@ Add-Type -Namespace Ui -Name User32 -MemberDefinition @'
 public static extern IntPtr FindWindow(string className, string title);
 [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
 [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window, out Rect rect);
+[DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+public static extern uint ExtractIconEx(string file, int index, IntPtr large, IntPtr small, uint count);
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
 [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr window);
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
@@ -83,6 +85,9 @@ function Indexers { @(Get-Process Spotlight.Indexer -ErrorAction SilentlyContinu
 
 Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
 
+$icons = [Ui.User32]::ExtractIconEx((Resolve-Path $App).Path, -1, [IntPtr]::Zero, [IntPtr]::Zero, 0)
+Check ($icons -ge 1) "the program file carries an icon ($icons)"
+
 foreach ($mode in 'light', 'dark') {
     Set-ItemProperty $theme AppsUseLightTheme ([int]($mode -eq 'light'))
     $process = Start-Process $App -PassThru
@@ -116,6 +121,8 @@ foreach ($mode in 'light', 'dark') {
         Start-Sleep -Seconds 1
         Keys '{DOWN}{ENTER}'
         Check (Wait-Until { Visible }) "$mode tray menu Open opens"
+        Keys '{ESC}'
+        Check (Wait-Until { -not (Visible) }) "$mode Esc hides after the tray menu"
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows"
         Check ([Math]::Abs((Height) - 72) -le 1) "$mode query is cleared on reopen (height $(Height))"
