@@ -1,12 +1,18 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using Spotlight.Contracts;
+using Spotlight.Core.Options;
 using Spotlight.Indexer.Ntfs;
 
 namespace Spotlight.Indexer.Index;
 
 /// <summary>Owns the volume indexes and answers the app's questions about them.</summary>
 public sealed class IndexService(
-    IReadOnlyList<VolumeInfo> volumes, IndexSearch search, Action requestShutdown) : ISearchService
+    IReadOnlyList<VolumeInfo> volumes,
+    IndexSearch search,
+    SnapshotStore snapshots,
+    IndexOptions options,
+    Action requestShutdown) : ISearchService
 {
     private readonly VolumeIndex[] _indexes =
         [.. volumes.Where(volume => volume.IsNtfs).Select(volume => new VolumeIndex(volume))];
@@ -15,29 +21,40 @@ public sealed class IndexService(
 
     private volatile bool _ready;
 
-    /// <summary>Scans one volume at a time; searches see entries as they arrive.</summary>
-    public Task RunAsync(CancellationToken cancellationToken) => Task.Run(
-        () =>
+    /// <summary>
+    /// Fills the indexes, then follows the journals until cancelled and saves on the way out.
+    /// Searches see entries as they arrive.
+    /// </summary>
+    public async Task RunAsync(CancellationToken cancellationToken)
+    {
+        var volumeSyncs = new List<VolumeSync>();
+        try
         {
-            foreach (var index in _indexes)
-            {
-                try
+            await Task.Run(
+                () =>
                 {
-                    using var handle = VolumeHandle.Open(index.Volume.Root);
-                    index.Scan(handle, cancellationToken);
-                }
-                catch (Win32Exception)
-                {
-                    lock (_skipped)
+                    foreach (var index in _indexes)
                     {
-                        _skipped.Add(index.Volume.Root);
+                        var sync = new VolumeSync(index, snapshots);
+                        if (Try(sync, () => sync.Start(cancellationToken)))
+                        {
+                            volumeSyncs.Add(sync);
+                        }
                     }
-                }
-            }
-
+                },
+                cancellationToken);
             _ready = true;
-        },
-        cancellationToken);
+            await FollowAsync(volumeSyncs, cancellationToken);
+        }
+        finally
+        {
+            foreach (var sync in volumeSyncs)
+            {
+                sync.Save();
+                sync.Dispose();
+            }
+        }
+    }
 
     public Task<IReadOnlyList<FileHit>> SearchAsync(string query, int limit, CancellationToken cancellationToken) =>
         Task.Run<IReadOnlyList<FileHit>>(
@@ -67,5 +84,49 @@ public sealed class IndexService(
     {
         requestShutdown();
         return Task.CompletedTask;
+    }
+
+    private async Task FollowAsync(List<VolumeSync> volumeSyncs, CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(options.JournalInterval);
+        var sinceSave = Stopwatch.StartNew();
+        Save(volumeSyncs);
+        while (await timer.WaitForNextTickAsync(cancellationToken))
+        {
+            volumeSyncs.RemoveAll(sync => !Try(sync, () => sync.CatchUp(cancellationToken)));
+            if (sinceSave.Elapsed >= options.SnapshotInterval)
+            {
+                Save(volumeSyncs);
+                sinceSave.Restart();
+            }
+        }
+    }
+
+    private static void Save(List<VolumeSync> volumeSyncs)
+    {
+        foreach (var sync in volumeSyncs)
+        {
+            sync.Save();
+        }
+    }
+
+    /// <summary>A volume that fails is closed and reported as skipped.</summary>
+    private bool Try(VolumeSync sync, Action step)
+    {
+        try
+        {
+            step();
+            return true;
+        }
+        catch (Win32Exception)
+        {
+            sync.Dispose();
+            lock (_skipped)
+            {
+                _skipped.Add(sync.Index.Volume.Root);
+            }
+
+            return false;
+        }
     }
 }

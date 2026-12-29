@@ -24,6 +24,7 @@ internal static partial class IndexerHost
         var logger = logging.CreateLogger(nameof(Indexer));
         var noise = new NoiseOptions();
         var fileTypes = new FileTypeOptions();
+        var index = new IndexOptions();
         try
         {
             // Read from the install folder only: this process is elevated.
@@ -32,12 +33,14 @@ internal static partial class IndexerHost
                 .Build();
             configuration.GetSection("Noise").Bind(noise);
             configuration.GetSection("FileTypes").Bind(fileTypes);
+            configuration.GetSection("Index").Bind(index);
         }
         catch (Exception exception) when (exception is InvalidDataException or IOException or InvalidOperationException)
         {
             InvalidConfiguration(logger, SettingsFileName);
             noise = new NoiseOptions();
             fileTypes = new FileTypeOptions();
+            index = new IndexOptions();
         }
 
         using var stop = new CancellationTokenSource();
@@ -46,7 +49,8 @@ internal static partial class IndexerHost
             using var app = Process.GetProcessById(appProcessId);
             var search = new IndexSearch(
                 new CategoryCatalog(fileTypes), new NoiseFilter(noise, fileTypes), SortKey.CreateDefault());
-            var service = new IndexService(Volumes.FindFixed(), search, stop.Cancel);
+            var service = new IndexService(
+                Volumes.FindFixed(), search, SnapshotStore.CreateDefault(), index, stop.Cancel);
             await using var server = new PipeServer(
                 pipeName, user, Path.Combine(AppContext.BaseDirectory, AppFileName));
 

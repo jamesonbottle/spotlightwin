@@ -21,6 +21,8 @@ public sealed class PipeServerTests
             new CategoryCatalog(new FileTypeOptions()),
             new NoiseFilter(new NoiseOptions(), new FileTypeOptions()),
             SortKey.CreateDefault()),
+        new SnapshotStore(Path.Combine(Path.GetTempPath(), "spotlight-unused")),
+        new IndexOptions(),
         () => { });
 
     private static SecurityIdentifier CurrentUser()
