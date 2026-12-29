@@ -24,12 +24,10 @@ public sealed class FileTypeOptions
 
     private static bool HasExtension(ReadOnlySpan<char> name, IReadOnlyList<string> extensions)
     {
-        var extension = System.IO.Path.GetExtension(name);
-        // Indexed: enumerating the interface would allocate, once for every entry searched.
+        // Runs for every entry of a search, so it neither looks for the dot first nor allocates.
         for (var index = 0; index < extensions.Count; index++)
         {
-            var candidate = extensions[index];
-            if (extension.Equals(candidate, StringComparison.OrdinalIgnoreCase))
+            if (name.EndsWith(extensions[index], StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
