@@ -57,7 +57,7 @@ public static class ScanReport
     {
         var fileTypes = new FileTypeOptions();
         var search = new IndexSearch(
-            new CategoryCatalog(fileTypes), new NoiseFilter(new NoiseOptions(), fileTypes), Spotlight.Core.Ranking.SortKey.CreateDefault());
+            new CategoryCatalog(fileTypes), new NoiseFilter(new NoiseOptions()), Spotlight.Core.Ranking.SortKey.CreateDefault());
         var limit = new SearchOptions().FileCandidates;
         foreach (var query in (string[])["e", "co", "con", "setup", "readme", "vsc", "zzqqxx", @"windows\sys", @"c:\windows\li"])
         {

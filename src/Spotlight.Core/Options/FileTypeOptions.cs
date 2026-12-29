@@ -5,7 +5,7 @@ public sealed class FileTypeOptions
 {
     public IReadOnlyList<string> ExecutableExtensions { get; set; } = [".exe", ".msi", ".bat", ".cmd"];
 
-    public IReadOnlyList<string> ShortcutExtensions { get; set; } = [".lnk"];
+    public IReadOnlyList<string> ShortcutExtensions { get; set; } = [".lnk", ".url", ".appref-ms"];
 
     /// <summary>Glyph resource key to the extensions shown with it.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> GlyphsByExtension { get; set; } =

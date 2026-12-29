@@ -5,8 +5,8 @@ public sealed class NoiseOptions
 {
     /// <summary>Runs of whole folder names, separated by <c>\</c>.</summary>
     public IReadOnlyList<string> PathSegments { get; set; } =
-        [@"Windows\WinSxS", "Temp", "$Recycle.Bin", "node_modules"];
+        [@"Windows\WinSxS", @"Windows\Recent", "Temp", "$Recycle.Bin", "node_modules"];
 
-    /// <summary>Name starts that mark uninstallers among apps, executables and shortcuts.</summary>
+    /// <summary>Name starts that mark uninstallers among apps and programs.</summary>
     public IReadOnlyList<string> UninstallerPrefixes { get; set; } = ["uninstall", "unins0"];
 }

@@ -61,7 +61,7 @@ internal static partial class Composition
         services.AddSingleton(hotkeys);
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(_ => new CategoryCatalog(fileTypes));
-        services.AddSingleton(_ => new NoiseFilter(noise, fileTypes));
+        services.AddSingleton(_ => new NoiseFilter(noise));
         services.AddSingleton(_ => new Frecency(ranking));
         services.AddSingleton(provider => new Ranker(
             provider.GetRequiredService<CategoryCatalog>(),

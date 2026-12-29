@@ -18,7 +18,7 @@ public sealed class RankingInvariantTests
         var fileTypes = new FileTypeOptions();
         _ranker = new Ranker(
             new CategoryCatalog(fileTypes),
-            new NoiseFilter(new NoiseOptions(), fileTypes),
+            new NoiseFilter(new NoiseOptions()),
             _frecency,
             SortKey.CreateDefault());
     }

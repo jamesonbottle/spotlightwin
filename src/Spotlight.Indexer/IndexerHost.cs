@@ -48,7 +48,7 @@ internal static partial class IndexerHost
         {
             using var app = Process.GetProcessById(appProcessId);
             var search = new IndexSearch(
-                new CategoryCatalog(fileTypes), new NoiseFilter(noise, fileTypes), SortKey.CreateDefault());
+                new CategoryCatalog(fileTypes), new NoiseFilter(noise), SortKey.CreateDefault());
             var service = new IndexService(
                 Volumes.FindFixed(), search, SnapshotStore.CreateDefault(), index, stop.Cancel);
             await using var server = new PipeServer(

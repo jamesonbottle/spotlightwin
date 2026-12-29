@@ -15,7 +15,7 @@ public sealed class IndexSearchTests
     private readonly VolumeIndex _volume = new(new VolumeInfo(@"X:\", 1, IsNtfs: true));
     private readonly IndexSearch _search = new(
         new CategoryCatalog(new FileTypeOptions()),
-        new NoiseFilter(new NoiseOptions(), new FileTypeOptions()),
+        new NoiseFilter(new NoiseOptions()),
         SortKey.CreateDefault());
 
     private ulong _next = 100;

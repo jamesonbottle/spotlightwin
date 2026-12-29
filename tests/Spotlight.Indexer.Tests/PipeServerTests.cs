@@ -19,7 +19,7 @@ public sealed class PipeServerTests
         [new VolumeInfo(@"Y:\", 1, IsNtfs: false)],
         new IndexSearch(
             new CategoryCatalog(new FileTypeOptions()),
-            new NoiseFilter(new NoiseOptions(), new FileTypeOptions()),
+            new NoiseFilter(new NoiseOptions()),
             SortKey.CreateDefault()),
         new SnapshotStore(Path.Combine(Path.GetTempPath(), "spotlight-unused")),
         new IndexOptions(),

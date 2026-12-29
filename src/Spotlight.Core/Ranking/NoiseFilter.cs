@@ -3,7 +3,7 @@ using Spotlight.Core.Options;
 
 namespace Spotlight.Core.Ranking;
 
-public sealed class NoiseFilter(NoiseOptions options, FileTypeOptions fileTypes)
+public sealed class NoiseFilter(NoiseOptions options)
 {
     private const char PathSeparator = '\\';
 
@@ -20,7 +20,7 @@ public sealed class NoiseFilter(NoiseOptions options, FileTypeOptions fileTypes)
         }
 
         // A document about uninstalling is not an uninstaller.
-        if (category is not (Category.App or Category.LooseExecutable) && !fileTypes.IsShortcut(name))
+        if (category is not (Category.App or Category.LooseExecutable))
         {
             return false;
         }

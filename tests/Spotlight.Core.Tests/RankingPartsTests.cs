@@ -18,11 +18,12 @@ public sealed class RankingPartsTests
     [InlineData(@"C:\attempt\a.txt", Category.File, false)]
     [InlineData(@"C:\Windows\notepad.exe", Category.LooseExecutable, false)]
     [InlineData(@"C:\Tool\unins000.exe", Category.LooseExecutable, true)]
-    [InlineData(@"C:\Desk\Uninstall Tool.lnk", Category.File, true)]
+    [InlineData(@"C:\Desk\Uninstall Tool.lnk", Category.LooseExecutable, true)]
+    [InlineData(@"C:\Users\u\AppData\Roaming\Microsoft\Windows\Recent\notes.txt.lnk", Category.LooseExecutable, true)]
     [InlineData(@"C:\Docs\uninstall guide.txt", Category.File, false)]
     public void FlagsNoise(string path, Category category, bool expected)
     {
-        var filter = new NoiseFilter(new NoiseOptions(), new FileTypeOptions());
+        var filter = new NoiseFilter(new NoiseOptions());
         var name = path[(path.LastIndexOf('\\') + 1)..];
 
         Assert.Equal(expected, filter.IsNoisy(new SearchItem(path, name, category, path)));
@@ -31,7 +32,7 @@ public sealed class RankingPartsTests
     [Fact]
     public void UninstallerAppIsNoisy()
     {
-        var filter = new NoiseFilter(new NoiseOptions(), new FileTypeOptions());
+        var filter = new NoiseFilter(new NoiseOptions());
 
         Assert.True(filter.IsNoisy(new SearchItem("a", "Uninstall Tool", Category.App)));
     }

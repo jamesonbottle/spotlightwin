@@ -44,6 +44,9 @@ public sealed class CategoryCatalog(FileTypeOptions fileTypes)
             return Category.Folder;
         }
 
-        return fileTypes.IsExecutable(name) ? Category.LooseExecutable : Category.File;
+        // A shortcut to a program is how that program is started, so it ranks with it.
+        return fileTypes.IsExecutable(name) || fileTypes.IsShortcut(name)
+            ? Category.LooseExecutable
+            : Category.File;
     }
 }

@@ -14,7 +14,9 @@ public sealed class CategoryCatalogTests
     [InlineData("run.bat", false, Category.LooseExecutable)]
     [InlineData("run.cmd", false, Category.LooseExecutable)]
     [InlineData("notes.txt", false, Category.File)]
-    [InlineData("shortcut.lnk", false, Category.File)]
+    [InlineData("shortcut.lnk", false, Category.LooseExecutable)]
+    [InlineData("Site.URL", false, Category.LooseExecutable)]
+    [InlineData("tool.appref-ms", false, Category.LooseExecutable)]
     [InlineData("exe", false, Category.File)]
     [InlineData("tools.exe", true, Category.Folder)]
     public void ClassifiesFileSystemEntries(string name, bool isDirectory, Category expected) =>

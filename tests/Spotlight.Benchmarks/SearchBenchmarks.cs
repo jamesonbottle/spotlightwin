@@ -31,7 +31,7 @@ public class SearchBenchmarks
     {
         var fileTypes = new FileTypeOptions();
         _search = new IndexSearch(
-            new CategoryCatalog(fileTypes), new NoiseFilter(new NoiseOptions(), fileTypes), SortKey.CreateDefault());
+            new CategoryCatalog(fileTypes), new NoiseFilter(new NoiseOptions()), SortKey.CreateDefault());
         _limit = new SearchOptions().FileCandidates;
 
         var random = new Random(1);
