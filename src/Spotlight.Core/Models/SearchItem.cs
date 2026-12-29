@@ -1,0 +1,14 @@
+namespace Spotlight.Core.Models;
+
+/// <summary>Something that can be listed and opened.</summary>
+/// <param name="Id">Stable identity, used to update the result list in place.</param>
+/// <param name="Name">Display name; for files and folders, including the extension.</param>
+/// <param name="Category">Ranking category.</param>
+/// <param name="Path">Full file system path; empty for installed apps.</param>
+/// <param name="TargetPath">Executable an installed app starts, when known.</param>
+public sealed record SearchItem(
+    string Id,
+    string Name,
+    Category Category,
+    string Path = "",
+    string? TargetPath = null);
