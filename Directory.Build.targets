@@ -1,0 +1,9 @@
+<Project>
+  <Target Name="KeepEnUsOnly" AfterTargets="Publish">
+    <ItemGroup>
+      <OtherMui Include="$(PublishDir)**\*.mui" Exclude="$(PublishDir)en-us\**\*.mui" />
+    </ItemGroup>
+    <Delete Files="@(OtherMui)" />
+    <RemoveDir Directories="@(OtherMui->'%(RootDir)%(Directory)')" />
+  </Target>
+</Project>
