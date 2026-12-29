@@ -1,0 +1,100 @@
+# Drives the published app with real keystrokes and keeps screenshots of each state.
+param([string]$App = 'out/app/Spotlight.App.exe', [string]$Shots = 'out/shots')
+
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -Namespace Ui -Name User32 -MemberDefinition @'
+[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+public static extern IntPtr FindWindow(string className, string title);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+[DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr window);
+[DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+public struct Rect { public int Left, Top, Right, Bottom; }
+'@
+$null = [Ui.User32]::SetProcessDPIAware()
+New-Item -ItemType Directory -Force $Shots | Out-Null
+$failures = @()
+
+function Window { [Ui.User32]::FindWindow([NullString]::Value, 'Spotlight') }
+function Visible { $w = Window; $w -ne [IntPtr]::Zero -and [Ui.User32]::IsWindowVisible($w) }
+function Height {
+    $rect = New-Object Ui.User32+Rect
+    $null = [Ui.User32]::GetWindowRect((Window), [ref]$rect)
+    ($rect.Bottom - $rect.Top) / ([Ui.User32]::GetDpiForWindow((Window)) / 96)
+}
+function Wait-Until([scriptblock]$Condition, [int]$Seconds = 15) {
+    $deadline = (Get-Date).AddSeconds($Seconds)
+    while (-not (& $Condition)) {
+        if ((Get-Date) -gt $deadline) { return $false }
+        Start-Sleep -Milliseconds 200
+    }
+    $true
+}
+function Keys([string]$keys) { [System.Windows.Forms.SendKeys]::SendWait($keys); Start-Sleep -Milliseconds 900 }
+function Check([bool]$ok, [string]$what) {
+    Write-Host ($(if ($ok) { 'PASS ' } else { 'FAIL ' }) + $what)
+    if (-not $ok) { $script:failures += $what }
+}
+function Shot([string]$name) {
+    $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $full = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+    $graphics = [System.Drawing.Graphics]::FromImage($full)
+    $graphics.CopyFromScreen(0, 0, 0, 0, $full.Size)
+    $full.Save((Join-Path (Resolve-Path $Shots) "$name.png"))
+
+    # A crop around the window, small enough to read from the log.
+    $area = New-Object System.Drawing.Rectangle ([int](($screen.Width - 720) / 2)), ([int]($screen.Height * 0.18) - 40), 720, 520
+    $area.Intersect($screen)
+    $crop = $full.Clone($area, $full.PixelFormat)
+    $jpeg = New-Object System.IO.MemoryStream
+    $crop.Save($jpeg, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+    $text = [Convert]::ToBase64String($jpeg.ToArray())
+    for ($at = 0; $at -lt $text.Length; $at += 4000) {
+        Write-Host "SHOT $name $($text.Substring($at, [Math]::Min(4000, $text.Length - $at)))"
+    }
+    $graphics.Dispose(); $full.Dispose(); $crop.Dispose()
+}
+
+$theme = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+New-Item -Force $theme -ErrorAction SilentlyContinue | Out-Null
+foreach ($mode in 'light', 'dark') {
+    Set-ItemProperty $theme AppsUseLightTheme ([int]($mode -eq 'light'))
+    $process = Start-Process $App -PassThru
+    try {
+        Check (Wait-Until { Visible }) "$mode window appears"
+        Start-Sleep -Seconds 3
+        Shot "$mode-empty"
+        Keys 'co'
+        Start-Sleep -Seconds 3
+        Shot "$mode-results"
+        Check ((Height) -gt 72) "$mode results grow the window (height $(Height))"
+        Keys '{DOWN}'
+        Shot "$mode-selection"
+        Keys '{ESC}'
+        Check (Wait-Until { -not (Visible) }) "$mode Esc hides"
+        Keys '% '
+        Check (Wait-Until { Visible }) "$mode Alt+Space shows"
+        Check ([Math]::Abs((Height) - 72) -le 1) "$mode query is cleared on reopen (height $(Height))"
+        Keys 'zzqqxx'
+        Shot "$mode-none"
+        Keys '^a'
+        Keys 'notepad'
+        Start-Sleep -Seconds 2
+        Shot "$mode-notepad"
+        $before = @(Get-Process notepad -ErrorAction SilentlyContinue).Count
+        Keys '{ENTER}'
+        Check (Wait-Until { @(Get-Process notepad -ErrorAction SilentlyContinue).Count -gt $before }) "$mode Enter opens Notepad"
+        Check (Wait-Until { -not (Visible) }) "$mode launch hides the window"
+        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+        Keys '% '
+        Check (Wait-Until { Visible }) "$mode Alt+Space shows again"
+        Keys '^q'
+        Check (Wait-Until { $process.HasExited }) "$mode Ctrl+Q quits"
+    }
+    finally {
+        if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+    }
+}
+
+if ($failures) { Write-Host "UI check failed: $($failures -join '; ')"; exit 1 }

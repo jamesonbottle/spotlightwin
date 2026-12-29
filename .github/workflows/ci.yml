@@ -79,6 +79,9 @@ jobs:
           } finally {
             if (-not $app.HasExited) { Stop-Process -Id $app.Id }
           }
+      - name: Drive the UI and take screenshots
+        shell: pwsh
+        run: .github/scripts/ui-check.ps1
       - name: Check locales
         shell: pwsh
         run: |
@@ -86,6 +89,7 @@ jobs:
             Where-Object { $_.Directory.Name -notin 'en-us', 'app', 'indexer' }
           if ($bad) { $bad.FullName; exit 1 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: success() || failure()
         with:
           name: spotlight-x64
           path: out/

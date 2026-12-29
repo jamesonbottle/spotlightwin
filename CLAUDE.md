@@ -533,7 +533,8 @@ jobs:
           if-no-files-found: error
 ```
 - Warnings - errors (`Directory.Build.props`)
-- UAC prompts, hotkey, visuals - manual check
+- UI script - `.github/scripts/ui-check.ps1` drives hotkey, search, launch, quit; screenshots in the artifact
+- UAC prompts, visuals at 150%/200% and high contrast - manual check
 - Benchmarks - not in CI
 - Actions - pin to commit SHAs at scaffold
 
