@@ -47,8 +47,8 @@
                         HorizontalAlignment="Stretch"
                         Content="{x:Bind Settings.HotkeyText, Mode=OneWay}"
                         Click="OnHotkeyClick"
-                        PreviewKeyDown="OnHotkeyKeyDown" />
-                    <CheckBox x:Uid="UseWinBox" Click="OnUseWinClick" />
+                        PreviewKeyDown="OnHotkeyKeyDown"
+                        PreviewKeyUp="OnHotkeyKeyUp" />
                     <TextBlock
                         Text="{x:Bind Settings.Note, Mode=OneWay}"
                         TextWrapping="Wrap"

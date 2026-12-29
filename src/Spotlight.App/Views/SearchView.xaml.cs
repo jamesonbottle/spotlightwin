@@ -84,8 +84,6 @@ public sealed partial class SearchView : UserControl
     private async void OnStartupToggled(object sender, RoutedEventArgs e) =>
         await Settings.SetStartsAtSignInAsync(StartupSwitch.IsOn);
 
-    private void OnUseWinClick(object sender, RoutedEventArgs e) => Settings.UseWin = ((CheckBox)sender).IsChecked is true;
-
     private void OnHotkeyClick(object sender, RoutedEventArgs e) => Settings.BeginRecording();
 
     private void OnHotkeyKeyDown(object sender, KeyRoutedEventArgs e)
@@ -100,8 +98,10 @@ public sealed partial class SearchView : UserControl
             | (IsDown(VirtualKey.Menu) ? KeyModifiers.Alt : default)
             | (IsDown(VirtualKey.Shift) ? KeyModifiers.Shift : default)
             | (IsDown(VirtualKey.LeftWindows) || IsDown(VirtualKey.RightWindows) ? KeyModifiers.Win : default);
-        Settings.Record(modifiers, (int)e.Key);
+        Settings.Press(modifiers, (int)e.Key);
     }
+
+    private void OnHotkeyKeyUp(object sender, KeyRoutedEventArgs e) => Settings.Release((int)e.Key);
 
     private static bool IsDown(VirtualKey key) =>
         InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);

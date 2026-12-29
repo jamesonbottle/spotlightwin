@@ -26,9 +26,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial string Note { get; set; } = string.Empty;
 
-    /// <summary>Adds Win to what is pressed; Windows keeps many Win chords from reaching a program.</summary>
-    [ObservableProperty]
-    public partial bool UseWin { get; set; }
+    // True from a Win press until another key joins it.
+    private bool _winAlone;
 
     public bool IsRecording { get; private set; }
 
@@ -65,9 +64,15 @@ public sealed partial class SettingsViewModel : ObservableObject
         HotkeyText = _text.GetString("PressKeys");
     }
 
-    public void Record(KeyModifiers modifiers, int key)
+    public void Press(KeyModifiers modifiers, int key)
     {
-        if (!IsRecording || HotkeyChord.IsModifierKey(key))
+        if (!IsRecording)
+        {
+            return;
+        }
+
+        _winAlone = key == HotkeyChord.WinAlone.Key && (modifiers & ~KeyModifiers.Win) == KeyModifiers.None;
+        if (HotkeyChord.IsModifierKey(key))
         {
             return;
         }
@@ -78,7 +83,20 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        var chord = new HotkeyChord(modifiers | (UseWin ? KeyModifiers.Win : default), key);
+        Apply(new HotkeyChord(modifiers, key));
+    }
+
+    /// <summary>A Win key let go with nothing else pressed is a hotkey of its own.</summary>
+    public void Release(int key)
+    {
+        if (IsRecording && _winAlone && key == HotkeyChord.WinAlone.Key)
+        {
+            Apply(HotkeyChord.WinAlone);
+        }
+    }
+
+    private void Apply(HotkeyChord chord)
+    {
         if (!chord.IsAllowed)
         {
             Note = _text.GetString("HotkeyNeedsModifier");

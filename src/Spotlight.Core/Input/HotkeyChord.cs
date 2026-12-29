@@ -22,6 +22,12 @@ public readonly record struct HotkeyChord(KeyModifiers Modifiers, int Key)
     private const int FirstFunctionKey = 0x70;
     private const int FunctionKeys = 24;
 
+    private const int LeftWinKey = 0x5B;
+    private const string WinName = "Win";
+
+    /// <summary>The Windows key on its own. Registers only where the Start menu does not claim it.</summary>
+    public static readonly HotkeyChord WinAlone = new(KeyModifiers.Win, LeftWinKey);
+
     private static readonly (KeyModifiers Modifier, string Name)[] ModifierNames =
         [(KeyModifiers.Win, "Win"), (KeyModifiers.Control, "Ctrl"), (KeyModifiers.Alt, "Alt"), (KeyModifiers.Shift, "Shift")];
 
@@ -32,7 +38,8 @@ public readonly record struct HotkeyChord(KeyModifiers Modifiers, int Key)
     /// Ctrl, Alt or Win, or it could no longer be typed anywhere.
     /// </summary>
     public bool IsAllowed =>
-        Key > 0
+        this == WinAlone
+        || Key > 0
         && !IsModifierKey(Key)
         && ((Modifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Win)) != 0
             || (Key >= FirstFunctionKey && Key < FirstFunctionKey + FunctionKeys));
@@ -45,6 +52,12 @@ public readonly record struct HotkeyChord(KeyModifiers Modifiers, int Key)
         if (string.IsNullOrWhiteSpace(text))
         {
             return false;
+        }
+
+        if (text.Trim().Equals(WinName, StringComparison.OrdinalIgnoreCase))
+        {
+            chord = WinAlone;
+            return true;
         }
 
         var parts = text.Trim().Split(Separator);
@@ -75,6 +88,11 @@ public readonly record struct HotkeyChord(KeyModifiers Modifiers, int Key)
 
     public override string ToString()
     {
+        if (this == WinAlone)
+        {
+            return WinName;
+        }
+
         var modifiers = Modifiers;
         var key = KeyNames.TryGetValue(Key, out var name)
             ? name

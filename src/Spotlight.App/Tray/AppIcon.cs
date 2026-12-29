@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -7,10 +8,22 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Spotlight.App.Tray;
 
-/// <summary>The magnifier shipped beside the program.</summary>
+/// <summary>The magnifier shipped beside the program, white or black to suit the taskbar.</summary>
 internal sealed class AppIcon : SafeHandleZeroOrMinusOneIsInvalid
 {
-    public static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "Assets", "Spotlight.ico");
+    private const string ThemeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
+
+    public static string FilePath => Path.Combine(
+        AppContext.BaseDirectory, "Assets", IsTaskbarLight ? "SpotlightBlack.ico" : "SpotlightWhite.ico");
+
+    private static bool IsTaskbarLight
+    {
+        get
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(ThemeKey);
+            return key?.GetValue("SystemUsesLightTheme") is 1;
+        }
+    }
 
     private AppIcon(nint handle)
         : base(ownsHandle: true) => SetHandle(handle);

@@ -8,17 +8,16 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Spotlight.App.Tray;
 
-/// <summary>The notification area icon: a click opens, the menu opens or quits.</summary>
+/// <summary>The notification area icon: a click opens, the menu quits.</summary>
 internal sealed class TrayIcon : IDisposable
 {
     private const uint IconId = 1;
     private const int SubclassId = 3;
     private const uint CallbackMessage = PInvoke.WM_APP + 1;
-    private const int OpenCommand = 1;
-    private const int QuitCommand = 2;
+    private const int QuitCommand = 1;
 
     private readonly HWND _window;
-    private readonly AppIcon _icon;
+    private AppIcon _icon;
     private readonly uint _taskbarCreated;
     private readonly ResourceLoader _text = new();
 
@@ -28,8 +27,7 @@ internal sealed class TrayIcon : IDisposable
     public unsafe TrayIcon(HWND window)
     {
         _window = window;
-        _icon = AppIcon.Load(PInvoke.GetSystemMetricsForDpi(
-            SYSTEM_METRICS_INDEX.SM_CXSMICON, PInvoke.GetDpiForWindow(window)));
+        _icon = LoadIcon();
         // Sent when Explorer restarts and has forgotten every icon.
         _taskbarCreated = PInvoke.RegisterWindowMessage("TaskbarCreated");
         _self = GCHandle.Alloc(this);
@@ -80,7 +78,6 @@ internal sealed class TrayIcon : IDisposable
     private unsafe void ShowMenu(int x, int y)
     {
         using var menu = PInvoke.CreatePopupMenu_SafeHandle();
-        PInvoke.AppendMenu(menu, MENU_ITEM_FLAGS.MF_STRING, OpenCommand, _text.GetString("TrayOpen"));
         PInvoke.AppendMenu(menu, MENU_ITEM_FLAGS.MF_STRING, QuitCommand, _text.GetString("TrayQuit"));
 
         // Without the foreground the menu would not close on a click elsewhere.
@@ -93,15 +90,25 @@ internal sealed class TrayIcon : IDisposable
             _window,
             (TPMPARAMS*)null);
         PInvoke.PostMessage(_window, PInvoke.WM_NULL, default, default);
-        switch (chosen.Value)
+        if (chosen.Value == QuitCommand)
         {
-            case OpenCommand:
-                OpenRequested?.Invoke(this, EventArgs.Empty);
-                break;
-            case QuitCommand:
-                QuitRequested?.Invoke(this, EventArgs.Empty);
-                break;
+            QuitRequested?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    private AppIcon LoadIcon() => AppIcon.Load(PInvoke.GetSystemMetricsForDpi(
+        SYSTEM_METRICS_INDEX.SM_CXSMICON, PInvoke.GetDpiForWindow(_window)));
+
+    /// <summary>Takes the icon that suits the taskbar as it is now.</summary>
+    private unsafe void Refresh()
+    {
+        var previous = _icon;
+        _icon = LoadIcon();
+        var data = Describe();
+        data.uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_ICON;
+        data.hIcon = new HICON(_icon.DangerousGetHandle());
+        PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_MODIFY, &data);
+        previous.Dispose();
     }
 
     private void OnCallback(WPARAM position, LPARAM notification)
@@ -127,6 +134,12 @@ internal sealed class TrayIcon : IDisposable
             {
                 tray.OnCallback(wParam, lParam);
                 return default;
+            }
+
+            // Sent, among other things, when the theme changes.
+            if (message == PInvoke.WM_SETTINGCHANGE)
+            {
+                tray.Refresh();
             }
 
             if (message == tray._taskbarCreated)
