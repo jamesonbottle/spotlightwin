@@ -46,6 +46,7 @@ jobs:
           public static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
           [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
           [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+          [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window, out Rect rect);
           [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr window);
           [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
           public struct Rect { public int Left, Top, Right, Bottom; }
@@ -63,12 +64,14 @@ jobs:
             $null = [Smoke.User32]::GetWindowThreadProcessId($window, [ref]$owner)
             $rect = New-Object Smoke.User32+Rect
             $null = [Smoke.User32]::GetWindowRect($window, [ref]$rect)
+            $client = New-Object Smoke.User32+Rect
+            $null = [Smoke.User32]::GetClientRect($window, [ref]$client)
             $scale = [Smoke.User32]::GetDpiForWindow($window) / 96
             $screen = [Smoke.User32]::GetSystemMetrics(0)
             Write-Host "Window: $($rect.Left),$($rect.Top) to $($rect.Right),$($rect.Bottom), screen width $screen"
             if ($owner -ne $app.Id) { Write-Host 'Window of another process'; exit 1 }
-            if ([Math]::Abs($rect.Right - $rect.Left - 680 * $scale) -gt 1) { Write-Host 'Wrong width'; exit 1 }
-            if ([Math]::Abs($rect.Bottom - $rect.Top - 72 * $scale) -gt 1) { Write-Host 'Wrong height'; exit 1 }
+            if ([Math]::Abs($client.Right - 680 * $scale) -gt 1) { Write-Host 'Wrong width'; exit 1 }
+            if ([Math]::Abs($client.Bottom - 72 * $scale) -gt 1) { Write-Host 'Wrong height'; exit 1 }
             if ([Math]::Abs($rect.Left + $rect.Right - $screen) -gt 1) { Write-Host 'Not centered'; exit 1 }
 
             $second = Start-Process out/app/Spotlight.App.exe -PassThru

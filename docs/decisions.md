@@ -64,3 +64,9 @@
 ## Platforms (2026-12-29)
 
 - arm64 dropped by the owner; x64 only.
+
+## Window frame (2026-12-29)
+
+- **Client sizing:** the window size is the content size plus `AppWindow.Size - ClientSize`, measured
+  after the move to the target monitor. The borderless presenter keeps a frame, which cut the last
+  row and pushed the query row down.

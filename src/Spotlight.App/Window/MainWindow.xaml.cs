@@ -6,6 +6,7 @@ using Spotlight.App.Views;
 using Windows.Graphics;
 using Windows.Win32;
 using Windows.Win32.Foundation;
+using Windows.Win32.Graphics.Dwm;
 
 namespace Spotlight.App.Windowing;
 
@@ -106,7 +107,21 @@ public sealed partial class MainWindow : Window
         presenter.IsMinimizable = false;
         AppWindow.SetPresenter(presenter);
         AppWindow.IsShownInSwitchers = false;
+        RemoveBorder();
     }
+
+    private unsafe void RemoveBorder()
+    {
+        // Cosmetic: a refusal leaves the system's line and nothing else changes.
+        var color = PInvoke.DWMWA_COLOR_NONE;
+        _ = PInvoke.DwmSetWindowAttribute(
+            Handle, DWMWINDOWATTRIBUTE.DWMWA_BORDER_COLOR, &color, sizeof(uint));
+    }
+
+    /// <summary>The window size that gives the content this size.</summary>
+    private SizeInt32 Framed(int width, int height) => new(
+        width + AppWindow.Size.Width - AppWindow.ClientSize.Width,
+        height + AppWindow.Size.Height - AppWindow.ClientSize.Height);
 
     private void Place()
     {
@@ -118,13 +133,13 @@ public sealed partial class MainWindow : Window
         AppWindow.Move(new PointInt32(area.X, area.Y));
         _scale = PInvoke.GetDpiForWindow(Handle) / BaseDpi;
 
-        var width = Pixels(Metric("WindowWidth"));
         _height = Pixels(Height());
+        var size = Framed(Pixels(Metric("WindowWidth")), _height);
         AppWindow.MoveAndResize(new RectInt32(
-            area.X + ((area.Width - width) / 2),
+            area.X + ((area.Width - size.Width) / 2),
             area.Y + (int)Math.Round(area.Height * Metric("TopOffsetRatio")),
-            width,
-            _height));
+            size.Width,
+            size.Height));
     }
 
     private int Pixels(double dips) => (int)Math.Round(dips * _scale);
@@ -145,7 +160,7 @@ public sealed partial class MainWindow : Window
         if (height != _height)
         {
             _height = height;
-            AppWindow.Resize(new SizeInt32(AppWindow.Size.Width, height));
+            AppWindow.Resize(Framed(AppWindow.ClientSize.Width, height));
         }
     }
 

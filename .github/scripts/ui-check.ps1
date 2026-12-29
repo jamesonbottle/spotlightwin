@@ -7,7 +7,7 @@ Add-Type -Namespace Ui -Name User32 -MemberDefinition @'
 [DllImport("user32.dll", CharSet = CharSet.Unicode)]
 public static extern IntPtr FindWindow(string className, string title);
 [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
-[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+[DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window, out Rect rect);
 [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr window);
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 public struct Rect { public int Left, Top, Right, Bottom; }
@@ -20,7 +20,7 @@ function Window { [Ui.User32]::FindWindow([NullString]::Value, 'Spotlight') }
 function Visible { $w = Window; $w -ne [IntPtr]::Zero -and [Ui.User32]::IsWindowVisible($w) }
 function Height {
     $rect = New-Object Ui.User32+Rect
-    $null = [Ui.User32]::GetWindowRect((Window), [ref]$rect)
+    $null = [Ui.User32]::GetClientRect((Window), [ref]$rect)
     ($rect.Bottom - $rect.Top) / ([Ui.User32]::GetDpiForWindow((Window)) / 96)
 }
 function Wait-Until([scriptblock]$Condition, [int]$Seconds = 15) {
@@ -75,7 +75,7 @@ foreach ($mode in 'light', 'dark') {
         Keys 'co'
         Start-Sleep -Seconds 3
         Shot "$mode-results"
-        Check ((Height) -gt 72) "$mode results grow the window (height $(Height))"
+        Check ([Math]::Abs((Height) - 456) -le 1) "$mode eight rows fit (client height $(Height))"
         Keys '{DOWN}'
         Shot "$mode-selection"
         Keys '{ESC}'
