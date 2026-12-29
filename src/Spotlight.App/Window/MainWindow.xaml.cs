@@ -7,6 +7,7 @@ using Windows.Graphics;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Dwm;
+using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Spotlight.App.Windowing;
 
@@ -107,15 +108,38 @@ public sealed partial class MainWindow : Window
         presenter.IsMinimizable = false;
         AppWindow.SetPresenter(presenter);
         AppWindow.IsShownInSwitchers = false;
-        RemoveBorder();
+        RemoveFrame();
     }
 
-    private unsafe void RemoveBorder()
+    /// <summary>
+    /// The borderless presenter keeps the dialog frame, which shows as a white line around the content.
+    /// </summary>
+    private unsafe void RemoveFrame()
     {
-        // Cosmetic: a refusal leaves the system's line and nothing else changes.
+        var style = PInvoke.GetWindowLongPtr(Handle, WINDOW_LONG_PTR_INDEX.GWL_STYLE);
+        _ = PInvoke.SetWindowLongPtr(
+            Handle, WINDOW_LONG_PTR_INDEX.GWL_STYLE, style & ~(nint)(uint)WINDOW_STYLE.WS_DLGFRAME);
+        PInvoke.SetWindowPos(
+            Handle,
+            HWND.Null,
+            0,
+            0,
+            0,
+            0,
+            SET_WINDOW_POS_FLAGS.SWP_FRAMECHANGED | SET_WINDOW_POS_FLAGS.SWP_NOMOVE
+                | SET_WINDOW_POS_FLAGS.SWP_NOSIZE | SET_WINDOW_POS_FLAGS.SWP_NOZORDER
+                | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE);
+
+        // Cosmetic: a refusal leaves the system's look and nothing else changes.
         var color = PInvoke.DWMWA_COLOR_NONE;
         _ = PInvoke.DwmSetWindowAttribute(
             Handle, DWMWINDOWATTRIBUTE.DWMWA_BORDER_COLOR, &color, sizeof(uint));
+        var corners = DWM_WINDOW_CORNER_PREFERENCE.DWMWCP_ROUND;
+        _ = PInvoke.DwmSetWindowAttribute(
+            Handle,
+            DWMWINDOWATTRIBUTE.DWMWA_WINDOW_CORNER_PREFERENCE,
+            &corners,
+            sizeof(DWM_WINDOW_CORNER_PREFERENCE));
     }
 
     /// <summary>The window size that gives the content this size.</summary>

@@ -8,6 +8,7 @@ Add-Type -Namespace Ui -Name User32 -MemberDefinition @'
 public static extern IntPtr FindWindow(string className, string title);
 [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
 [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window, out Rect rect);
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
 [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr window);
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 public struct Rect { public int Left, Top, Right, Bottom; }
@@ -22,6 +23,13 @@ function Height {
     $rect = New-Object Ui.User32+Rect
     $null = [Ui.User32]::GetClientRect((Window), [ref]$rect)
     ($rect.Bottom - $rect.Top) / ([Ui.User32]::GetDpiForWindow((Window)) / 96)
+}
+function Frame {
+    $outer = New-Object Ui.User32+Rect
+    $inner = New-Object Ui.User32+Rect
+    $null = [Ui.User32]::GetWindowRect((Window), [ref]$outer)
+    $null = [Ui.User32]::GetClientRect((Window), [ref]$inner)
+    ($outer.Right - $outer.Left - $inner.Right) + ($outer.Bottom - $outer.Top - $inner.Bottom)
 }
 function Wait-Until([scriptblock]$Condition, [int]$Seconds = 15) {
     $deadline = (Get-Date).AddSeconds($Seconds)
@@ -72,6 +80,7 @@ foreach ($mode in 'light', 'dark') {
         Keys '% '
         if (-not (Visible)) { Keys '% ' }
         Shot "$mode-empty"
+        Check ((Frame) -eq 0) "$mode window has no frame (extra pixels $(Frame))"
         Keys 'co'
         Start-Sleep -Seconds 3
         Shot "$mode-results"
