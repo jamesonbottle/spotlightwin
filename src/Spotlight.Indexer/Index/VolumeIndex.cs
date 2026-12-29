@@ -32,9 +32,6 @@ public sealed class VolumeIndex(VolumeInfo volume)
                 records.Upsert(entry.Id, entry.ParentId, name, entry.IsDirectory),
             cancellationToken);
         _records = records;
-
-        // Growing left the smaller arrays behind; give that memory back before idling.
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
     }
 
     /// <summary>Replaces the entries with ones loaded from disk.</summary>

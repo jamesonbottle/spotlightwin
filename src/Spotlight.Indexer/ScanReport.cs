@@ -36,6 +36,8 @@ public static class ScanReport
             }
         }
 
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+
         // Measured before the timing runs leave their garbage behind.
         using var process = Process.GetCurrentProcess();
         output.WriteLine(string.Create(

@@ -27,8 +27,10 @@ function Report-Idle([string]$when) {
     Start-Sleep -Seconds 10
     $processes = @(Get-Process Spotlight.App, Spotlight.Indexer)
     $before = @{}
+    $started = @{}
     foreach ($one in $processes) {
         $one.Refresh()
+        $started[$one.Id] = $one.TotalProcessorTime.TotalSeconds
         foreach ($thread in $one.Threads) { $before["$($one.Id)/$($thread.Id)"] = $thread.TotalProcessorTime.TotalSeconds }
     }
     Start-Sleep -Seconds 30
@@ -37,7 +39,8 @@ function Report-Idle([string]$when) {
         $busy = @(foreach ($thread in $one.Threads) {
             $thread.TotalProcessorTime.TotalSeconds - [double]$before["$($one.Id)/$($thread.Id)"]
         }) | Sort-Object -Descending
-        $total = ($busy | Measure-Object -Sum).Sum
+        # The process total includes threads that ended during the wait.
+        $total = $one.TotalProcessorTime.TotalSeconds - $started[$one.Id]
         Write-Host ("STRESS {0} {1}: idle CPU {2:P2} of one core, top threads {3:F1} {4:F1} {5:F1} s, private {6} MB" -f `
             $when, $one.Name, ($total / 30), $busy[0], $busy[1], $busy[2], [int]($one.PrivateMemorySize64 / 1MB))
     }

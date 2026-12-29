@@ -12,6 +12,10 @@ public sealed class VolumeSync(VolumeIndex index, SnapshotStore snapshots) : IDi
 
     public VolumeIndex Index => index;
 
+    /// <summary>Filling left outgrown arrays behind; gives that memory back before idling.</summary>
+    private static void Trim() =>
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+
     /// <summary>Loads the saved entries and replays the journal, or scans.</summary>
     /// <returns>Whether the saved entries were used.</returns>
     public bool Start(CancellationToken cancellationToken)
@@ -25,6 +29,7 @@ public sealed class VolumeSync(VolumeIndex index, SnapshotStore snapshots) : IDi
             _saved = header.NextUsn;
             if (TryReplay(cancellationToken))
             {
+                Trim();
                 return true;
             }
         }
@@ -64,5 +69,6 @@ public sealed class VolumeSync(VolumeIndex index, SnapshotStore snapshots) : IDi
         _journalId = state.JournalId;
         _position = state.NextUsn;
         _saved = -1;
+        Trim();
     }
 }
