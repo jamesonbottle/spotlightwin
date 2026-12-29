@@ -31,7 +31,7 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
             }
 
             // Folder paths repeat across matches, so each is built once per query.
-            var folders = new ConcurrentDictionary<ulong, string>();
+            var folders = new ConcurrentDictionary<ulong, Folder>();
             Parallel.ForEach(
                 Partitioner.Create(0, records.Count),
                 options,
@@ -67,7 +67,7 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
         RecordStore.Snapshot records,
         int slot,
         string query,
-        ConcurrentDictionary<ulong, string> folders,
+        ConcurrentDictionary<ulong, Folder> folders,
         TopN<SearchResult> top)
     {
         ref readonly var record = ref records[slot];
@@ -79,9 +79,21 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
         var name = records.NameOf(record);
         string? path = null;
         MatchKind match;
-        if (query.Contains(PathSeparator, StringComparison.Ordinal))
+        var separator = query.LastIndexOf(PathSeparator);
+        if (separator >= 0)
         {
-            path = PathOf(root, store, record.ParentId, name, folders);
+            var folder = FolderOf(root, store, record.ParentId, query, folders);
+
+            // A match lies inside the folder path, or ends in a name that starts with the last part.
+            if (!folder.ContainsQuery
+                && !(name.StartsWith(query.AsSpan(separator + 1), StringComparison.OrdinalIgnoreCase)
+                    && folder.Path.AsSpan().TrimEnd(PathSeparator).EndsWith(
+                        query.AsSpan(0, separator), StringComparison.OrdinalIgnoreCase)))
+            {
+                return;
+            }
+
+            path = Join(folder.Path, name);
             match = Matcher.Match(path, query, allowSubsequence: false);
         }
         else
@@ -100,26 +112,28 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
             return;
         }
 
-        path ??= PathOf(root, store, record.ParentId, name, folders);
+        path ??= Join(FolderOf(root, store, record.ParentId, query, folders).Path, name);
         var item = new SearchItem(path, name.ToString(), category, path);
         top.Add(new SearchResult(item, match, noise.IsNoisy(item), 0));
     }
 
-    private static string PathOf(
-        string root,
-        RecordStore store,
-        ulong parentId,
-        ReadOnlySpan<char> name,
-        ConcurrentDictionary<ulong, string> folders)
+    private static Folder FolderOf(
+        string root, RecordStore store, ulong id, string query, ConcurrentDictionary<ulong, Folder> folders)
     {
-        if (!folders.TryGetValue(parentId, out var folder))
+        if (!folders.TryGetValue(id, out var folder))
         {
-            folder = store.TryGet(parentId, out var parent, out var parentName) && parent.ParentId != parentId
-                ? PathResolver.Resolve(store, root, parent.ParentId, parentName)
+            var path = store.TryGet(id, out var record, out var name) && record.ParentId != id
+                ? PathResolver.Resolve(store, root, record.ParentId, name)
                 : root;
-            folders.TryAdd(parentId, folder);
+            folder = new Folder(path, path.Contains(query, StringComparison.OrdinalIgnoreCase));
+            folders.TryAdd(id, folder);
         }
 
-        return string.Concat(folder.AsSpan().TrimEnd(PathSeparator), [PathSeparator], name);
+        return folder;
     }
+
+    private static string Join(string folder, ReadOnlySpan<char> name) =>
+        string.Concat(folder.AsSpan().TrimEnd(PathSeparator), [PathSeparator], name);
+
+    private readonly record struct Folder(string Path, bool ContainsQuery);
 }

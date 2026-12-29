@@ -72,6 +72,18 @@ public sealed class IndexSearchTests
     }
 
     [Fact]
+    public void PathQueryMatchesInsideAndAtTheEndOfFolders()
+    {
+        var work = Add("work", isDirectory: true);
+        var old = Add("old", work, isDirectory: true);
+        Add("a.txt", old);
+
+        Assert.Equal([@"X:\work\old", @"X:\work\old\a.txt"], Find(@"work\old"));
+        Assert.Equal([@"X:\work\old\a.txt"], Find(@"old\"));
+        Assert.Equal([@"X:\work\old\a.txt"], Find(@"rk\old\a"));
+    }
+
+    [Fact]
     public void RemovedEntriesAreNotFound()
     {
         var id = Add("gone.txt");

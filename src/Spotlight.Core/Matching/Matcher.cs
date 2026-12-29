@@ -33,6 +33,13 @@ public static class Matcher
             return text.Length == query.Length ? MatchKind.Exact : MatchKind.Prefix;
         }
 
+        // Initials are a subsequence too, and that test rejects most names far sooner.
+        var scattered = first < 0 && IsSubsequence(text, query);
+        if (first < 0 && !scattered)
+        {
+            return MatchKind.None;
+        }
+
         if ((first > 0 && OccursAtWordStart(text, query, first)) || MatchesInitials(text, query))
         {
             return MatchKind.WordStart;
@@ -43,7 +50,7 @@ public static class Matcher
             return MatchKind.Substring;
         }
 
-        return allowSubsequence && IsSubsequence(text, query) ? MatchKind.Subsequence : MatchKind.None;
+        return allowSubsequence && scattered ? MatchKind.Subsequence : MatchKind.None;
     }
 
     private static bool IsWordStart(ReadOnlySpan<char> text, int index)
@@ -89,6 +96,12 @@ public static class Matcher
 
         for (var start = 0; start < text.Length; start++)
         {
+            // Only a word starting with the first character can begin the initials.
+            if (!text.Slice(start, 1).Equals(query[..1], Comparison) || !IsWordStart(text, start))
+            {
+                continue;
+            }
+
             var matched = 0;
             for (var index = start; index < text.Length && matched < query.Length; index++)
             {
