@@ -58,7 +58,6 @@
             IsTabStop="False"
             SelectionMode="Single"
             ItemClick="OnItemClick"
-            ContainerContentChanging="OnContainerContentChanging"
             ItemsSource="{x:Bind ViewModel.Rows}"
             ScrollViewer.VerticalScrollMode="Disabled"
             ScrollViewer.VerticalScrollBarVisibility="Hidden">

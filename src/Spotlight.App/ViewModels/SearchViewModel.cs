@@ -183,7 +183,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private void Show(IReadOnlyList<SearchResult> results, string message, bool keepSelection)
     {
         var selected = keepSelection && SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
-        ListSync.Apply(Rows, [.. results.Select(_rows.Create)], ResultRow.Same);
+        ListSync.Apply(Rows, results.Select(_rows.Create).ToArray(), ResultRow.Same);
         var index = selected is null ? -1 : Rows.IndexOf(selected);
         SelectedIndex = Rows.Count == 0 ? -1 : Math.Max(index, 0);
         SetMessage(message);

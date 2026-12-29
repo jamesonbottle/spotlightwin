@@ -73,8 +73,8 @@ internal static partial class Composition
 
         // Source order is render order.
         services.AddSingleton(provider => new SearchViewModel(
-            [provider.GetRequiredService<AppSearchSource>()],
-            [.. provider.GetServices<IResultAction>()],
+            new ISearchSource[] { provider.GetRequiredService<AppSearchSource>() },
+            provider.GetServices<IResultAction>().ToArray(),
             provider.GetRequiredService<ResultRowFactory>(),
             provider.GetRequiredService<FrecencyStore>(),
             provider.GetRequiredService<Frecency>(),
@@ -96,7 +96,7 @@ internal static partial class Composition
     }
 
     private static void Bind(
-        IConfiguration configuration, string name, Action<IConfiguration> bind, List<string> invalid)
+        ConfigurationManager configuration, string name, Action<IConfiguration> bind, List<string> invalid)
     {
         try
         {

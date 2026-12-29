@@ -10,7 +10,7 @@ using Spotlight.App.Windowing;
 
 namespace Spotlight.App;
 
-public partial class App : Application
+public partial class App : Application, IDisposable
 {
     private IHost? _host;
     private GlobalHotkey? _hotkey;
@@ -39,8 +39,14 @@ public partial class App : Application
     private void Quit(MainWindow window)
     {
         window.AllowClose();
+        Dispose();
+        Exit();
+    }
+
+    public void Dispose()
+    {
         _hotkey?.Dispose();
         _host?.Dispose();
-        Exit();
+        GC.SuppressFinalize(this);
     }
 }

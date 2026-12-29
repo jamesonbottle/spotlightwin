@@ -17,6 +17,7 @@ public sealed partial class SearchView : UserControl
         ViewModel = viewModel;
         InitializeComponent();
         ViewModel.PropertyChanged += OnViewModelChanged;
+        ResultList.ContainerContentChanging += (_, args) => Motion.AnimateRow(args.ItemContainer);
     }
 
     public event EventHandler? QuitRequested;
@@ -59,9 +60,6 @@ public sealed partial class SearchView : UserControl
 
     private async void OnItemClick(object sender, ItemClickEventArgs e) =>
         await ViewModel.OpenAsync((ResultRow)e.ClickedItem);
-
-    private void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args) =>
-        Motion.AnimateRow(args.ItemContainer);
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
