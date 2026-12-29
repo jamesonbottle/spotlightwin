@@ -1,20 +1,46 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.UI.Xaml;
 using Spotlight.App.Apps;
+using Spotlight.App.Hotkeys;
+using Spotlight.App.Launching;
+using Spotlight.App.Options;
+using Spotlight.App.Views;
+using Spotlight.App.Windowing;
 
 namespace Spotlight.App;
 
 public partial class App : Application
 {
-    private MainWindow? _window;
+    private IHost? _host;
+    private GlobalHotkey? _hotkey;
 
     public App() => InitializeComponent();
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        // Fails fast if the source-generated shell COM path does not work in this build.
-        _ = AppsFolder.Count();
+        _host = Composition.Build();
+        var services = _host.Services;
+        services.GetRequiredService<FrecencyStore>().Load();
+        var apps = services.GetRequiredService<AppSearchSource>();
+        apps.RefreshIfStale();
 
-        _window = new MainWindow();
-        _window.Activate();
+        var window = services.GetRequiredService<MainWindow>();
+        _hotkey = new GlobalHotkey(window.Handle, services.GetRequiredService<HotkeyOptions>());
+        _hotkey.Pressed += (_, _) =>
+        {
+            apps.RefreshIfStale();
+            window.Toggle();
+        };
+        services.GetRequiredService<SearchView>().QuitRequested += (_, _) => Quit(window);
+        window.Summon();
+    }
+
+    private void Quit(MainWindow window)
+    {
+        window.AllowClose();
+        _hotkey?.Dispose();
+        _host?.Dispose();
+        Exit();
     }
 }

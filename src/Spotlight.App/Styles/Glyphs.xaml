@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Segoe Fluent Icons. -->
+    <x:String x:Key="GlyphSearch">&#xE721;</x:String>
+    <x:String x:Key="GlyphApp">&#xECAA;</x:String>
+    <x:String x:Key="GlyphExecutable">&#xE756;</x:String>
+    <x:String x:Key="GlyphFolder">&#xE8B7;</x:String>
+    <x:String x:Key="GlyphFile">&#xE8A5;</x:String>
+    <x:String x:Key="GlyphImage">&#xEB9F;</x:String>
+    <x:String x:Key="GlyphAudio">&#xE8D6;</x:String>
+    <x:String x:Key="GlyphVideo">&#xE714;</x:String>
+    <x:String x:Key="GlyphArchive">&#xF012;</x:String>
+    <x:String x:Key="GlyphCode">&#xE943;</x:String>
+</ResourceDictionary>

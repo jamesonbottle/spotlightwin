@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Spotlight.App.Views.SearchView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Spotlight.App.Controls"
+    xmlns:models="using:Spotlight.App.ViewModels">
+    <Grid Padding="{StaticResource WindowPadding}" UseLayoutRounding="True">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Height="{StaticResource QueryRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
+            </Grid.ColumnDefinitions>
+            <FontIcon Glyph="{StaticResource GlyphSearch}" FontSize="{StaticResource GlyphSize}" />
+            <TextBox
+                x:Name="QueryBox"
+                x:Uid="QueryBox"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Padding="0"
+                BorderThickness="0"
+                IsSpellCheckEnabled="False"
+                PreviewKeyDown="OnPreviewKeyDown"
+                TextChanged="OnTextChanged">
+                <TextBox.Resources>
+                    <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+                </TextBox.Resources>
+            </TextBox>
+            <controls:DotsIndicator
+                x:Name="SearchDots"
+                x:Uid="SearchDots"
+                Grid.Column="2"
+                IsActive="{x:Bind ViewModel.IsSearching, Mode=OneWay}" />
+        </Grid>
+
+        <Grid x:Name="MessageRow" Grid.Row="1" Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="MessageText" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </Grid>
+
+        <ListView
+            x:Name="ResultList"
+            Grid.Row="2"
+            IsItemClickEnabled="True"
+            IsTabStop="False"
+            SelectionMode="Single"
+            ItemClick="OnItemClick"
+            ContainerContentChanging="OnContainerContentChanging"
+            ItemsSource="{x:Bind ViewModel.Rows}"
+            ScrollViewer.VerticalScrollMode="Disabled"
+            ScrollViewer.VerticalScrollBarVisibility="Hidden">
+            <ListView.ItemContainerTransitions>
+                <TransitionCollection />
+            </ListView.ItemContainerTransitions>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="MinHeight" Value="{StaticResource ResultRowHeight}" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="IsTabStop" Value="False" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:ResultRow">
+                    <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="{x:Bind Glyph}" FontSize="{StaticResource GlyphSize}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                Text="{x:Bind Subtitle}"
+                                Visibility="{x:Bind HasSubtitle}"
+                                MaxLines="1"
+                                TextTrimming="CharacterEllipsis"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock
+                            Grid.Column="2"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Text="{x:Bind TypeLabel}"
+                            Visibility="{x:Bind IsIdle, Mode=OneWay}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <controls:DotsIndicator x:Uid="LaunchDots" Grid.Column="2" IsActive="{x:Bind IsLaunching, Mode=OneWay}" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>

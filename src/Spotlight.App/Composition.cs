@@ -1,0 +1,113 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Spotlight.App.Apps;
+using Spotlight.App.Launching;
+using Spotlight.App.Options;
+using Spotlight.App.ViewModels;
+using Spotlight.App.Views;
+using Spotlight.App.Windowing;
+using Spotlight.Core;
+using Spotlight.Core.Abstractions;
+using Spotlight.Core.Options;
+using Spotlight.Core.Ranking;
+
+namespace Spotlight.App;
+
+/// <summary>Every registration, explicit: no scanning, one line per source or action.</summary>
+internal static partial class Composition
+{
+    public static IHost Build()
+    {
+        var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings
+        {
+            ContentRootPath = AppContext.BaseDirectory,
+        });
+        builder.Logging.AddDebug();
+
+        var invalid = new List<string>();
+        try
+        {
+            builder.Configuration.AddJsonFile("appsettings.json", optional: true);
+        }
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
+        {
+            invalid.Add("appsettings.json");
+        }
+
+        var search = new SearchOptions();
+        var ranking = new RankingOptions();
+        var noise = new NoiseOptions();
+        var fileTypes = new FileTypeOptions();
+        var ui = new UiOptions();
+        var hotkeys = new HotkeyOptions();
+        Bind(builder.Configuration, "Search", section => section.Bind(search), invalid);
+        Bind(builder.Configuration, "Ranking", section => section.Bind(ranking), invalid);
+        Bind(builder.Configuration, "Noise", section => section.Bind(noise), invalid);
+        Bind(builder.Configuration, "FileTypes", section => section.Bind(fileTypes), invalid);
+        Bind(builder.Configuration, "Ui", section => section.Bind(ui), invalid);
+        Bind(builder.Configuration, "Hotkeys", section => section.Bind(hotkeys), invalid);
+
+        var services = builder.Services;
+        services.AddSingleton(search);
+        services.AddSingleton(ranking);
+        services.AddSingleton(noise);
+        services.AddSingleton(fileTypes);
+        services.AddSingleton(ui);
+        services.AddSingleton(hotkeys);
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton(_ => new CategoryCatalog(fileTypes));
+        services.AddSingleton(_ => new NoiseFilter(noise, fileTypes));
+        services.AddSingleton(_ => new Frecency(ranking));
+        services.AddSingleton(provider => new Ranker(
+            provider.GetRequiredService<CategoryCatalog>(),
+            provider.GetRequiredService<NoiseFilter>(),
+            provider.GetRequiredService<Frecency>(),
+            SortKey.CreateDefault()));
+        services.AddSingleton(provider => new FrecencyStore(provider.GetRequiredService<Frecency>()));
+        services.AddSingleton(provider => new AppSearchSource(
+            provider.GetRequiredService<Ranker>(), ui, TimeProvider.System));
+        services.AddSingleton<IResultAction>(_ => new ShellOpenAction());
+        services.AddSingleton(provider => new ResultRowFactory(provider.GetRequiredService<CategoryCatalog>(), ui));
+
+        // Source order is render order.
+        services.AddSingleton(provider => new SearchViewModel(
+            [provider.GetRequiredService<AppSearchSource>()],
+            [.. provider.GetServices<IResultAction>()],
+            provider.GetRequiredService<ResultRowFactory>(),
+            provider.GetRequiredService<FrecencyStore>(),
+            provider.GetRequiredService<Frecency>(),
+            search,
+            fileTypes,
+            ui,
+            TimeProvider.System));
+        services.AddSingleton(provider => new SearchView(provider.GetRequiredService<SearchViewModel>()));
+        services.AddSingleton(provider => new MainWindow(provider.GetRequiredService<SearchView>()));
+
+        var host = builder.Build();
+        if (invalid.Count > 0)
+        {
+            InvalidConfiguration(
+                host.Services.GetRequiredService<ILogger<App>>(), string.Join(", ", invalid));
+        }
+
+        return host;
+    }
+
+    private static void Bind(
+        IConfiguration configuration, string name, Action<IConfiguration> bind, List<string> invalid)
+    {
+        try
+        {
+            bind(configuration.GetSection(name));
+        }
+        catch (InvalidOperationException)
+        {
+            invalid.Add(name);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Invalid configuration, defaults used: {Sections}")]
+    private static partial void InvalidConfiguration(ILogger logger, string sections);
+}

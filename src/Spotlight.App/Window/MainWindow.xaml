@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Window
-    x:Class="Spotlight.App.MainWindow"
+    x:Class="Spotlight.App.Windowing.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Window.SystemBackdrop>
         <DesktopAcrylicBackdrop />
     </Window.SystemBackdrop>
-    <Grid Padding="{StaticResource WindowPadding}" UseLayoutRounding="True">
-        <TextBox Height="{StaticResource QueryRowHeight}" VerticalContentAlignment="Center" />
-    </Grid>
+    <Grid x:Name="Root" />
 </Window>

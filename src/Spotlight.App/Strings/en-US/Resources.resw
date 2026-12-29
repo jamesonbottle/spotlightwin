@@ -5,4 +5,14 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="WindowTitle" xml:space="preserve"><value>Spotlight</value></data>
+  <data name="CategoryApp" xml:space="preserve"><value>App</value></data>
+  <data name="CategoryExecutable" xml:space="preserve"><value>Program</value></data>
+  <data name="CategoryFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="CategoryFile" xml:space="preserve"><value>File</value></data>
+  <data name="NoResults" xml:space="preserve"><value>No results</value></data>
+  <data name="OpenFailed" xml:space="preserve"><value>Could not open</value></data>
+  <data name="SearchFailed" xml:space="preserve"><value>Search failed</value></data>
+  <data name="QueryBox.PlaceholderText" xml:space="preserve"><value>Search</value></data>
+  <data name="SearchDots.Status" xml:space="preserve"><value>Searching</value></data>
+  <data name="LaunchDots.Status" xml:space="preserve"><value>Opening</value></data>
 </root>
