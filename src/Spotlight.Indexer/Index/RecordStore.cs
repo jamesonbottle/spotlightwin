@@ -20,13 +20,13 @@ public sealed class RecordStore
 
     public void Upsert(ulong id, ulong parentId, ReadOnlySpan<char> name, bool isDirectory)
     {
-        var flags = isDirectory ? FileFlags.Directory : FileFlags.None;
+        var traits = isDirectory ? EntryTraits.Directory : EntryTraits.None;
         var known = _slots.TryGetValue(id, out var old);
 
         // Most journal records report a data change, which leaves the name as it is.
         if (known
             && _records[old].ParentId == parentId
-            && _records[old].Flags == flags
+            && _records[old].Traits == traits
             && name.SequenceEqual(_names.Chars.AsSpan(_records[old].NameOffset, _records[old].NameLength)))
         {
             return;
@@ -48,13 +48,13 @@ public sealed class RecordStore
             ParentId = parentId,
             NameOffset = _names.Append(name),
             NameLength = (ushort)name.Length,
-            Flags = flags,
+            Traits = traits,
         };
         Volatile.Write(ref _count, slot + 1);
         _slots[id] = slot;
         if (known)
         {
-            records[old].Flags |= FileFlags.Removed;
+            records[old].Traits |= EntryTraits.Removed;
         }
     }
 
@@ -62,7 +62,7 @@ public sealed class RecordStore
     {
         if (_slots.TryRemove(id, out var slot))
         {
-            _records[slot].Flags |= FileFlags.Removed;
+            _records[slot].Traits |= EntryTraits.Removed;
         }
     }
 

@@ -1,7 +1,7 @@
 namespace Spotlight.Indexer.Index;
 
 [Flags]
-public enum FileFlags : byte
+public enum EntryTraits : byte
 {
     None = 0,
     Directory = 1,
@@ -9,15 +9,19 @@ public enum FileFlags : byte
 }
 
 /// <summary>One file or folder; its name lives in the <see cref="NameBuffer"/>.</summary>
-public struct FileRecord
+public record struct FileRecord
 {
-    public ulong Id;
-    public ulong ParentId;
-    public int NameOffset;
-    public ushort NameLength;
-    public FileFlags Flags;
+    public ulong Id { get; set; }
 
-    public readonly bool IsDirectory => (Flags & FileFlags.Directory) != 0;
+    public ulong ParentId { get; set; }
 
-    public readonly bool IsRemoved => (Flags & FileFlags.Removed) != 0;
+    public int NameOffset { get; set; }
+
+    public ushort NameLength { get; set; }
+
+    public EntryTraits Traits { get; set; }
+
+    public readonly bool IsDirectory => (Traits & EntryTraits.Directory) != 0;
+
+    public readonly bool IsRemoved => (Traits & EntryTraits.Removed) != 0;
 }
