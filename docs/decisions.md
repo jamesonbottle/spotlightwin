@@ -67,6 +67,6 @@
 
 ## Window frame (2026-12-29)
 
-- **Client sizing:** the window size is the content size plus `AppWindow.Size - ClientSize`, measured
-  after the move to the target monitor. The borderless presenter keeps a frame, which cut the last
-  row and pushed the query row down.
+- **No frame:** the borderless presenter keeps `WS_DLGFRAME`, which drew a white line and made the
+  outer window larger than its content. Clearing the style was rejected: the line stayed. The window
+  answers `WM_NCCALCSIZE`, so window size and content size are the same.

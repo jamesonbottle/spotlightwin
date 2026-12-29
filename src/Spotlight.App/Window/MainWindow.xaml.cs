@@ -6,8 +6,6 @@ using Spotlight.App.Views;
 using Windows.Graphics;
 using Windows.Win32;
 using Windows.Win32.Foundation;
-using Windows.Win32.Graphics.Dwm;
-using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Spotlight.App.Windowing;
 
@@ -108,44 +106,8 @@ public sealed partial class MainWindow : Window
         presenter.IsMinimizable = false;
         AppWindow.SetPresenter(presenter);
         AppWindow.IsShownInSwitchers = false;
-        RemoveFrame();
+        WindowFrame.Remove(Handle);
     }
-
-    /// <summary>
-    /// The borderless presenter keeps the dialog frame, which shows as a white line around the content.
-    /// </summary>
-    private unsafe void RemoveFrame()
-    {
-        var style = PInvoke.GetWindowLongPtr(Handle, WINDOW_LONG_PTR_INDEX.GWL_STYLE);
-        _ = PInvoke.SetWindowLongPtr(
-            Handle, WINDOW_LONG_PTR_INDEX.GWL_STYLE, style & ~(nint)(uint)WINDOW_STYLE.WS_DLGFRAME);
-        PInvoke.SetWindowPos(
-            Handle,
-            HWND.Null,
-            0,
-            0,
-            0,
-            0,
-            SET_WINDOW_POS_FLAGS.SWP_FRAMECHANGED | SET_WINDOW_POS_FLAGS.SWP_NOMOVE
-                | SET_WINDOW_POS_FLAGS.SWP_NOSIZE | SET_WINDOW_POS_FLAGS.SWP_NOZORDER
-                | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE);
-
-        // Cosmetic: a refusal leaves the system's look and nothing else changes.
-        var color = PInvoke.DWMWA_COLOR_NONE;
-        _ = PInvoke.DwmSetWindowAttribute(
-            Handle, DWMWINDOWATTRIBUTE.DWMWA_BORDER_COLOR, &color, sizeof(uint));
-        var corners = DWM_WINDOW_CORNER_PREFERENCE.DWMWCP_ROUND;
-        _ = PInvoke.DwmSetWindowAttribute(
-            Handle,
-            DWMWINDOWATTRIBUTE.DWMWA_WINDOW_CORNER_PREFERENCE,
-            &corners,
-            sizeof(DWM_WINDOW_CORNER_PREFERENCE));
-    }
-
-    /// <summary>The window size that gives the content this size.</summary>
-    private SizeInt32 Framed(int width, int height) => new(
-        width + AppWindow.Size.Width - AppWindow.ClientSize.Width,
-        height + AppWindow.Size.Height - AppWindow.ClientSize.Height);
 
     private void Place()
     {
@@ -158,12 +120,12 @@ public sealed partial class MainWindow : Window
         _scale = PInvoke.GetDpiForWindow(Handle) / BaseDpi;
 
         _height = Pixels(Height());
-        var size = Framed(Pixels(Metric("WindowWidth")), _height);
+        var width = Pixels(Metric("WindowWidth"));
         AppWindow.MoveAndResize(new RectInt32(
-            area.X + ((area.Width - size.Width) / 2),
+            area.X + ((area.Width - width) / 2),
             area.Y + (int)Math.Round(area.Height * Metric("TopOffsetRatio")),
-            size.Width,
-            size.Height));
+            width,
+            _height));
     }
 
     private int Pixels(double dips) => (int)Math.Round(dips * _scale);
@@ -184,7 +146,7 @@ public sealed partial class MainWindow : Window
         if (height != _height)
         {
             _height = height;
-            AppWindow.Resize(Framed(AppWindow.ClientSize.Width, height));
+            AppWindow.Resize(new SizeInt32(AppWindow.Size.Width, height));
         }
     }
 
