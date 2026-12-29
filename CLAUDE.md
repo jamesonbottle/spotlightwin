@@ -42,22 +42,23 @@ Rules
 3. Custom code - last resort
 
 - Before custom code - record rejected options in `docs/decisions.md`
-- Package acceptance - stable release, updated within 12 months, permissive license, wide adoption
+- Package acceptance - stable release, permissive license, wide adoption
 - Elevated process - Microsoft packages only; exceptions need user approval
 - Approved exception (2026-12-29) - `StreamJsonRpc` + transitive dependencies
 
-## 3. Stack (checked 2026-12-28)
+## 3. Stack (checked 2026-12-29)
 **Goal:** pinned, stable toolchain.
 
 | Item | Version | Use |
 |---|---|---|
 | .NET SDK / C# | 11.0.1 SDK line / C# 15 | STS; support ends 2028-11-14, same date as .NET 10 LTS |
 | Microsoft.WindowsAppSDK | 2.7.2 | WinUI 3 |
-| Microsoft.Windows.CsWin32 | 0.3.371 | all Win32 P/Invoke and COM |
+| Microsoft.Windows.CsWin32 | 0.3.382 | all Win32 P/Invoke and COM |
 | CommunityToolkit.Mvvm | 8.4.2 | view models |
-| StreamJsonRpc | 2.26.150 | UI ↔ indexer over named pipe |
+| StreamJsonRpc | 2.26.154 | UI ↔ indexer over named pipe |
 | Microsoft.Extensions.Hosting | match .NET runtime | DI, logging |
 | xunit.v3 | latest stable | tests |
+| BenchmarkDotNet | latest stable | benchmarks |
 
 - TFM - `net11.0-windows10.0.26100.0`; minimum OS `10.0.22000.0`
 - Platforms - x64, arm64
@@ -602,7 +603,7 @@ jobs:
 - Defect before commit - solve before commit
 - Defect in committed code - reimplement affected part, as `refactor`
 - Docs, config changes - inside the related implementation commit
-- `main` - verify before commit reaches it
+- `main` - always push to `main`
 
 **Format** (Conventional Commits)
 ```

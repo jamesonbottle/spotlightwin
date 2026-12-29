@@ -1,0 +1,14 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="ARM64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/Spotlight.Contracts/Spotlight.Contracts.csproj" />
+    <Project Path="src/Spotlight.Core/Spotlight.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Spotlight.Benchmarks/Spotlight.Benchmarks.csproj" />
+    <Project Path="tests/Spotlight.Core.Tests/Spotlight.Core.Tests.csproj" />
+  </Folder>
+</Solution>
