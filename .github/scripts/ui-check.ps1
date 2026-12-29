@@ -136,6 +136,17 @@ foreach ($mode in 'light', 'dark') {
         Check (Wait-Until { Visible }) "$mode tray menu Open opens"
         Keys '{ESC}'
         Check (Wait-Until { -not (Visible) }) "$mode Esc hides after the tray menu"
+        # A new Explorer has forgotten every icon; the app has to add its own again.
+        if ($mode -eq 'light' -and (Get-Process explorer -ErrorAction SilentlyContinue)) {
+            $old = @(Get-Process explorer).Id
+            Stop-Process -Id $old -Force
+            # Windows normally starts the shell again by itself.
+            if (-not (Wait-Until { Get-Process explorer -ErrorAction SilentlyContinue | Where-Object Id -notin $old })) {
+                Start-Process explorer.exe
+            }
+            Check (Wait-Until { TrayIconShown } 60) "tray icon returns after an Explorer restart"
+            Start-Sleep -Seconds 5
+        }
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows"
         Check ([Math]::Abs((Height) - 72) -le 1) "$mode query is cleared on reopen (height $(Height))"
