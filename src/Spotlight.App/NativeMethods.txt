@@ -1,0 +1,7 @@
+BHID_EnumItems
+FOLDERID_AppsFolder
+GetCursorPos
+GetDpiForWindow
+IEnumShellItems
+IShellItem
+SHGetKnownFolderItem

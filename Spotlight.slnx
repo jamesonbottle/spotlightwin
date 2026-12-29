@@ -4,11 +4,17 @@
     <Platform Name="ARM64" />
   </Configurations>
   <Folder Name="/src/">
+    <Project Path="src/Spotlight.App/Spotlight.App.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+      <Platform Solution="*|ARM64" Project="ARM64" />
+    </Project>
     <Project Path="src/Spotlight.Contracts/Spotlight.Contracts.csproj" />
     <Project Path="src/Spotlight.Core/Spotlight.Core.csproj" />
+    <Project Path="src/Spotlight.Indexer/Spotlight.Indexer.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Spotlight.Benchmarks/Spotlight.Benchmarks.csproj" />
     <Project Path="tests/Spotlight.Core.Tests/Spotlight.Core.Tests.csproj" />
+    <Project Path="tests/Spotlight.Indexer.Tests/Spotlight.Indexer.Tests.csproj" />
   </Folder>
 </Solution>
