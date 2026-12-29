@@ -30,3 +30,14 @@ DWM_WINDOW_CORNER_PREFERENCE
 SetWindowPos
 WM_NCCALCSIZE
 WM_NCDESTROY
+BITMAP
+BITMAPINFO
+DeleteObject
+DIB_USAGE
+GetDC
+GetDIBits
+GetObject
+IShellItemImageFactory
+ReleaseDC
+SHCreateItemFromParsingName
+SIIGBF

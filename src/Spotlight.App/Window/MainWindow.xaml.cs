@@ -1,6 +1,7 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.ApplicationModel.Resources;
+using Spotlight.App.Icons;
 using Spotlight.App.Styles;
 using Spotlight.App.Views;
 using Windows.Graphics;
@@ -15,16 +16,18 @@ public sealed partial class MainWindow : Window
     private const double BaseDpi = 96;
 
     private readonly SearchView _view;
+    private readonly ShellIcons _icons;
     private double _scale = 1;
     private int _height;
     private bool _shown;
     private bool _quitting;
     private bool _held;
 
-    public MainWindow(SearchView view)
+    internal MainWindow(SearchView view, ShellIcons icons)
     {
         InitializeComponent();
         _view = view;
+        _icons = icons;
         Root.Children.Add(view);
         Title = new ResourceLoader().GetString("WindowTitle");
         ConfigurePresenter();
@@ -118,6 +121,7 @@ public sealed partial class MainWindow : Window
         // Move onto the target monitor first so the window reports that monitor's DPI.
         AppWindow.Move(new PointInt32(area.X, area.Y));
         _scale = PInvoke.GetDpiForWindow(Handle) / BaseDpi;
+        _icons.Scale = _scale;
 
         _height = Pixels(Height());
         var width = Pixels(Metric("WindowWidth"));

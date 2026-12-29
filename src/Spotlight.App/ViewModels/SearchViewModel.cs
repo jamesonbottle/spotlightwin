@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Windows.ApplicationModel.Resources;
+using Spotlight.App.Icons;
 using Spotlight.App.Launching;
 using Spotlight.App.Options;
 using Spotlight.App.Search;
@@ -18,6 +19,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private readonly IReadOnlyList<ISearchSource> _sources;
     private readonly IReadOnlyList<IResultAction> _actions;
     private readonly ResultRowFactory _rows;
+    private readonly ShellIcons _icons;
     private readonly FrecencyStore _history;
     private readonly Frecency _frecency;
     private readonly SearchOptions _search;
@@ -34,6 +36,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         IReadOnlyList<ISearchSource> sources,
         IReadOnlyList<IResultAction> actions,
         ResultRowFactory rows,
+        ShellIcons icons,
         FrecencyStore history,
         Frecency frecency,
         SearchOptions search,
@@ -45,6 +48,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         _sources = sources;
         _actions = actions;
         _rows = rows;
+        _icons = icons;
         _history = history;
         _frecency = frecency;
         _search = search;
@@ -237,6 +241,11 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         _shownQuery = query;
         var selected = keepSelection && SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
         ListSync.Apply(Rows, results.Select(_rows.Create).ToArray(), ResultRow.Same);
+        foreach (var row in Rows)
+        {
+            _ = row.LoadIconAsync(_icons);
+        }
+
         var index = selected is null ? -1 : Rows.IndexOf(selected);
         SelectedIndex = Rows.Count == 0 ? -1 : Math.Max(index, 0);
         SetMessage(message);

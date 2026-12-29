@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Spotlight.App.Apps;
 using Spotlight.Core.Abstractions;
 using Spotlight.Core.Models;
 using Windows.Win32;
@@ -12,14 +13,12 @@ namespace Spotlight.App.Launching;
 /// <summary>Opens a result the way Explorer would, without elevation.</summary>
 internal sealed class ShellOpenAction : IResultAction
 {
-    private const string AppsFolderPrefix = @"shell:AppsFolder\";
-
     public bool CanExecute(SearchItem item) => !item.IsNotice;
 
     public async ValueTask ExecuteAsync(SearchItem item, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var target = item.Category == Category.App ? AppsFolderPrefix + item.Id : item.Path;
+        var target = AppsFolder.ParsingName(item);
         await StaTask.Run(() => Open(target));
     }
 

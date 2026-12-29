@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Spotlight.App.Apps;
+using Spotlight.App.Icons;
 using Spotlight.App.Launching;
 using Spotlight.App.Options;
 using Spotlight.App.Search;
@@ -82,6 +83,8 @@ internal static partial class Composition
         services.AddSingleton<IResultAction>(_ => new ShellOpenAction());
         services.AddSingleton(provider => new ResultRowFactory(provider.GetRequiredService<CategoryCatalog>(), ui));
 
+        services.AddSingleton(_ => new ShellIcons(ui));
+
         // Source order is render order.
         services.AddSingleton(provider => new SearchViewModel(
             new ISearchSource[]
@@ -91,6 +94,7 @@ internal static partial class Composition
             },
             provider.GetServices<IResultAction>().ToArray(),
             provider.GetRequiredService<ResultRowFactory>(),
+            provider.GetRequiredService<ShellIcons>(),
             provider.GetRequiredService<FrecencyStore>(),
             provider.GetRequiredService<Frecency>(),
             search,
@@ -99,7 +103,8 @@ internal static partial class Composition
             TimeProvider.System,
             provider.GetRequiredService<IndexerConnection>()));
         services.AddSingleton(provider => new SearchView(provider.GetRequiredService<SearchViewModel>()));
-        services.AddSingleton(provider => new MainWindow(provider.GetRequiredService<SearchView>()));
+        services.AddSingleton(provider => new MainWindow(
+            provider.GetRequiredService<SearchView>(), provider.GetRequiredService<ShellIcons>()));
 
         var host = builder.Build();
         if (invalid.Count > 0)

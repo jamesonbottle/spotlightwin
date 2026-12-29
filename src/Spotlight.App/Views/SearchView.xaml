@@ -94,7 +94,16 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
                         </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="{x:Bind Glyph}" FontSize="{StaticResource GlyphSize}" />
+                        <Grid>
+                            <FontIcon
+                                Glyph="{x:Bind Glyph}"
+                                FontSize="{StaticResource GlyphSize}"
+                                Visibility="{x:Bind HasNoIcon, Mode=OneWay}" />
+                            <Image
+                                Source="{x:Bind Icon, Mode=OneWay}"
+                                Width="{StaticResource GlyphSize}"
+                                Height="{StaticResource GlyphSize}" />
+                        </Grid>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
                             <TextBlock

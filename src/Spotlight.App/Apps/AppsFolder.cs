@@ -9,6 +9,12 @@ namespace Spotlight.App.Apps;
 /// <summary>The shell's list of installed programs, Win32 and Store alike.</summary>
 internal static class AppsFolder
 {
+    private const string Prefix = @"shell:AppsFolder\";
+
+    /// <summary>The name the shell knows an item by.</summary>
+    public static string ParsingName(SearchItem item) =>
+        item.Category == Category.App ? Prefix + item.Id : item.Path;
+
     public static unsafe IReadOnlyList<SearchItem> Read()
     {
         PInvoke.SHGetKnownFolderItem<IShellItem>(
