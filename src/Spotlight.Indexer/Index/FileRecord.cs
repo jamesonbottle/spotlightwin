@@ -9,6 +9,7 @@ public enum EntryTraits : byte
 }
 
 /// <summary>One file or folder; its name lives in the <see cref="NameBuffer"/>.</summary>
+/// <remarks>Ordered widest first, which keeps it at 32 bytes; a volume holds millions.</remarks>
 public record struct FileRecord
 {
     public ulong Id { get; set; }
@@ -17,10 +18,13 @@ public record struct FileRecord
 
     public int NameOffset { get; set; }
 
-    public ushort NameLength { get; set; }
-
     /// <summary>Lets a search skip the name without reading it.</summary>
     public uint Characters { get; set; }
+
+    /// <summary>Where the parent was last found, plus one; checked before use.</summary>
+    public int ParentHint { get; set; }
+
+    public ushort NameLength { get; set; }
 
     public EntryTraits Traits { get; set; }
 

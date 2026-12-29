@@ -89,6 +89,50 @@ public sealed class RecordStore
         return false;
     }
 
+    /// <summary>
+    /// Slot of the folder holding the entry in <paramref name="slot"/>, or -1 when it has none.
+    /// Remembered in the entry, so later walks cost no lookup by id.
+    /// </summary>
+    public int ParentSlot(int slot)
+    {
+        var records = Volatile.Read(ref _records);
+        ref readonly var record = ref records[slot];
+        var parentId = record.ParentId;
+        if (parentId == record.Id)
+        {
+            return -1;
+        }
+
+        // A folder that was renamed or removed leaves its old slot marked, so the hint fails.
+        var hint = record.ParentHint - 1;
+        if (hint >= 0 && records[hint].Id == parentId && !records[hint].IsRemoved)
+        {
+            return hint;
+        }
+
+        if (!_slots.TryGetValue(parentId, out var parent))
+        {
+            return -1;
+        }
+
+        // Readers agree on the value, and a write lost to a growing array is only repeated.
+        Volatile.Read(ref _records)[slot].ParentHint = parent + 1;
+        return parent;
+    }
+
+    /// <summary>Whether the entry in <paramref name="slot"/> is the top of its volume.</summary>
+    public bool IsRoot(int slot)
+    {
+        ref readonly var record = ref Volatile.Read(ref _records)[slot];
+        return record.Id == record.ParentId;
+    }
+
+    public ReadOnlySpan<char> NameAt(int slot)
+    {
+        ref readonly var record = ref Volatile.Read(ref _records)[slot];
+        return _names.Chars.AsSpan(record.NameOffset, record.NameLength);
+    }
+
     public readonly struct Snapshot(FileRecord[] records, int count, char[] names)
     {
         public int Count => count;

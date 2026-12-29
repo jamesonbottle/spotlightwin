@@ -50,3 +50,13 @@
 - **Open:** UAC accept and decline with a real prompt (CI has UAC off); 150% and 200% scale, high
   contrast and animation; arm64 publish and gate; installer. Until installed under
   `%ProgramFiles%`, the elevated indexer sits in a folder a standard user may be able to change.
+
+## Keystroke search (2026-12-29)
+
+- **Pruning:** a full result list rejects names on category and length before reading them.
+- **Path queries (custom code):** a streaming prefix-function match carries each folder's state to
+  its children, so paths are built only for candidates. The BCL has no resumable substring search;
+  cached path strings were rejected for the memory they hold.
+- **Parent hint:** kept in the record's former padding, so a record stays 32 bytes.
+- **Limit:** folder parts of a path query fold case per UTF-16 unit, so a cased character outside the
+  Basic Multilingual Plane matches there only in the same case.

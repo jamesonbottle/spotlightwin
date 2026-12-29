@@ -84,6 +84,42 @@ public sealed class IndexSearchTests
     }
 
     [Fact]
+    public void PathQueryRestartsInsideRepeatedText()
+    {
+        var outer = Add("aa", isDirectory: true);
+        var inner = Add("aab", outer, isDirectory: true);
+        Add("x.txt", inner);
+
+        Assert.Equal([@"X:\aa\aab\x.txt"], Find(@"A\AAB\x"));
+    }
+
+    [Fact]
+    public void PathQueryFollowsARenamedFolder()
+    {
+        var folder = Add("old", isDirectory: true);
+        Add("a.txt", folder);
+        Assert.Equal([@"X:\old\a.txt"], Find(@"old\a"));
+
+        _volume.Records.Upsert(folder, Root, "new", isDirectory: true);
+
+        Assert.Empty(Find(@"old\a"));
+        Assert.Equal([@"X:\new\a.txt"], Find(@"new\a"));
+    }
+
+    [Fact]
+    public void LongerExecutableStillOutranksShortFiles()
+    {
+        for (var index = 0; index < 100; index++)
+        {
+            Add($"tool{index}");
+        }
+
+        Add("tool-with-a-long-name.exe");
+
+        Assert.Equal(@"X:\tool-with-a-long-name.exe", Find("tool", limit: 3)[0]);
+    }
+
+    [Fact]
     public void RemovedEntriesAreNotFound()
     {
         var id = Add("gone.txt");

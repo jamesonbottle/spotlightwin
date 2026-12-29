@@ -12,6 +12,8 @@ namespace Spotlight.Indexer;
 /// <summary>Scans every volume and prints how long it took; a check, not a server.</summary>
 public static class ScanReport
 {
+    private const int TimedRuns = 40;
+
     public static int Run(TextWriter output, CancellationToken cancellationToken)
     {
         var failures = 0;
@@ -57,9 +59,9 @@ public static class ScanReport
         var search = new IndexSearch(
             new CategoryCatalog(fileTypes), new NoiseFilter(new NoiseOptions(), fileTypes), Spotlight.Core.Ranking.SortKey.CreateDefault());
         var limit = new SearchOptions().FileCandidates;
-        foreach (var query in (string[])["e", "co", "con", "setup", "readme", "vsc", "zzqqxx", @"windows\sys"])
+        foreach (var query in (string[])["e", "co", "con", "setup", "readme", "vsc", "zzqqxx", @"windows\sys", @"c:\windows\li"])
         {
-            var times = new double[9];
+            var times = new double[TimedRuns];
             for (var run = 0; run < times.Length; run++)
             {
                 var watch = Stopwatch.StartNew();
@@ -70,7 +72,7 @@ public static class ScanReport
             Array.Sort(times);
             output.WriteLine(string.Create(
                 CultureInfo.InvariantCulture,
-                $"query {query}: median {times[times.Length / 2]:F0} ms, worst {times[^1]:F0} ms"));
+                $"query {query}: median {times[times.Length / 2]:F0} ms, p95 {times[(times.Length * 95 / 100) - 1]:F0} ms"));
         }
     }
 }
