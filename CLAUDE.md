@@ -11,6 +11,7 @@ Current stage: **7. Harden** - open: manual checks (stages 3, 5), installer, 30 
 - [ ] Stage 5 - IPC
 - [x] Stage 6 - Live index
 - [ ] Stage 7 - Harden
+- [ ] Stage 8 - Icons, launch, layout fixes
 
 Rules
 - Tick - only after verification
@@ -27,11 +28,12 @@ Rules
 - Search - installed programs; files and folders on local NTFS volumes
 - Open - selected result
 - Window - one, top-center
+- Tray icon - open; quit App and Indexer
 
 **Out of scope (do not add)**
 - Network - web search, network drives, cloud queries, telemetry
 - Features - file content search, calculator, conversions, dictionary, clipboard history
-- Extras - plugins, settings UI, themes, previews, tray icon, auto-update
+- Extras - plugins, settings UI, themes, previews, auto-update
 - System - Windows service, kernel driver
 
 ## 2. Solution priority
@@ -197,7 +199,8 @@ Dependencies
 - Instance - single (`AppInstance`)
 - Indexer start - CsWin32 `ShellExecuteEx` verb `runas`
 - UAC declined (`WIN32_ERROR.ERROR_CANCELLED`, 1223) - program search still works; one row "File search needs admin. Enter to retry."
-- Launch - all results; App never elevated
+- Launch - all results, through the Explorer shell (`IShellDispatch2.ShellExecute`); parent is `explorer.exe`, so programs outlive the App; App never elevated
+- No Explorer shell running - direct `ShellExecuteEx`
 
 **Indexer (administrator)**
 - Manifest - `requireAdministrator`
@@ -251,7 +254,7 @@ Everything: closed source. Reimplement the technique; copy no code.
 **Sort key, in order**
 1. Category
    - 0: installed app
-   - 1: loose executable (`.exe .msi .bat .cmd`)
+   - 1: loose program (`.exe .msi .bat .cmd`) and launcher shortcut (`.lnk .url .appref-ms`)
    - 2: folder
    - 3: file
 2. Noise flag - normal before noisy (`Windows\WinSxS`, `Temp`, `$Recycle.Bin`, `node_modules`, uninstallers)
@@ -290,8 +293,10 @@ Everything: closed source. Reimplement the technique; copy no code.
 **Fonts and glyphs**
 - Text - Segoe UI Variable
 - Icons - Segoe Fluent Icons via `FontIcon` / `SymbolThemeFontFamily`
-- Result icon - glyph by category and file type
-- Forbidden - bitmap icons, shell thumbnails, emoji, SVG art, third-party fonts
+- Result icon, left column - real Windows Shell icon (`IShellItemImageFactory`, `SIIGBF_ICONONLY`); loaded off the UI thread, cached, no layout shift
+- Type glyph, right column - glyph by category and file type; replaces the text type label
+- App and tray icon - magnifier matching the query glyph, `.ico` at 16, 20, 24, 32, 40, 48, 64, 256 px; source: Fluent UI System Icons (MIT)
+- Forbidden - content thumbnails, emoji, third-party fonts; bitmap icons other than the two above
 
 **Motion and progress**
 - `DotsIndicator` - all waiting states; three `.` characters, sequential opacity blink, about 500 ms per step
@@ -313,7 +318,7 @@ Everything: closed source. Reimplement the technique; copy no code.
 | Row horizontal padding | 12 |
 | Glyph column | 32 wide, 20 glyph, centered |
 | Glyph to text gap | 12 |
-| Right column (type, dots) | 96, right aligned |
+| Right column (type glyph, dots) | 32 wide, 20 glyph, centered |
 
 - Vertical axis - shared by query glyph and result glyphs
 - Left edge - shared by query text and result titles
@@ -415,6 +420,10 @@ Values in this file - defaults, not literals to scatter.
 | Pipe client check | Indexer | `GetNamedPipeClientProcessId`, `OpenProcess`, `QueryFullProcessImageName` |
 | Pipe server check | App | `GetNamedPipeServerProcessId` |
 | Elevation, launch | App | `ShellExecuteEx`, `WIN32_ERROR` |
+| Launch through Explorer | App | `IShellWindows`, `IShellBrowser`, `IShellView`, `IShellFolderViewDual`, `IShellDispatch2` |
+| Result icons | App | `IShellItemImageFactory`, `SHCreateItemFromParsingName`, `DeleteObject` |
+| Tray icon | App | `Shell_NotifyIcon`, `NOTIFYICONDATAW`, `LoadImage`, `TrackPopupMenuEx` |
+| Window border | App | `DwmSetWindowAttribute`, `DWMWA_BORDER_COLOR`, `DWMWA_COLOR_NONE` |
 | App enumeration | App | `SHGetKnownFolderItem`, `FOLDERID_AppsFolder`, `IShellItem`, `IEnumShellItems`, `BHID_EnumItems` |
 | Global hotkey | App | `RegisterHotKey`, `UnregisterHotKey`, `WM_HOTKEY`, `SetWindowSubclass`, `DefSubclassProc`, `RemoveWindowSubclass` |
 | Animation setting | App | `SystemParametersInfo` |
@@ -604,6 +613,35 @@ jobs:
 - [ ] Installer to `%ProgramFiles%\Spotlight` - ask before choosing tool
 - [ ] **Gate** - section 13
 
+### Stage 8 - Icons, launch, layout fixes
+Requested by the owner, 2026-12-29. Causes marked "suspected" - confirm before fixing.
+
+**Layout** (measure with a full list: 8 rows, client height 8 + 56 + 8 x 48 + 8 = 456 DIP)
+- [ ] Last row cut off (seen: 8th row, Spotify) - suspected: window size includes a frame; size the client area (`ResizeClient`)
+- [ ] Magnifier and query text sit low - center both in the query row; recheck after the client-size fix
+- [ ] White line around the window - remove DWM border
+- [ ] Faint diagonal dotted line over highlighted rows - reproduce, find cause (highlight brush, opacity transition, capture or GPU), remove
+- [ ] `ui-check.ps1`, CI smoke test - measure client height, not window rect
+
+**Query row**
+- [ ] Clear (X) button - remove from the `TextBox` template, with its function; Esc unchanged
+
+**Result rows**
+- [ ] Text type label - remove with `TypeLabel`, `LabelKey` and its strings
+- [ ] Type glyph - move to the right column; launch dots share the column
+- [ ] Shell icons - left column; type glyph stays until loaded and on failure
+
+**Ranking**
+- [ ] `.lnk .url .appref-ms` - category 1; shortcuts already represented by an app stay removed
+- [ ] `Windows\Recent` - noise path, so document shortcuts do not rank as programs
+
+**App**
+- [ ] App icon - `ApplicationIcon` and window icon
+- [ ] Tray icon - same magnifier; left click opens; menu: Open, Quit; restore after Explorer restart
+- [ ] Launch through Explorer - programs stay open after the App quits
+
+- [ ] **Gate** - full list shows 8 whole rows at 100%, 150%, 200%; launched program survives quit; screenshots pass
+
 ## 12a. Git commits
 **Goal:** history of a maintained repository; commit as work progresses, never one bulk commit.
 
@@ -645,6 +683,7 @@ Why the change exists. Notable decisions or limits.
 | [x] | 5 | `feat(ipc): add secured pipe server` · `feat(app): launch elevated indexer` · `feat(search): merge file results` |
 | [x] | 6 | `feat(indexer): tail USN journal` · `feat(indexer): persist snapshot` · `feat(indexer): rescan on journal reset` |
 | [ ] | 7 | `test: add benchmarks` · `build: add installer` |
+| [ ] | 8 | `refactor(ui): size and frame the window by client area` · `refactor(ui): remove clear button and type label` · `feat(ui): show shell icons` · `feat(search): rank shortcuts as programs` · `refactor(app): launch through Explorer` · `feat(app): add app and tray icons` |
 
 ## 13. Done
 **Goal:** every box ticked.
