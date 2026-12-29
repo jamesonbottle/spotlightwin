@@ -1,10 +1,10 @@
 # CLAUDE.md: Spotlight
 
 ## 0. Progress
-Current stage: **1. Core** - not started
+Current stage: **2. Contracts** - not started
 
 - [x] Stage 0 - Scaffold
-- [ ] Stage 1 - Core
+- [x] Stage 1 - Core
 - [ ] Stage 2 - Contracts
 - [ ] Stage 3 - App: programs only
 - [ ] Stage 4 - Indexer: scan
@@ -548,11 +548,11 @@ jobs:
 - [x] **Gate** - AOT publish runs, zero warnings
 
 ### Stage 1 - Core (test first)
-- [ ] `Models/` - SearchItem, Category, MatchKind
-- [ ] `Options/`, `Abstractions/`, CategoryCatalog - create
-- [ ] `Matching/` - Matcher
-- [ ] `Ranking/` - NoiseFilter, Frecency, SortKey, TopN
-- [ ] **Gate** - section 7 invariants pass
+- [x] `Models/` - SearchItem, Category, MatchKind
+- [x] `Options/`, `Abstractions/`, CategoryCatalog - create
+- [x] `Matching/` - Matcher
+- [x] `Ranking/` - NoiseFilter, Frecency, SortKey, TopN
+- [x] **Gate** - section 7 invariants pass
 
 ### Stage 2 - Contracts
 - [ ] DTOs, protocol version - define
@@ -628,7 +628,7 @@ Why the change exists. Notable decisions or limits.
 | Done | Stage | Commits |
 |---|---|---|
 | [x] | 0 | `build(repo): scaffold solution and package pins` · `build: keep en-US resources only` · `ci: add build and test workflow` · `build: verify AOT spike` |
-| [ ] | 1 | `feat(core): add search models` · `feat(core): add matcher` · `feat(core): add ranking and top-N` |
+| [x] | 1 | `feat(core): add search models` · `feat(core): add matcher` · `feat(core): add ranking and top-N` |
 | [ ] | 2 | `feat(contracts): add search service contract` |
 | [ ] | 3 | `feat(app): add single instance and search window` · `feat(app): add global hotkey` · `feat(ui): add dots indicator` · `feat(ui): add metrics and transitions` · `feat(search): enumerate installed apps` · `feat(search): show and launch results` |
 | [ ] | 4 | `feat(indexer): enumerate MFT` · `feat(indexer): add record store and path resolver` |
