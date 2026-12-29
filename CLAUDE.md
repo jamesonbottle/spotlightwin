@@ -293,8 +293,9 @@ Everything: closed source. Reimplement the technique; copy no code.
 **Fonts and glyphs**
 - Text - Segoe UI Variable
 - Icons - Segoe Fluent Icons via `FontIcon` / `SymbolThemeFontFamily`
-- Result icon, left column - real Windows Shell icon (`IShellItemImageFactory`, `SIIGBF_ICONONLY`); loaded off the UI thread, cached, no layout shift
-- Type glyph, right column - glyph by category and file type; replaces the text type label
+- Result icon, second column - real Windows Shell icon (`IShellItemImageFactory`, `SIIGBF_ICONONLY`); loaded off the UI thread, cached, no layout shift
+- Type glyph, first column - glyph by category and file type; replaces the text type label
+- Right column - waiting dots only
 - App and tray icon - magnifier matching the query glyph, `.ico` at 16, 20, 24, 32, 40, 48, 64, 256 px; source: Fluent UI System Icons (MIT)
 - Forbidden - content thumbnails, emoji, third-party fonts; bitmap icons other than the two above
 
@@ -318,9 +319,10 @@ Everything: closed source. Reimplement the technique; copy no code.
 | Row horizontal padding | 12 |
 | Glyph column | 32 wide, 20 glyph, centered |
 | Glyph to text gap | 12 |
-| Right column (type glyph, dots) | 32 wide, 20 glyph, centered |
+| Icon column | 32 wide, 20 icon, centered |
+| Right column (dots) | 32 wide, centered |
 
-- Vertical axis - shared by query glyph and result glyphs
+- Vertical axis - shared by query glyph and result type glyphs
 - Left edge - shared by query text and result titles
 - Title, subtitle - one line each, vertically centered as a pair
 - Long names - trim end; long paths - trim middle

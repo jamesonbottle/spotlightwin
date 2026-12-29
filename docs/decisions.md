@@ -73,6 +73,12 @@
   `setup` 23, `readme` 55, `vsc` 37, `zzqqxx` 2, `windows\sys` 66, `c:\windows\li` 71. The 30 ms target
   is still missed for most queries. Indexer private memory after loading: 209 MB.
 
+## Row layout (2026-12-30)
+
+- **Order (owner):** type glyph, shell icon, text; the right column holds only the dots.
+- **No stand-in glyph:** the icon column stays empty until the shell icon loads, or when there is none,
+  because the type glyph beside it already says what the entry is.
+
 ## Platforms (2026-12-29)
 
 - arm64 dropped by the owner; x64 only.

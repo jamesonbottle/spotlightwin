@@ -18,17 +18,10 @@ public sealed partial class ResultRow(
 
     public string Glyph { get; } = glyph;
 
-    public bool IsIdle => !IsLaunching;
-
-    /// <summary>The type glyph stands in until there is an icon.</summary>
-    public bool HasNoIcon => Icon is null;
-
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasNoIcon))]
     public partial ImageSource? Icon { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle))]
     public partial bool IsLaunching { get; set; }
 
     internal async Task LoadIconAsync(ShellIcons icons)

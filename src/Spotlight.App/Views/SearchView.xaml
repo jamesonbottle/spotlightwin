@@ -36,6 +36,7 @@
         <Grid Height="{StaticResource QueryRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
             </Grid.ColumnDefinitions>
@@ -43,7 +44,7 @@
             <TextBox
                 x:Name="QueryBox"
                 x:Uid="QueryBox"
-                Grid.Column="1"
+                Grid.Column="2"
                 VerticalAlignment="Center"
                 MinHeight="0"
                 Padding="0"
@@ -52,16 +53,17 @@
                 TextChanged="OnTextChanged" />
             <controls:DotsIndicator
                 x:Name="SearchDots"
-                Grid.Column="2"
+                Grid.Column="3"
                 IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
         </Grid>
 
         <Grid x:Name="MessageRow" Grid.Row="1" Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="Collapsed">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="MessageText" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="MessageText" Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </Grid>
 
         <ListView
@@ -91,20 +93,20 @@
                     <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                            <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
                         </Grid.ColumnDefinitions>
-                        <Grid>
-                            <FontIcon
-                                Glyph="{x:Bind Glyph}"
-                                FontSize="{StaticResource GlyphSize}"
-                                Visibility="{x:Bind HasNoIcon, Mode=OneWay}" />
-                            <Image
-                                Source="{x:Bind Icon, Mode=OneWay}"
-                                Width="{StaticResource GlyphSize}"
-                                Height="{StaticResource GlyphSize}" />
-                        </Grid>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <FontIcon
+                            Glyph="{x:Bind Glyph}"
+                            FontSize="{StaticResource GlyphSize}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Image
+                            Grid.Column="1"
+                            Source="{x:Bind Icon, Mode=OneWay}"
+                            Width="{StaticResource GlyphSize}"
+                            Height="{StaticResource GlyphSize}" />
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
                             <TextBlock
                                 Text="{x:Bind Subtitle}"
@@ -114,13 +116,7 @@
                                 Style="{StaticResource CaptionTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
-                        <FontIcon
-                            Grid.Column="2"
-                            Glyph="{x:Bind Glyph}"
-                            FontSize="{StaticResource GlyphSize}"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Visibility="{x:Bind IsIdle, Mode=OneWay}" />
-                        <controls:DotsIndicator x:Uid="LaunchDots" Grid.Column="2" IsActive="{x:Bind IsLaunching, Mode=OneWay}" />
+                        <controls:DotsIndicator x:Uid="LaunchDots" Grid.Column="3" IsActive="{x:Bind IsLaunching, Mode=OneWay}" />
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>
