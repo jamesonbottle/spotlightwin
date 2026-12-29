@@ -23,7 +23,7 @@ public sealed partial class DotsIndicator : UserControl
         var panel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            HorizontalAlignment = HorizontalAlignment.Right,
+            HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };
         var step = Motion.Duration("DotStepDuration");

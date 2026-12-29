@@ -4,7 +4,7 @@ using Spotlight.Core.Models;
 namespace Spotlight.App.ViewModels;
 
 public sealed partial class ResultRow(
-    SearchResult result, string subtitle, string glyph, string typeLabel) : ObservableObject
+    SearchResult result, string subtitle, string glyph) : ObservableObject
 {
     public SearchResult Result { get; } = result;
 
@@ -15,8 +15,6 @@ public sealed partial class ResultRow(
     public bool HasSubtitle => Subtitle.Length > 0;
 
     public string Glyph { get; } = glyph;
-
-    public string TypeLabel { get; } = typeLabel;
 
     public bool IsIdle => !IsLaunching;
 

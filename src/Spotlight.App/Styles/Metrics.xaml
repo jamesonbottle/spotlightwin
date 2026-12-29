@@ -13,7 +13,7 @@
     <x:Double x:Key="DotDimOpacity">0.3</x:Double>
     <Thickness x:Key="RowPadding">12,0</Thickness>
     <GridLength x:Key="GlyphColumnWidth">32</GridLength>
-    <GridLength x:Key="RightColumnWidth">96</GridLength>
+    <GridLength x:Key="RightColumnWidth">32</GridLength>
     <x:Double x:Key="GlyphGap">12</x:Double>
     <!-- Milliseconds. -->
     <x:Double x:Key="WindowFadeInDuration">120</x:Double>

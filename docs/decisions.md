@@ -70,3 +70,9 @@
 - **No frame:** the borderless presenter keeps `WS_DLGFRAME`, which drew a white line and made the
   outer window larger than its content. Clearing the style was rejected: the line stayed. The window
   answers `WM_NCCALCSIZE`, so window size and content size are the same.
+
+## Query box (2026-12-29)
+
+- **No clear button:** a short `TextBox` template with only the text and placeholder parts.
+  `AcceptsReturn` (hides the button as a side effect) and removing the button from the visual tree
+  after load were rejected.

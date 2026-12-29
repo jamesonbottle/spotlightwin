@@ -8,10 +8,10 @@ public sealed class CategoryCatalog(FileTypeOptions fileTypes)
 {
     private readonly CategoryInfo[] _infos =
     [
-        new(Category.App, "GlyphApp", "CategoryApp", AllowsSubsequence: true),
-        new(Category.LooseExecutable, "GlyphExecutable", "CategoryExecutable", AllowsSubsequence: false),
-        new(Category.Folder, "GlyphFolder", "CategoryFolder", AllowsSubsequence: false),
-        new(Category.File, "GlyphFile", "CategoryFile", AllowsSubsequence: false),
+        new(Category.App, "GlyphApp", AllowsSubsequence: true),
+        new(Category.LooseExecutable, "GlyphExecutable", AllowsSubsequence: false),
+        new(Category.Folder, "GlyphFolder", AllowsSubsequence: false),
+        new(Category.File, "GlyphFile", AllowsSubsequence: false),
     ];
 
     public IReadOnlyList<CategoryInfo> All => _infos;

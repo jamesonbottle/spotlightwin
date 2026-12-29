@@ -5,6 +5,27 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Spotlight.App.Controls"
     xmlns:models="using:Spotlight.App.ViewModels">
+    <UserControl.Resources>
+        <!-- The default template without its clear button, border and background. -->
+        <ControlTemplate x:Key="QueryBoxTemplate" TargetType="TextBox">
+            <Grid>
+                <ScrollViewer
+                    x:Name="ContentElement"
+                    HorizontalScrollBarVisibility="Hidden"
+                    HorizontalScrollMode="Auto"
+                    VerticalScrollBarVisibility="Disabled"
+                    VerticalScrollMode="Disabled"
+                    IsTabStop="False"
+                    ZoomMode="Disabled" />
+                <TextBlock
+                    x:Name="PlaceholderTextContentPresenter"
+                    Text="{TemplateBinding PlaceholderText}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    IsHitTestVisible="False" />
+            </Grid>
+        </ControlTemplate>
+    </UserControl.Resources>
+
     <Grid Padding="{StaticResource WindowPadding}" UseLayoutRounding="True" PreviewKeyDown="OnPreviewKeyDown">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -26,16 +47,9 @@
                 VerticalAlignment="Center"
                 MinHeight="0"
                 Padding="0"
-                BorderThickness="0"
                 IsSpellCheckEnabled="False"
-                TextChanged="OnTextChanged">
-                <TextBox.Resources>
-                    <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
-                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
-                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
-                    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
-                </TextBox.Resources>
-            </TextBox>
+                Template="{StaticResource QueryBoxTemplate}"
+                TextChanged="OnTextChanged" />
             <controls:DotsIndicator
                 x:Name="SearchDots"
                 Grid.Column="2"
@@ -91,14 +105,12 @@
                                 Style="{StaticResource CaptionTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
-                        <TextBlock
+                        <FontIcon
                             Grid.Column="2"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind TypeLabel}"
-                            Visibility="{x:Bind IsIdle, Mode=OneWay}"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            Glyph="{x:Bind Glyph}"
+                            FontSize="{StaticResource GlyphSize}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Visibility="{x:Bind IsIdle, Mode=OneWay}" />
                         <controls:DotsIndicator x:Uid="LaunchDots" Grid.Column="2" IsActive="{x:Bind IsLaunching, Mode=OneWay}" />
                     </Grid>
                 </DataTemplate>
