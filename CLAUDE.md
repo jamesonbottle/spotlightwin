@@ -1,7 +1,7 @@
 # CLAUDE.md: Spotlight
 
 ## 0. Progress
-Current stage: **5. IPC** - in progress (stage 3 gate: manual visual checks open)
+Current stage: **7. Harden** - open: manual checks (stages 3, 5), arm64, installer, 30 ms keystroke target
 
 - [x] Stage 0 - Scaffold
 - [x] Stage 1 - Core
@@ -9,7 +9,7 @@ Current stage: **5. IPC** - in progress (stage 3 gate: manual visual checks open
 - [ ] Stage 3 - App: programs only
 - [x] Stage 4 - Indexer: scan
 - [ ] Stage 5 - IPC
-- [ ] Stage 6 - Live index
+- [x] Stage 6 - Live index
 - [ ] Stage 7 - Harden
 
 Rules
@@ -587,19 +587,19 @@ jobs:
 - [x] **Gate** - console output matches known files; scan target met
 
 ### Stage 5 - IPC
-- [ ] Indexer `Ipc/` - pipe ACL, server
-- [ ] App indexer launcher (`runas`), RPC client - build
-- [ ] `Search/` - result merger
+- [x] Indexer `Ipc/` - pipe ACL, server
+- [x] App indexer launcher (`runas`), RPC client - build
+- [x] `Search/` - result merger
 - [ ] **Gate** - UAC accept and decline work
 
 ### Stage 6 - Live index
-- [ ] `Ntfs/JournalReader` - build
-- [ ] `Index/Snapshot` - build
-- [ ] Journal reset - rescan
-- [ ] **Gate** - create, rename, delete appear; restart restores index
+- [x] `Ntfs/JournalReader` - build
+- [x] `Index/Snapshot` - build
+- [x] Journal reset - rescan
+- [x] **Gate** - create, rename, delete appear; restart restores index
 
 ### Stage 7 - Harden
-- [ ] Benchmarks - add
+- [x] Benchmarks - add
 - [ ] App gate (3a) - run on x64 and arm64
 - [ ] Installer to `%ProgramFiles%\Spotlight` - ask before choosing tool
 - [ ] **Gate** - section 13
@@ -640,10 +640,10 @@ Why the change exists. Notable decisions or limits.
 | [x] | 0 | `build(repo): scaffold solution and package pins` · `build: keep en-US resources only` · `ci: add build and test workflow` · `build: verify AOT spike` |
 | [x] | 1 | `feat(core): add search models` · `feat(core): add matcher` · `feat(core): add ranking and top-N` |
 | [x] | 2 | `feat(contracts): add search service contract` |
-| [ ] | 3 | `feat(app): add single instance and search window` · `feat(app): add global hotkey` · `feat(ui): add dots indicator` · `feat(ui): add metrics and transitions` · `feat(search): enumerate installed apps` · `feat(search): show and launch results` |
+| [x] | 3 | `feat(app): add single instance and search window` · `feat(app): add global hotkey` · `feat(ui): add dots indicator` · `feat(ui): add metrics and transitions` · `feat(search): enumerate installed apps` · `feat(search): show and launch results` |
 | [x] | 4 | `feat(indexer): enumerate MFT` · `feat(indexer): add record store and path resolver` |
-| [ ] | 5 | `feat(ipc): add secured pipe server` · `feat(app): launch elevated indexer` · `feat(search): merge file results` |
-| [ ] | 6 | `feat(indexer): tail USN journal` · `feat(indexer): persist snapshot` · `feat(indexer): rescan on journal reset` |
+| [x] | 5 | `feat(ipc): add secured pipe server` · `feat(app): launch elevated indexer` · `feat(search): merge file results` |
+| [x] | 6 | `feat(indexer): tail USN journal` · `feat(indexer): persist snapshot` · `feat(indexer): rescan on journal reset` |
 | [ ] | 7 | `test: add benchmarks` · `build: add installer` |
 
 ## 13. Done
@@ -651,16 +651,16 @@ Why the change exists. Notable decisions or limits.
 
 - [ ] Commits - real implementations (12a), clean build
 - [ ] Values - single source only (10a)
-- [ ] CI - passes on x64
+- [x] CI - passes on x64
 - [ ] arm64 - published by hand (not in CI)
-- [ ] Published output - en-US resources only
-- [ ] Build and publish - zero warnings
-- [ ] Tests - pass
+- [x] Published output - en-US resources only
+- [x] Build and publish - zero warnings
+- [x] Tests - pass
 - [ ] Published binaries - pass 3a gate
-- [ ] Ranking invariants - covered
+- [x] Ranking invariants - covered
 - [ ] UAC - accept and decline verified
-- [ ] Forbidden visuals, packages - none
-- [ ] Decisions - recorded
+- [x] Forbidden visuals, packages - none
+- [x] Decisions - recorded
 
 ## 14. Agent behavior
 - New dependency, scope change, security model change - ask first

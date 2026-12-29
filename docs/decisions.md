@@ -31,3 +31,22 @@
 - **Candidates:** the indexer ranks without launch history, so the app asks for 64 and re-ranks. A
   rarely matched but often opened file past the 64th is not shown.
 - **Indexer window:** built as a Windows program, so elevation opens no console.
+
+## Stage 6
+
+- **Journal:** polled every 500 ms; a blocking read on a synchronous handle cannot be cancelled cleanly.
+- **Snapshot:** hand-written, versioned; folder and file must be owned by Administrators or SYSTEM.
+- **Gate (CI, elevated):** create, rename, delete and changes made while stopped appear; a journal
+  mismatch rescans.
+
+## Stage 7 (CI, windows-2025, x64, 1.39M entries, 2026-12-29)
+
+- **Met:** scan 3.4 s; hotkey to visible 57 ms median, 79 ms p95; 1,000 show/search/hide cycles;
+  indexer 226 MB after loading, 288 MB after the run; idle CPU 0.00%.
+- **Missed, keystroke under 30 ms:** rare words 4-42 ms, short common ones 77-91 ms, path queries
+  272 ms (medians, indexer search only). Likely next steps: a sorted or n-gram index for names, and
+  folder paths cached between queries.
+- **Unexplained:** one earlier stress run read 99.5% idle CPU; two later runs read 0.00%.
+- **Open:** UAC accept and decline with a real prompt (CI has UAC off); 150% and 200% scale, high
+  contrast and animation; arm64 publish and gate; installer. Until installed under
+  `%ProgramFiles%`, the elevated indexer sits in a folder a standard user may be able to change.
