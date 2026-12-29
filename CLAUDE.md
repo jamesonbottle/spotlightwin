@@ -1,11 +1,11 @@
 # CLAUDE.md: Spotlight
 
 ## 0. Progress
-Current stage: **2. Contracts** - not started
+Current stage: **3. App: programs only** - in progress
 
 - [x] Stage 0 - Scaffold
 - [x] Stage 1 - Core
-- [ ] Stage 2 - Contracts
+- [x] Stage 2 - Contracts
 - [ ] Stage 3 - App: programs only
 - [ ] Stage 4 - Indexer: scan
 - [ ] Stage 5 - IPC
@@ -555,9 +555,9 @@ jobs:
 - [x] **Gate** - section 7 invariants pass
 
 ### Stage 2 - Contracts
-- [ ] DTOs, protocol version - define
-- [ ] `ISearchService` - define with PolyType shapes
-- [ ] **Gate** - builds AOT compatible
+- [x] DTOs, protocol version - define
+- [x] `ISearchService` - define with PolyType shapes
+- [x] **Gate** - builds AOT compatible
 
 ### Stage 3 - App: programs only
 - [ ] App `NativeMethods.txt`, `NativeMethods.json` - add
@@ -629,7 +629,7 @@ Why the change exists. Notable decisions or limits.
 |---|---|---|
 | [x] | 0 | `build(repo): scaffold solution and package pins` · `build: keep en-US resources only` · `ci: add build and test workflow` · `build: verify AOT spike` |
 | [x] | 1 | `feat(core): add search models` · `feat(core): add matcher` · `feat(core): add ranking and top-N` |
-| [ ] | 2 | `feat(contracts): add search service contract` |
+| [x] | 2 | `feat(contracts): add search service contract` |
 | [ ] | 3 | `feat(app): add single instance and search window` · `feat(app): add global hotkey` · `feat(ui): add dots indicator` · `feat(ui): add metrics and transitions` · `feat(search): enumerate installed apps` · `feat(search): show and launch results` |
 | [ ] | 4 | `feat(indexer): enumerate MFT` · `feat(indexer): add record store and path resolver` |
 | [ ] | 5 | `feat(ipc): add secured pipe server` · `feat(app): launch elevated indexer` · `feat(search): merge file results` |
