@@ -74,6 +74,10 @@ internal sealed class FolderQuery
         return state == _head;
     }
 
+    /// <summary>Whether the path of the folder in <paramref name="slot"/>, separator included, holds the query.</summary>
+    public bool Holds(int parent, int slot) =>
+        StateOf(parent) == _query.Length || StateOf(slot) == _query.Length;
+
     /// <summary>How much of the query ends the folder's path and separator; all of it once found.</summary>
     private int StateOf(int folder)
     {

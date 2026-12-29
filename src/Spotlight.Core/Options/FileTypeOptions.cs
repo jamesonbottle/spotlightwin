@@ -25,8 +25,10 @@ public sealed class FileTypeOptions
     private static bool HasExtension(ReadOnlySpan<char> name, IReadOnlyList<string> extensions)
     {
         var extension = System.IO.Path.GetExtension(name);
-        foreach (var candidate in extensions)
+        // Indexed: enumerating the interface would allocate, once for every entry searched.
+        for (var index = 0; index < extensions.Count; index++)
         {
+            var candidate = extensions[index];
             if (extension.Equals(candidate, StringComparison.OrdinalIgnoreCase))
             {
                 return true;

@@ -61,6 +61,14 @@
 - **Limit:** folder parts of a path query fold case per UTF-16 unit, so a cased character outside the
   Basic Multilingual Plane matches there only in the same case.
 
+## Ranking without paths (2026-12-30)
+
+- **Per folder:** noise flag, shortcut demotion and depth are worked out once per folder and query, so
+  most candidates are rejected before a path exists. A flag stored in the record was rejected: a
+  folder rename would have to rewrite everything below it.
+- **Paths:** written into a reused buffer; a string is made only for an entry that enters the results.
+- **Folder pass:** a path query that no folder holds reads only names starting with its last part.
+
 ## Platforms (2026-12-29)
 
 - arm64 dropped by the owner; x64 only.

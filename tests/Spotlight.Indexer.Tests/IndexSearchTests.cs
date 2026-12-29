@@ -1,4 +1,5 @@
 using Spotlight.Core;
+using Spotlight.Core.Matching;
 using Spotlight.Core.Models;
 using Spotlight.Core.Options;
 using Spotlight.Core.Ranking;
@@ -128,6 +129,62 @@ public sealed class IndexSearchTests
         Add("tool-with-a-long-name.exe");
 
         Assert.Equal(@"X:\tool-with-a-long-name.exe", Find("tool", limit: 3)[0]);
+    }
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("te")]
+    [InlineData("temp")]
+    [InlineData("unins")]
+    [InlineData(@"s\")]
+    [InlineData(@"windows\win")]
+    [InlineData(@"X:\te")]
+    public void PruningKeepsTheSameResultsAsRankingEverything(string query)
+    {
+        const int Limit = 5;
+        string[] folderNames = ["Windows", "WinSxS", "Recent", "Temp", "node_modules", "data", "apps"];
+        string[] fileNames = ["a", "tea", "temp", "uninstall", "unins000", "windows", "data"];
+        string[] extensions = ["", ".txt", ".exe", ".lnk"];
+        var random = new Random(7);
+        var folders = new List<(ulong Id, int Depth)> { (Root, 0) };
+        var entries = new List<ulong>();
+        for (var index = 0; index < 3000; index++)
+        {
+            var (parent, depth) = folders[random.Next(folders.Count)];
+            if (index % 6 == 0)
+            {
+                var folder = Add(folderNames[random.Next(folderNames.Length)], parent, isDirectory: true);
+                entries.Add(folder);
+                if (depth < 6)
+                {
+                    folders.Add((folder, depth + 1));
+                }
+            }
+            else
+            {
+                var name = fileNames[random.Next(fileNames.Length)] + extensions[random.Next(extensions.Length)];
+                entries.Add(Add(name, parent));
+            }
+        }
+
+        var categories = new CategoryCatalog(new FileTypeOptions());
+        var noise = new NoiseFilter(new NoiseOptions());
+        var expected = new TopN<SearchResult>(Limit, SortKey.CreateDefault());
+        foreach (var id in entries)
+        {
+            Assert.True(_volume.Records.TryGet(id, out var record, out var span));
+            var name = span.ToString();
+            var path = PathResolver.Resolve(_volume.Records, @"X:\", record.ParentId, name);
+            var match = Matcher.Match(name, path, query, allowSubsequence: false);
+            if (match != MatchKind.None)
+            {
+                var category = noise.RankAs(categories.Classify(name, record.IsDirectory), path);
+                var item = new SearchItem(path, name, category, path);
+                expected.Add(new SearchResult(item, match, noise.IsNoisy(item), 0));
+            }
+        }
+
+        Assert.Equal(expected.ToSortedList().Select(result => result.Item.Path), Find(query, Limit));
     }
 
     [Fact]

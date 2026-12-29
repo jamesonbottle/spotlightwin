@@ -7,6 +7,11 @@ public sealed class NoiseFilter(NoiseOptions options)
 {
     private const char PathSeparator = '\\';
 
+    /// <summary>The noise paths as folder names, for a caller that walks a tree.</summary>
+    public IReadOnlyList<string[]> NoiseRuns { get; } = Split(options.PathSegments);
+
+    public IReadOnlyList<string[]> DocumentShortcutRuns { get; } = Split(options.DocumentShortcutPaths);
+
     public bool IsNoisy(SearchItem item) => IsNoisy(item.Name, item.Path, item.Category);
 
     public bool IsNoisy(ReadOnlySpan<char> name, ReadOnlySpan<char> path, Category category)
@@ -19,14 +24,21 @@ public sealed class NoiseFilter(NoiseOptions options)
             }
         }
 
+        return IsUninstaller(name, category);
+    }
+
+    public bool IsUninstaller(ReadOnlySpan<char> name, Category category)
+    {
         // A document about uninstalling is not an uninstaller.
         if (category is not (Category.App or Category.LooseExecutable))
         {
             return false;
         }
 
-        foreach (var prefix in options.UninstallerPrefixes)
+        var prefixes = options.UninstallerPrefixes;
+        for (var index = 0; index < prefixes.Count; index++)
         {
+            var prefix = prefixes[index];
             if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
@@ -52,6 +64,10 @@ public sealed class NoiseFilter(NoiseOptions options)
 
         return category;
     }
+
+    private static string[][] Split(IReadOnlyList<string> paths) =>
+        [.. paths.Select(path => path.Split(PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            .Where(run => run.Length > 0)];
 
     private static bool ContainsSegments(ReadOnlySpan<char> path, ReadOnlySpan<char> segments)
     {

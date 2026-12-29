@@ -22,20 +22,41 @@ public sealed class SortKey(IReadOnlyList<IRankingCriterion> criteria) : ICompar
     /// <summary>
     /// Whether a file match could still rank above <paramref name="worst"/>, judged without its
     /// path. Assumes neither has launch history; lets an index skip building most paths.
+    /// A caller that does not yet know the noise flag, the depth or the path passes the best case.
     /// </summary>
-    public static bool CouldOutrank(Category category, MatchKind match, int nameLength, in SearchResult worst)
+    public static bool CouldOutrank(
+        Category category,
+        bool isNoisy,
+        MatchKind match,
+        int nameLength,
+        int depth,
+        in SearchResult worst,
+        ReadOnlySpan<char> path = default)
     {
         if (category != worst.Item.Category)
         {
             return category < worst.Item.Category;
         }
 
-        if (worst.IsNoisy)
+        if (isNoisy != worst.IsNoisy)
         {
-            return true;
+            return !isNoisy;
         }
 
-        return match != worst.Match ? match < worst.Match : nameLength <= worst.Item.Name.Length;
+        if (match != worst.Match)
+        {
+            return match < worst.Match;
+        }
+
+        if (nameLength != worst.Item.Name.Length)
+        {
+            return nameLength < worst.Item.Name.Length;
+        }
+
+        var worstDepth = worst.Item.Path.AsSpan().Count('\\');
+        return depth != worstDepth
+            ? depth < worstDepth
+            : path.IsEmpty || path.SequenceCompareTo(worst.Item.Path) < 0;
     }
 
     public int Compare(SearchResult x, SearchResult y)
