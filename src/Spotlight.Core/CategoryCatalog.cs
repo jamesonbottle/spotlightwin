@@ -18,6 +18,24 @@ public sealed class CategoryCatalog(FileTypeOptions fileTypes)
 
     public CategoryInfo this[Category category] => _infos[(int)category];
 
+    /// <summary>Glyph by category, refined by file type for plain files.</summary>
+    public string GlyphKeyFor(SearchItem item)
+    {
+        if (item.Category == Category.File)
+        {
+            var extension = System.IO.Path.GetExtension(item.Name);
+            foreach (var (key, extensions) in fileTypes.GlyphsByExtension)
+            {
+                if (extensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+                {
+                    return key;
+                }
+            }
+        }
+
+        return this[item.Category].GlyphKey;
+    }
+
     /// <summary>Category of a file system entry. Installed apps come from their own source.</summary>
     public Category Classify(ReadOnlySpan<char> name, bool isDirectory)
     {

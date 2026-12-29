@@ -7,6 +7,17 @@ public sealed class FileTypeOptions
 
     public IReadOnlyList<string> ShortcutExtensions { get; set; } = [".lnk"];
 
+    /// <summary>Glyph resource key to the extensions shown with it.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> GlyphsByExtension { get; set; } =
+        new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["GlyphImage"] = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"],
+            ["GlyphAudio"] = [".mp3", ".wav", ".flac", ".m4a", ".ogg"],
+            ["GlyphVideo"] = [".mp4", ".mkv", ".avi", ".mov", ".webm"],
+            ["GlyphArchive"] = [".zip", ".7z", ".rar", ".tar", ".gz"],
+            ["GlyphCode"] = [".cs", ".cpp", ".c", ".h", ".js", ".ts", ".py", ".json", ".xml"],
+        };
+
     public bool IsExecutable(ReadOnlySpan<char> name) => HasExtension(name, ExecutableExtensions);
 
     public bool IsShortcut(ReadOnlySpan<char> name) => HasExtension(name, ShortcutExtensions);

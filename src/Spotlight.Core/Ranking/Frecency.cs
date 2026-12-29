@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Spotlight.Core.Models;
 using Spotlight.Core.Options;
 
 namespace Spotlight.Core.Ranking;
@@ -18,6 +19,18 @@ public sealed class Frecency(RankingOptions options)
 
     public double Score(string id, DateTimeOffset now) =>
         _launches.TryGetValue(id, out var last) ? Decay(last, now) : 0.0;
+
+    /// <summary>Everything recorded, for saving between runs.</summary>
+    public IReadOnlyList<LaunchRecord> Export() =>
+        [.. _launches.Select(pair => new LaunchRecord(pair.Key, pair.Value.Score, pair.Value.At))];
+
+    public void Import(IEnumerable<LaunchRecord> records)
+    {
+        foreach (var record in records)
+        {
+            _launches[record.Id] = (record.Score, record.At);
+        }
+    }
 
     private double Decay((double Score, DateTimeOffset At) last, DateTimeOffset now)
     {
