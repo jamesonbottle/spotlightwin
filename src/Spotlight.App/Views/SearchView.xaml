@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Spotlight.App.Controls"
     xmlns:models="using:Spotlight.App.ViewModels">
-    <Grid Padding="{StaticResource WindowPadding}" UseLayoutRounding="True">
+    <Grid Padding="{StaticResource WindowPadding}" UseLayoutRounding="True" PreviewKeyDown="OnPreviewKeyDown">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -24,10 +24,10 @@
                 x:Uid="QueryBox"
                 Grid.Column="1"
                 VerticalAlignment="Center"
+                MinHeight="0"
                 Padding="0"
                 BorderThickness="0"
                 IsSpellCheckEnabled="False"
-                PreviewKeyDown="OnPreviewKeyDown"
                 TextChanged="OnTextChanged">
                 <TextBox.Resources>
                     <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />

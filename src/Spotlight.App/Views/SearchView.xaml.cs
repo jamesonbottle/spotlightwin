@@ -17,6 +17,8 @@ public sealed partial class SearchView : UserControl
         ViewModel = viewModel;
         InitializeComponent();
         ViewModel.PropertyChanged += OnViewModelChanged;
+        // Focus asked for before the first layout is lost.
+        Loaded += (_, _) => FocusQuery();
         ResultList.ContainerContentChanging += (_, args) => Motion.AnimateRow(args.ItemContainer);
     }
 

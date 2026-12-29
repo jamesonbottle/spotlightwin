@@ -64,6 +64,9 @@ foreach ($mode in 'light', 'dark') {
     try {
         Check (Wait-Until { Visible }) "$mode window appears"
         Start-Sleep -Seconds 3
+        # A process started by a script may not get the foreground; the hotkey grants it, as for a user.
+        Keys '% '
+        if (-not (Visible)) { Keys '% ' }
         Shot "$mode-empty"
         Keys 'co'
         Start-Sleep -Seconds 3

@@ -142,6 +142,10 @@ public sealed partial class MainWindow : Window
         {
             Dismiss();
         }
+        else
+        {
+            _view.FocusQuery();
+        }
     }
 
     private void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
