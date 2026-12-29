@@ -1,11 +1,20 @@
+using System.Globalization;
+using System.Security.Principal;
+using Spotlight.Contracts;
 using Spotlight.Indexer;
-using Spotlight.Indexer.Ipc;
 
 if (args is ["--scan"])
 {
     return ScanReport.Run(Console.Out, CancellationToken.None);
 }
 
-using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-var hits = await LoopbackCheck.SearchAsync("probe", timeout.Token);
-return hits is [{ Name: "probe" }] ? 0 : 1;
+// Only the app starts this program; anything else is refused.
+if (args is [var pipeName, var sid, var processId]
+    && pipeName.StartsWith(Protocol.PipeNamePrefix, StringComparison.Ordinal)
+    && sid.StartsWith("S-1-", StringComparison.Ordinal)
+    && int.TryParse(processId, NumberStyles.None, CultureInfo.InvariantCulture, out var appProcessId))
+{
+    return await IndexerHost.RunAsync(pipeName, new SecurityIdentifier(sid), appProcessId);
+}
+
+return 2;

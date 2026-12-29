@@ -19,6 +19,25 @@ public sealed class SortKey(IReadOnlyList<IRankingCriterion> criteria) : ICompar
         new IdCriterion(),
     ]);
 
+    /// <summary>
+    /// Whether a file match could still rank above <paramref name="worst"/>, judged without its
+    /// path. Assumes neither has launch history; lets an index skip building most paths.
+    /// </summary>
+    public static bool CouldOutrank(Category category, MatchKind match, int nameLength, in SearchResult worst)
+    {
+        if (category != worst.Item.Category)
+        {
+            return category < worst.Item.Category;
+        }
+
+        if (worst.IsNoisy)
+        {
+            return true;
+        }
+
+        return match != worst.Match ? match < worst.Match : nameLength <= worst.Item.Name.Length;
+    }
+
     public int Compare(SearchResult x, SearchResult y)
     {
         foreach (var criterion in criteria)

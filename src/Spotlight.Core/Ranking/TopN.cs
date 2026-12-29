@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Spotlight.Core.Ranking;
 
 /// <summary>Keeps the best items without sorting everything offered.</summary>
@@ -16,6 +18,13 @@ public sealed class TopN<T>(int capacity, IComparer<T> comparer)
         {
             _heap.EnqueueDequeue(item, item);
         }
+    }
+
+    /// <summary>The item the next better one would replace; none until full.</summary>
+    public bool TryPeekWorst([MaybeNullWhen(false)] out T worst)
+    {
+        worst = default;
+        return capacity > 0 && _heap.Count >= capacity && _heap.TryPeek(out worst, out _);
     }
 
     /// <summary>The kept items, best first.</summary>

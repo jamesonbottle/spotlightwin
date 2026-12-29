@@ -15,3 +15,6 @@ MFT_ENUM_DATA_V0
 READ_USN_JOURNAL_DATA_V0
 USN_JOURNAL_DATA_V0
 USN_RECORD_V2
+GetNamedPipeClientProcessId
+OpenProcess
+QueryFullProcessImageName

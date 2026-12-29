@@ -1,0 +1,78 @@
+using System.Diagnostics;
+using System.Security.Principal;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Spotlight.Core;
+using Spotlight.Core.Options;
+using Spotlight.Core.Ranking;
+using Spotlight.Indexer.Index;
+using Spotlight.Indexer.Ipc;
+using Spotlight.Indexer.Ntfs;
+using StreamJsonRpc;
+
+namespace Spotlight.Indexer;
+
+/// <summary>Wires the server together and runs it for as long as the app lives.</summary>
+internal static partial class IndexerHost
+{
+    private const string AppFileName = "Spotlight.App.exe";
+    private const string SettingsFileName = "appsettings.json";
+
+    public static async Task<int> RunAsync(string pipeName, SecurityIdentifier user, int appProcessId)
+    {
+        using var logging = LoggerFactory.Create(builder => builder.AddDebug());
+        var logger = logging.CreateLogger(nameof(Indexer));
+        var noise = new NoiseOptions();
+        var fileTypes = new FileTypeOptions();
+        try
+        {
+            // Read from the install folder only: this process is elevated.
+            var configuration = new ConfigurationBuilder()
+                .AddJsonFile(Path.Combine(AppContext.BaseDirectory, SettingsFileName), optional: true)
+                .Build();
+            configuration.GetSection("Noise").Bind(noise);
+            configuration.GetSection("FileTypes").Bind(fileTypes);
+        }
+        catch (Exception exception) when (exception is InvalidDataException or IOException or InvalidOperationException)
+        {
+            InvalidConfiguration(logger, SettingsFileName);
+            noise = new NoiseOptions();
+            fileTypes = new FileTypeOptions();
+        }
+
+        using var stop = new CancellationTokenSource();
+        try
+        {
+            using var app = Process.GetProcessById(appProcessId);
+            var search = new IndexSearch(
+                new CategoryCatalog(fileTypes), new NoiseFilter(noise, fileTypes), SortKey.CreateDefault());
+            var service = new IndexService(Volumes.FindFixed(), search, stop.Cancel);
+            await using var server = new PipeServer(
+                pipeName, user, Path.Combine(AppContext.BaseDirectory, AppFileName));
+
+            var indexing = service.RunAsync(stop.Token);
+            var serving = server.ServeAsync(service, stop.Token);
+            await Task.WhenAny(serving, app.WaitForExitAsync(stop.Token));
+            await stop.CancelAsync();
+            await Task.WhenAll(serving, indexing);
+            return 0;
+        }
+        catch (OperationCanceledException)
+        {
+            return 0;
+        }
+        catch (Exception exception) when (exception is ArgumentException or IOException
+            or UnauthorizedAccessException or ConnectionLostException)
+        {
+            // The app is gone, or the pipe name is taken.
+            Stopped(logger, exception.GetType().Name);
+            return 1;
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Invalid configuration, defaults used: {File}")]
+    private static partial void InvalidConfiguration(ILogger logger, string file);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Indexer stopped: {Reason}")]
+    private static partial void Stopped(ILogger logger, string reason);
+}

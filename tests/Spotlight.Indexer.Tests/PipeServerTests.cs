@@ -1,0 +1,61 @@
+using System.IO.Pipes;
+using System.Security.Principal;
+using Spotlight.Contracts;
+using Spotlight.Core;
+using Spotlight.Core.Models;
+using Spotlight.Core.Options;
+using Spotlight.Core.Ranking;
+using Spotlight.Indexer.Index;
+using Spotlight.Indexer.Ipc;
+using Spotlight.Indexer.Ntfs;
+using StreamJsonRpc;
+using Xunit;
+
+namespace Spotlight.Indexer.Tests;
+
+public sealed class PipeServerTests
+{
+    private static IndexService Service() => new(
+        [new VolumeInfo(@"Y:\", 1, IsNtfs: false)],
+        new IndexSearch(
+            new CategoryCatalog(new FileTypeOptions()),
+            new NoiseFilter(new NoiseOptions(), new FileTypeOptions()),
+            SortKey.CreateDefault()),
+        () => { });
+
+    private static SecurityIdentifier CurrentUser()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        return identity.User!;
+    }
+
+    [Fact]
+    public async Task ExpectedProgramGetsAnswers()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var name = $"{Protocol.PipeNamePrefix}.{Guid.NewGuid():N}";
+        await using var server = new PipeServer(name, CurrentUser(), Environment.ProcessPath!);
+        var serving = server.ServeAsync(Service(), token);
+        await using var client = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous);
+        await client.ConnectAsync(token);
+        using var rpc = new JsonRpc(RpcChannel.CreateHandler(client));
+        var proxy = rpc.Attach<ISearchService>();
+        rpc.StartListening();
+
+        var status = await proxy.GetStatusAsync(token);
+        var hits = await proxy.SearchAsync("probe", 8, token);
+
+        Assert.Equal(Protocol.Version, status.ProtocolVersion);
+        Assert.Equal(@"Y:\", Assert.Single(status.SkippedVolumes));
+        Assert.Empty(hits);
+    }
+
+    [Fact]
+    public async Task TakenNameIsRefused()
+    {
+        var name = $"{Protocol.PipeNamePrefix}.{Guid.NewGuid():N}";
+        await using var first = new PipeServer(name, CurrentUser(), "first");
+
+        Assert.ThrowsAny<Exception>(() => new PipeServer(name, CurrentUser(), "second"));
+    }
+}

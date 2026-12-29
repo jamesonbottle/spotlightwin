@@ -22,5 +22,8 @@ public sealed class VolumeIndex(VolumeInfo volume)
             (in UsnEntry entry, ReadOnlySpan<char> name) =>
                 records.Upsert(entry.Id, entry.ParentId, name, entry.IsDirectory),
             cancellationToken);
+
+        // Growing left the smaller arrays behind; give that memory back before idling.
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
     }
 }
