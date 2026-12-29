@@ -67,8 +67,7 @@ internal sealed class TrayIcon : IDisposable
             | NOTIFY_ICON_DATA_FLAGS.NIF_TIP | NOTIFY_ICON_DATA_FLAGS.NIF_SHOWTIP;
         data.uCallbackMessage = CallbackMessage;
         data.hIcon = new HICON(_icon.DangerousGetHandle());
-        Span<char> tip = data.szTip;
-        _text.GetString("WindowTitle").AsSpan().CopyTo(tip);
+        data.szTip = _text.GetString("WindowTitle");
         data.Anonymous.uVersion = PInvoke.NOTIFYICON_VERSION_4;
 
         // Fails while no taskbar exists; its creation brings another try.
