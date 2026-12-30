@@ -6,7 +6,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ## Rules
 
 ### Scope
-- In: installed apps; files/folders on local NTFS; open; one top-center window; tray; right-click menu (start at sign-in, apps only, hotkey); MSI, MSIX
+- In: installed apps; files/folders on local NTFS; open; one top-center window; tray; right-click menu (start at sign-in, apps only); MSI
 - Out: web, network drives, cloud, telemetry, content search, calculator, conversions, dictionary, clipboard history, plugins, settings UI, custom themes, previews, auto-update, service, driver
 - Out (verification): 150%/200% scale, high contrast
 - Scheduled tasks: indexer task only
@@ -110,11 +110,11 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
 - 680 DIP wide; max 8 rows; full = 8+56+8×48+8 = 456; client area = window
 - `DesktopAcrylicBackdrop`, system theme
-- Keys: Alt+Space (fallback Ctrl+Alt+Space; configurable) toggle; Up/Down; Enter; Esc/focus loss hide + clear; Ctrl+Q quit both
+- Keys: Alt+Space toggle; Up/Down; Enter; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
 - No clear button, type label, thumbnails, emoji, third-party fonts
 - Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme
-- Tray: click opens; menu: Quit
+- Tray: only quit.
 - Grid 4 DIP; padding 8; query row 56; result row 48; row padding 12; columns 32; glyph/icon 20; gap 12
 - Long name: end trim; long path: middle trim; `UseLayoutRounding`; selection/scrollbar never shift content
 - Progress: indexing only, "Indexing" + text dots, 400 ms (`""` `.` `..` `...`, then third blinks); no rings, bars, spinners, shimmer
@@ -203,16 +203,17 @@ tests/
 - App → Core, Contracts; Indexer → Core, Contracts; Contracts → Core; Core → none
 - Win32 names: `NativeMethods.txt` of the calling project
 
-## Open
+## Todo cross out these after done
+- Remove msix and its related functionality publish msi only  - do first
 - Add the missing black/white .ico files	Do first - check if done 
-- Recolour package PNGs from blue	Black/white by theme where Windows allows it - fix fringing and aliasing - check if done 
+- Recolour package PNGs from blue	Black/white by theme where Windows allows it - Fix shell icon fringing and aliasing	Cause still to be confirmed - check if done - do third
 - WinUI 3 tray menu, Quit only Keeps Shell_NotifyIcon, no new package - check if done 
 - Fix the tray "Open" step in ui-check.ps1	- check if done 
-- Move query text next to the magnifier  icon
-- Fix shell icon fringing and aliasing	Cause still to be confirmed - check if done 
+- Move query text next to the magnifier icon - do second
 - Sync CLAUDE.md with the dots and context menu - check if done 
 - Animations look too abrupt. - check if done 
 - Remove hotkey keybind field from context menu and its functionality and change context menu to flow down below instead of up and make it slimmer.
+- make it strip out pdb and other not needed files publish debug off release stripped builds only
 
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).
