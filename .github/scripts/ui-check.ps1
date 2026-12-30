@@ -219,6 +219,11 @@ foreach ($mode in 'light', 'dark') {
         Check ((Height) -gt 73) "$mode Backspace leaves command mode (client height $(Height))"
         Keys '{ESC}'
         Keys '% '
+        Keys 'notepad'
+        Keys '{HOME}>'
+        Check ([Math]::Abs((Height) - 72) -le 1) "$mode a prefix before typed text enters command mode (client height $(Height))"
+        Keys '{ESC}'
+        Keys '% '
         Keys '>'
         Keys '{ESC}'
         Keys '% '

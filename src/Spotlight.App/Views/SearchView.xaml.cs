@@ -78,32 +78,58 @@ public sealed partial class SearchView : UserControl
     private void ReadQuery()
     {
         var text = QueryBox.Text;
-        if (!ViewModel.IsCommand)
-        {
-            if (!CommandLine.IsCommand(text))
-            {
-                ViewModel.Query = Matcher.Normalize(text);
-                return;
-            }
+        // Spaces inside a command are part of it.
+        ViewModel.Query = ViewModel.IsCommand ? CommandLine.Prefix + text.Trim() : Matcher.Normalize(text);
+    }
 
-            // The prefix enters command mode and leaves the box: the glyph stands for it.
-            var caret = QueryBox.SelectionStart;
-            var rest = text.TrimStart()[1..];
-            ViewModel.Query = CommandLine.Prefix + rest.Trim();
-            QueryBox.Text = rest;
-            QueryBox.SelectionStart = Math.Max(0, caret - (text.Length - rest.Length));
+    // Refused before it is drawn: a prefix shown for one frame makes the placeholder flicker.
+    private void OnBeforeTextChanging(TextBox sender, TextBoxBeforeTextChangingEventArgs args)
+    {
+        if (ViewModel.IsCommand || !TryEnterCommandMode(args.NewText, out var rest))
+        {
             return;
         }
 
-        // Spaces inside a command are part of it.
-        ViewModel.Query = CommandLine.Prefix + text.Trim();
+        args.Cancel = true;
+        // Typing the prefix adds nothing else; pasting a whole command does, once this event is over.
+        if (rest != sender.Text)
+        {
+            DispatcherQueue.TryEnqueue(() => ShowCommand(rest));
+        }
+    }
+
+    // The prefix enters command mode and stays out of the box: the glyph stands for it.
+    private bool TryEnterCommandMode(string text, out string rest)
+    {
+        var entered = CommandLine.IsCommand(text);
+        rest = entered ? text.TrimStart()[1..] : text;
+        if (entered)
+        {
+            ViewModel.Query = CommandLine.Prefix + rest.Trim();
+        }
+
+        return entered;
+    }
+
+    private void ShowCommand(string text)
+    {
+        QueryBox.Text = text;
+        QueryBox.SelectionStart = text.Length;
     }
 
     // What is in the box becomes a search again.
     private void LeaveCommandMode()
     {
         ViewModel.Query = string.Empty;
-        ReadQuery();
+        // A second prefix in the box is a command again.
+        if (TryEnterCommandMode(QueryBox.Text, out var rest))
+        {
+            ShowCommand(rest);
+        }
+        else
+        {
+            ReadQuery();
+        }
     }
 
     private bool IsAtCommandStart() =>
