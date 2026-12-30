@@ -201,6 +201,10 @@ foreach ($mode in 'light', 'dark') {
             Keys $run.Text
             Start-Sleep -Seconds 2
             Shot "$mode-$(if ($run.Key -eq '{ENTER}') { 'command' } else { 'admin' })"
+            if ($run.Text.StartsWith('>')) {
+                # The glyph in the query row stands for the command: nothing is listed under it.
+                Check ([Math]::Abs((Height) - 72) -le 1) "$mode a command lists no result (client height $(Height))"
+            }
             Keys $run.Key
             Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "$mode $($run.What)"
             Check (Wait-Until { -not (Visible) }) "$mode window hides after $($run.Text)"

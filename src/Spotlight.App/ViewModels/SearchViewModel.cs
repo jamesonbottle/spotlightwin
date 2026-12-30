@@ -32,6 +32,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private CancellationTokenSource _current = new();
     private Task _latest = Task.CompletedTask;
     private string _shownQuery = string.Empty;
+    // Run by Enter, never listed: the glyph in the query row stands for it.
+    private ResultRow? _command;
 
     internal SearchViewModel(
         IReadOnlyList<ISearchSource> sources,
@@ -70,7 +72,12 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     public ObservableCollection<ResultRow> Rows { get; } = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCommand), nameof(IsSearch))]
     public partial string Query { get; set; } = string.Empty;
+
+    public bool IsCommand => CommandLine.IsCommand(Query);
+
+    public bool IsSearch => !IsCommand;
 
     [ObservableProperty]
     public partial int SelectedIndex { get; set; } = -1;
@@ -98,7 +105,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     public bool CanRunAsAdmin(ResultRow row) => ActionFor(row, ActionKind.RunAsAdmin) is not null;
 
-    /// <summary>Opens the given row, or the selected one.</summary>
+    /// <summary>Opens the given row, or else runs the command or opens the selected row.</summary>
     public async Task OpenAsync(ResultRow? row = null)
     {
         if (row is null)
@@ -108,7 +115,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            row = SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
+            row = _command ?? (SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null);
         }
 
         await ExecuteAsync(row, ActionKind.Open);
@@ -120,7 +127,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     {
         if (await SettleAsync())
         {
-            await ExecuteAsync(Rows.FirstOrDefault(row => row.IsEntry), ActionKind.RunAsAdmin);
+            await ExecuteAsync(_command ?? Rows.FirstOrDefault(row => row.IsEntry), ActionKind.RunAsAdmin);
         }
     }
 
@@ -133,6 +140,11 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         foreach (var row in Rows)
         {
             row.IsLaunching = false;
+        }
+
+        if (_command is not null)
+        {
+            _command.IsLaunching = false;
         }
 
         if (Query.Length == 0)
@@ -263,11 +275,11 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
         if (CommandLine.IsCommand(query))
         {
-            var command = CommandLine.TextOf(query);
-            ResultRow[] rows = command.Length == 0
-                ? []
-                : [_rows.Create(new SearchItem("command:", command, Category.LooseExecutable) { IsCommand = true })];
-            Show(query, rows, string.Empty, keepSelection: false);
+            var text = CommandLine.TextOf(query);
+            var command = text.Length == 0
+                ? null
+                : _rows.Create(new SearchItem("command:", text, Category.LooseExecutable) { IsCommand = true });
+            Show(query, [], string.Empty, keepSelection: false, command);
             return;
         }
 
@@ -302,9 +314,11 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         return rows;
     }
 
-    private void Show(string query, IReadOnlyList<ResultRow> rows, string message, bool keepSelection)
+    private void Show(
+        string query, IReadOnlyList<ResultRow> rows, string message, bool keepSelection, ResultRow? command = null)
     {
         _shownQuery = query;
+        _command = command;
         var selected = keepSelection && SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
         ListSync.Apply(Rows, rows, ResultRow.Same);
 

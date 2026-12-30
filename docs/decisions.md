@@ -229,6 +229,9 @@
 - **Command splitting (custom code):** the program and its arguments, which are passed on as typed.
   `CommandLineToArgvW` was rejected: it splits every argument and drops the quotes. Running the text
   through `cmd /c` was rejected: it opens a console for every program.
+- **Command glyph (owner):** a `>` query swaps the magnifier for the command prompt glyph and lists
+  no row; the glyph shows that Enter runs the text. This gives up the row's right-click "Run as
+  administrator" for commands; Shift+Enter still does it.
 
 ## App list (2026-12-30)
 

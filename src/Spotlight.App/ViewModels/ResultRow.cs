@@ -32,7 +32,7 @@ public sealed partial class ResultRow(
     internal async Task LoadIconAsync(ShellIcons icons)
     {
         // Asked again each time: the cache answers at once, and the scale may have changed.
-        if (IsEntry && !Result.Item.IsNotice && !Result.Item.IsCommand)
+        if (IsEntry && !Result.Item.IsNotice)
         {
             Icon = await icons.GetAsync(Result.Item);
         }

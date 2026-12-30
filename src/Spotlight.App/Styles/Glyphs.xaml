@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Segoe Fluent Icons. -->
     <x:String x:Key="GlyphSearch">&#xE721;</x:String>
+    <x:String x:Key="GlyphCommand">&#xE756;</x:String>
     <x:String x:Key="GlyphAdmin">&#xE7EF;</x:String>
     <x:String x:Key="GlyphApp">&#xECAA;</x:String>
     <x:String x:Key="GlyphExecutable">&#xE756;</x:String>
