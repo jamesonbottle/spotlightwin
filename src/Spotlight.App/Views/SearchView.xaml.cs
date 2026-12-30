@@ -54,6 +54,8 @@ public sealed partial class SearchView : UserControl
     public void Clear()
     {
         QueryBox.Text = string.Empty;
+        // An empty box alone would stay in command mode.
+        ViewModel.Query = string.Empty;
         // With nothing typed there is no change to react to.
         ViewModel.Reload();
     }
@@ -70,17 +72,52 @@ public sealed partial class SearchView : UserControl
         }
     }
 
+    private void OnTextChanged(object sender, TextChangedEventArgs e) => ReadQuery();
+
     // A space typed at the end leaves the query as it was, so nothing is searched again.
-    private void OnTextChanged(object sender, TextChangedEventArgs e)
+    private void ReadQuery()
     {
-        // Spaces inside a command are part of it.
         var text = QueryBox.Text;
-        ViewModel.Query = CommandLine.IsCommand(text) ? text.Trim() : Matcher.Normalize(text);
+        if (!ViewModel.IsCommand)
+        {
+            if (!CommandLine.IsCommand(text))
+            {
+                ViewModel.Query = Matcher.Normalize(text);
+                return;
+            }
+
+            // The prefix enters command mode and leaves the box: the glyph stands for it.
+            var caret = QueryBox.SelectionStart;
+            var rest = text.TrimStart()[1..];
+            ViewModel.Query = CommandLine.Prefix + rest.Trim();
+            QueryBox.Text = rest;
+            QueryBox.SelectionStart = Math.Max(0, caret - (text.Length - rest.Length));
+            return;
+        }
+
+        // Spaces inside a command are part of it.
+        ViewModel.Query = CommandLine.Prefix + text.Trim();
     }
+
+    // What is in the box becomes a search again.
+    private void LeaveCommandMode()
+    {
+        ViewModel.Query = string.Empty;
+        ReadQuery();
+    }
+
+    private bool IsAtCommandStart() =>
+        ViewModel.IsCommand && QueryBox.SelectionStart == 0 && QueryBox.SelectionLength == 0;
 
     private async void OnPreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
         var command = KeyMap.Find(e.Key, IsDown(VirtualKey.Control), IsDown(VirtualKey.Shift));
+        // Anywhere else the key only deletes text.
+        if (command == SearchCommand.LeaveCommandMode && !IsAtCommandStart())
+        {
+            command = SearchCommand.None;
+        }
+
         e.Handled = command != SearchCommand.None;
         switch (command)
         {
@@ -95,6 +132,9 @@ public sealed partial class SearchView : UserControl
                 break;
             case SearchCommand.RunAsAdmin:
                 await ViewModel.RunFirstAsAdminAsync();
+                break;
+            case SearchCommand.LeaveCommandMode:
+                LeaveCommandMode();
                 break;
             case SearchCommand.Hide:
                 HideRequested?.Invoke(this, EventArgs.Empty);

@@ -83,7 +83,7 @@
             <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphCommand}" FontSize="{StaticResource GlyphSize}" Visibility="{x:Bind ViewModel.IsCommand, Mode=OneWay}" />
             <TextBox
                 x:Name="QueryBox"
-                x:Uid="QueryBox"
+                PlaceholderText="{x:Bind ViewModel.Placeholder, Mode=OneWay}"
                 Grid.Column="2"
                 VerticalAlignment="Center"
                 MinHeight="0"

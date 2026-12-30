@@ -105,7 +105,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ### Ranking (§7)
 - AppsFolder refresh on show if older than 60 s
 - Empty query: apps only (AppsFolder, or user apps), A–Z, letter headers for used letters; `#` (all other names) on top; accented letter = base letter
-- `>` prefix: the rest is run as typed (quotes around a program with spaces, variables expanded, start in the user folder); no result rows (Enter runs, Shift+Enter as administrator); not recorded in history
+- `>` prefix: enters command mode (the `>` leaves the box; Backspace at the start returns to search); the rest is run as typed (quotes around a program with spaces, variables expanded, start in the user folder); no result rows (Enter runs, Shift+Enter as administrator); not recorded in history
 - Indexer: non-empty query only
 - `OrdinalIgnoreCase`, `Span` search; path match only if query has `\`
 - Query: outer and repeated spaces dropped (`d ` = `d`, no new search); spaces in a name query mean all words, any order; in order, a space stands for any run of `` ._-+,()[]``; path queries are literal
@@ -117,10 +117,10 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
 - 680 DIP wide; max 8 rows (longer app list scrolls; header 32); full = 8+56+8×48+8 = 456; client area = window
 - `DesktopAcrylicBackdrop`, system theme
-- Keys: Alt+Space toggle; Up/Down; Enter; Shift+Enter run first result as administrator; Esc/focus loss hide + clear; Ctrl+Q quit both
+- Keys: Alt+Space toggle; Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
-- Query row: magnifier in the shell icon column, beside the text (a `>` chevron of the same size and center for a `>` query); text aligned with titles
+- Query row: magnifier in the shell icon column, beside the text (in command mode a `>` chevron of the same size and center, placeholder "Run"); text aligned with titles
 - No clear button, type label, thumbnails, emoji, third-party fonts
 - Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme; program file and shortcut white with black outline, 16–256 px
 - Tray: right-click menu with Quit only (plain Win32 menu); left click does nothing
@@ -229,6 +229,7 @@ tests/
 - ~~Empty query: apps only, A–Z, letter headers for populated letters only; `#` group (all other names) on top~~
 - ~~Indexer results: non-empty query only~~
 - ~~`>` query: chevron glyph replaces the magnifier, no result row~~
+- ~~`>` enters command mode instead of showing in the box~~
 
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).

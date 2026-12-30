@@ -209,6 +209,21 @@ foreach ($mode in 'light', 'dark') {
             Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "$mode $($run.What)"
             Check (Wait-Until { -not (Visible) }) "$mode window hides after $($run.Text)"
         }
+        # The prefix leaves the box, so Backspace at its start returns what is left to the search.
+        Keys '% '
+        Check (Wait-Until { Visible }) "$mode window shows for command mode"
+        Keys '>notepad'
+        Check ([Math]::Abs((Height) - 72) -le 1) "$mode the prefix enters command mode (client height $(Height))"
+        Keys '{HOME}{BACKSPACE}'
+        Start-Sleep -Seconds 2
+        Check ((Height) -gt 73) "$mode Backspace leaves command mode (client height $(Height))"
+        Keys '{ESC}'
+        Keys '% '
+        Keys '>'
+        Keys '{ESC}'
+        Keys '% '
+        Check (Wait-Until { [Math]::Abs((Height) - 456) -le 1 }) "$mode Esc ends command mode (client height $(Height))"
+        Keys '{ESC}'
         # The first item of a result's menu runs it; in the settings menu nothing would start.
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
         Start-Sleep -Seconds 1

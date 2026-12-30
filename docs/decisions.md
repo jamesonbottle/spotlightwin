@@ -232,6 +232,8 @@
 - **Command glyph (owner):** a `>` query swaps the magnifier for a Fluent chevron (`>`) of the same size and lists
   no row; the glyph shows that Enter runs the text. This gives up the row's right-click "Run as
   administrator" for commands; Shift+Enter still does it.
+- **Command mode (owner):** the typed `>` is taken out of the box rather than hidden, so the caret and
+  selection never cross an invisible character.
 
 ## App list (2026-12-30)
 

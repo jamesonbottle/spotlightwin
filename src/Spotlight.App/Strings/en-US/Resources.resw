@@ -9,7 +9,8 @@
   <data name="OpenFailed" xml:space="preserve"><value>Could not open</value></data>
   <data name="SearchFailed" xml:space="preserve"><value>Search failed</value></data>
   <data name="FilesNeedAdmin" xml:space="preserve"><value>File search needs admin. Enter to retry.</value></data>
-    <data name="QueryBox.PlaceholderText" xml:space="preserve"><value>Search</value></data>
+    <data name="SearchPlaceholder" xml:space="preserve"><value>Search</value></data>
+  <data name="CommandPlaceholder" xml:space="preserve"><value>Run</value></data>
   <data name="IndexingDots.Status" xml:space="preserve"><value>Indexing</value></data>
   <data name="IndexingText.Text" xml:space="preserve"><value>Indexing</value></data>
   <data name="StartupItem.Text" xml:space="preserve"><value>Start with Windows</value></data>

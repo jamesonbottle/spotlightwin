@@ -72,12 +72,14 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     public ObservableCollection<ResultRow> Rows { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsCommand), nameof(IsSearch))]
+    [NotifyPropertyChangedFor(nameof(IsCommand), nameof(IsSearch), nameof(Placeholder))]
     public partial string Query { get; set; } = string.Empty;
 
     public bool IsCommand => CommandLine.IsCommand(Query);
 
     public bool IsSearch => !IsCommand;
+
+    public string Placeholder => _text.GetString(IsCommand ? "CommandPlaceholder" : "SearchPlaceholder");
 
     [ObservableProperty]
     public partial int SelectedIndex { get; set; } = -1;
