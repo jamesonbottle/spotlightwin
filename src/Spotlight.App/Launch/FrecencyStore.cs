@@ -15,20 +15,14 @@ internal sealed class FrecencyStore(Frecency frecency)
 
     private readonly string _path = Path.Combine(Folder, "launches.bin");
 
-    // The unencrypted history of earlier versions.
-    private readonly string _plainPath = Path.Combine(Folder, "launches.tsv");
-
     public void Load()
     {
         try
         {
-            if (File.Exists(_plainPath))
+            if (File.Exists(_path) && UserProtection.Unprotect(File.ReadAllBytes(_path)) is { } data)
             {
-                Encrypt();
-            }
-            else if (File.Exists(_path) && UserProtection.Unprotect(File.ReadAllBytes(_path)) is { } data)
-            {
-                Import(Encoding.UTF8.GetString(data).Split('\n', StringSplitOptions.RemoveEmptyEntries));
+                var lines = Encoding.UTF8.GetString(data).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                frecency.Import(lines.Select(Parse).OfType<LaunchRecord>());
             }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -49,19 +43,6 @@ internal sealed class FrecencyStore(Frecency frecency)
         await File.WriteAllBytesAsync(temporary, data, cancellationToken);
         File.Move(temporary, _path, overwrite: true);
     }
-
-    // Replaces the plain file at once, not only after the next launch.
-    private void Encrypt()
-    {
-        Import(File.ReadLines(_plainPath));
-        if (Protect() is { } data)
-        {
-            File.WriteAllBytes(_path, data);
-            File.Delete(_plainPath);
-        }
-    }
-
-    private void Import(IEnumerable<string> lines) => frecency.Import(lines.Select(Parse).OfType<LaunchRecord>());
 
     private byte[]? Protect()
     {
