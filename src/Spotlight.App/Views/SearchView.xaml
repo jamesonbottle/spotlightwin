@@ -80,12 +80,13 @@
             </Grid.ColumnDefinitions>
             <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphSearch}" FontSize="{StaticResource GlyphSize}" Visibility="{x:Bind ViewModel.IsSearch, Mode=OneWay}" />
             <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphCommand}" FontSize="{StaticResource GlyphSize}" Visibility="{x:Bind ViewModel.IsCommand, Mode=OneWay}" />
-            <!-- Behind the box, so the rest of a command's name follows what is typed. No space between the runs. -->
-            <TextBlock Grid.Column="2" VerticalAlignment="Center" IsHitTestVisible="False"><Run
-                Text="{x:Bind ViewModel.SuggestionHead, Mode=OneWay}"
-                Foreground="{ThemeResource SubtleFillColorTransparentBrush}" /><Run
-                Text="{x:Bind ViewModel.SuggestionTail, Mode=OneWay}"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}" /></TextBlock>
+            <!-- Behind the box: an unseen copy of what is typed puts the rest of the name after it. -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" IsHitTestVisible="False">
+                <TextBlock Text="{x:Bind ViewModel.SuggestionHead, Mode=OneWay}" Opacity="0" />
+                <TextBlock
+                    Text="{x:Bind ViewModel.SuggestionTail, Mode=OneWay}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
             <TextBox
                 x:Name="QueryBox"
                 PlaceholderText="{x:Bind ViewModel.Placeholder, Mode=OneWay}"
