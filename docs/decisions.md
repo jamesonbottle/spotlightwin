@@ -145,3 +145,9 @@
 ## MSI only (2026-12-30)
 
 - **One installer (owner):** the second package format and its code, jobs and images were removed.
+
+## Program icon (2026-12-30)
+
+- **White with a black outline (owner asked for theme-aware icons):** Windows shows a program or
+  shortcut icon from the file and does not switch it by theme, so one image must read on both. The
+  tray and window icons still switch. The blue icon is gone.

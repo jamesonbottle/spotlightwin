@@ -113,7 +113,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Keys: Alt+Space toggle; Up/Down; Enter; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
 - No clear button, type label, thumbnails, emoji, third-party fonts
-- Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme
+- Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme; program file and shortcut white with black outline, 16–256 px
 - Tray: only quit.
 - Grid 4 DIP; padding 8; query row 56; result row 48; row padding 12; columns 32; glyph/icon 20; gap 12
 - Long name: end trim; long path: middle trim; `UseLayoutRounding`; selection/scrollbar never shift content
@@ -202,7 +202,8 @@ tests/
 ## Todo cross out these after done
 - ~~Remove the second package format; publish MSI only~~
 - ~~Add the missing black/white .ico files	Do first~~
-- Recolour package PNGs from blue	Black/white by theme where Windows allows it - Fix shell icon fringing and aliasing	Cause still to be confirmed - check if done - do third
+- ~~Icons legible on either theme at every size: tray and window switch black/white; program file, Start menu and installed-apps list use white with a black outline (Windows cannot switch a file icon by theme)~~
+- Fix shell icon fringing and aliasing; cause still to be confirmed - do third
 - WinUI 3 tray menu, Quit only Keeps Shell_NotifyIcon, no new package - check if done 
 - ~~Fix the tray "Open" step in ui-check.ps1~~
 - Move query text next to the magnifier icon - do second
