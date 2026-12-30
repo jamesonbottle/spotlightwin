@@ -136,6 +136,10 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     public bool CanRunAsAdmin(ResultRow row) => ActionFor(row, ActionKind.RunAsAdmin) is not null;
 
+    public bool CanOpenLocation(ResultRow row) => ActionFor(row, ActionKind.OpenLocation) is not null;
+
+    public Task OpenLocationAsync(ResultRow row) => ExecuteAsync(row, ActionKind.OpenLocation);
+
     /// <summary>Opens the given row, or else runs the command or opens the selected row.</summary>
     public async Task OpenAsync(ResultRow? row = null)
     {
@@ -160,7 +164,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         await AcceptSuggestionAsync();
         if (await SettleAsync())
         {
-            await ExecuteAsync(_command ?? Rows.FirstOrDefault(), ActionKind.RunAsAdmin);
+            await ExecuteAsync(_command ?? (Rows.Count > 0 ? Rows[0] : null), ActionKind.RunAsAdmin);
         }
     }
 
@@ -259,8 +263,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         }
 
         HideRequested?.Invoke(this, EventArgs.Empty);
-        // Commands are not listed again, so nothing is kept of them.
-        if (item.IsCommand)
+        // Commands are not listed again, so nothing is kept of them. Showing a file is not using it.
+        if (item.IsCommand || kind == ActionKind.OpenLocation)
         {
             return;
         }
@@ -356,7 +360,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             if (last || (shown.Count > 0 && !refresh))
             {
                 var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
-                Show(query, shown.Select(_rows.Create).ToArray(), message, keepSelection: refresh || index > 0);
+                Show(query, shown.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
             }
         }
     }

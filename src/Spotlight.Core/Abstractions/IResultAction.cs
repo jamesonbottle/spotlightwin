@@ -7,6 +7,7 @@ public enum ActionKind
 {
     Open,
     RunAsAdmin,
+    OpenLocation,
 }
 
 /// <summary>Something the user can do with a result.</summary>

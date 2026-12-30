@@ -273,6 +273,31 @@ foreach ($mode in 'light', 'dark') {
         Keys 'spotlightprobe'
         Start-Sleep -Seconds 5
         Shot "$mode-file"
+        # A text file is not elevatable, so opening its location is the only item of its menu.
+        if (Get-Process explorer -ErrorAction SilentlyContinue) {
+            $shell = New-Object -ComObject Shell.Application
+            $profileName = Split-Path $env:USERPROFILE -Leaf
+            function Folders { @($shell.Windows() | Where-Object { $_.LocationURL -like "*/$profileName" }) }
+            $null = [Ui.User32]::GetWindowRect((Window), [ref]$box)
+            $null = [Ui.User32]::SetCursorPos($box.Left + 200, $box.Top + 88)
+            [Ui.User32]::mouse_event(0x8, 0, 0, 0, [UIntPtr]::Zero)
+            [Ui.User32]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero)
+            Start-Sleep -Seconds 2
+            Shot "$mode-location-menu"
+            Keys '{DOWN}{ENTER}'
+            Check (Wait-Until { @(Folders).Count -gt 0 }) "$mode the row menu opens the file's folder"
+            Shot "$mode-location"
+            Folders | ForEach-Object { $_.Quit() }
+            Start-Sleep -Seconds 1
+            Keys '% '
+            Check (Wait-Until { Visible }) "$mode window shows after opening a location"
+            Keys 'downloads'
+            Start-Sleep -Seconds 3
+            Shot "$mode-library"
+            Keys '^a'
+            Keys 'spotlightprobe'
+            Start-Sleep -Seconds 3
+        }
         $before = @(Get-Process notepad -ErrorAction SilentlyContinue).Count
         Keys '{ENTER}'
         Check (Wait-Until { @(Get-Process notepad -ErrorAction SilentlyContinue).Count -gt $before }) "$mode Enter opens a found file"

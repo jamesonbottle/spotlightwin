@@ -6,6 +6,7 @@
     <x:String x:Key="GlyphSearch">&#xE721;</x:String>
     <x:String x:Key="GlyphCommand">&#xE76C;</x:String>
     <x:String x:Key="GlyphAdmin">&#xE7EF;</x:String>
+    <x:String x:Key="GlyphOpenLocation">&#xE838;</x:String>
     <x:String x:Key="GlyphApp">&#xECAA;</x:String>
     <x:String x:Key="GlyphExecutable">&#xE756;</x:String>
     <x:String x:Key="GlyphFolder">&#xE8B7;</x:String>

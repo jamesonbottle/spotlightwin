@@ -217,10 +217,16 @@ public sealed partial class SearchView : UserControl
         if (RowUnder(args) is { } row)
         {
             // A result has its own menu, and none when there is nothing to offer.
-            if (!ViewModel.CanRunAsAdmin(row))
+            var admin = ViewModel.CanRunAsAdmin(row);
+            var location = ViewModel.CanOpenLocation(row);
+            if (!admin && !location)
             {
                 return;
             }
+
+            // In the order the menu declares them.
+            RowMenu.Items[0].Visibility = admin ? Visibility.Visible : Visibility.Collapsed;
+            RowMenu.Items[1].Visibility = location ? Visibility.Visible : Visibility.Collapsed;
 
             _menuRow = row;
             menu = RowMenu;
@@ -269,6 +275,14 @@ public sealed partial class SearchView : UserControl
         if (_menuRow is { } row)
         {
             await ViewModel.RunAsAdminAsync(row);
+        }
+    }
+
+    private async void OnOpenLocationClicked(object sender, RoutedEventArgs e)
+    {
+        if (_menuRow is { } row)
+        {
+            await ViewModel.OpenLocationAsync(row);
         }
     }
 

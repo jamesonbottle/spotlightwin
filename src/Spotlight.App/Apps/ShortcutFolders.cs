@@ -1,9 +1,7 @@
-using System.Runtime.InteropServices;
 using Spotlight.Core;
 using Spotlight.Core.Models;
 using Spotlight.Core.Options;
 using Windows.Win32;
-using Windows.Win32.UI.Shell;
 
 namespace Spotlight.App.Apps;
 
@@ -79,13 +77,5 @@ internal static class ShortcutFolders
         }
     }
 
-    private static string QuickLaunch()
-    {
-        var found = PInvoke.SHGetKnownFolderPath(
-            PInvoke.FOLDERID_QuickLaunch, KNOWN_FOLDER_FLAG.KF_FLAG_DEFAULT, default, out var path);
-        using (path)
-        {
-            return found.Succeeded ? Marshal.PtrToStringUni(path.DangerousGetHandle()) ?? string.Empty : string.Empty;
-        }
-    }
+    private static string QuickLaunch() => KnownFolders.PathOf(PInvoke.FOLDERID_QuickLaunch);
 }

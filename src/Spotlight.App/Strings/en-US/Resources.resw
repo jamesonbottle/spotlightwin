@@ -17,6 +17,7 @@
   <data name="WinKeyItem.Text" xml:space="preserve"><value>Open with Windows key</value></data>
   <data name="AppsOnlyItem.Text" xml:space="preserve"><value>Apps only</value></data>
   <data name="RunAsAdminItem.Text" xml:space="preserve"><value>Run as administrator</value></data>
+  <data name="OpenLocationItem.Text" xml:space="preserve"><value>Open file location</value></data>
   <data name="UserAppsOnlyItem.Text" xml:space="preserve"><value>User apps only</value></data>
   <data name="SettingsNotSaved" xml:space="preserve"><value>Could not save</value></data>
   <data name="TrayQuit" xml:space="preserve"><value>Quit</value></data>

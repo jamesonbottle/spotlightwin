@@ -69,6 +69,11 @@
                         <FontIcon Glyph="{StaticResource GlyphAdmin}" />
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
+                <MenuFlyoutItem x:Uid="OpenLocationItem" Click="OnOpenLocationClicked">
+                    <MenuFlyoutItem.Icon>
+                        <FontIcon Glyph="{StaticResource GlyphOpenLocation}" />
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
             </MenuFlyout>
         </Grid.Resources>
         <Grid.RowDefinitions>

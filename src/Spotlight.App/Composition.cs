@@ -87,6 +87,11 @@ internal static partial class Composition
             shortcuts,
             ui,
             TimeProvider.System));
+        services.AddSingleton(provider => new LibraryFolderSource(
+            provider.GetRequiredService<Ranker>(),
+            provider.GetRequiredService<UserSettings>(),
+            ui,
+            TimeProvider.System));
         services.AddSingleton(_ => new CommandNames(commands, ui.AppRefreshAge, TimeProvider.System));
         services.AddSingleton(_ => new IndexerConnection(indexer));
         services.AddSingleton(provider => new FileSearchSource(
@@ -99,6 +104,7 @@ internal static partial class Composition
             new RetryElevationAction(provider.GetRequiredService<IndexerConnection>()));
         services.AddSingleton<IResultAction>(_ => new ShellOpenAction(ActionKind.Open, fileTypes));
         services.AddSingleton<IResultAction>(_ => new ShellOpenAction(ActionKind.RunAsAdmin, fileTypes));
+        services.AddSingleton<IResultAction>(_ => new OpenLocationAction());
         services.AddSingleton(provider => new ResultRowFactory(provider.GetRequiredService<CategoryCatalog>(), ui));
 
         services.AddSingleton(_ => new ShellIcons(ui));
@@ -112,6 +118,7 @@ internal static partial class Composition
             {
                 provider.GetRequiredService<AppSearchSource>(),
                 provider.GetRequiredService<ShortcutSearchSource>(),
+                provider.GetRequiredService<LibraryFolderSource>(),
                 provider.GetRequiredService<FileSearchSource>(),
             },
             provider.GetRequiredService<AppSearchSource>(),

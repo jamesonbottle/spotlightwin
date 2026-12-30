@@ -47,6 +47,27 @@ public sealed class ListAndMergeTests
         Assert.Equal(["app", "a"], merged.Select(result => result.Item.Id));
     }
 
+    [Fact]
+    public void AnEntryAlreadyShownIsNotAddedAgain()
+    {
+        var library = Result(@"E:\Downloads", "Downloads", Category.Folder, @"E:\Downloads");
+        var shortcut = Result("s", "Downloads.lnk", Category.LooseExecutable, @"C:\Links\Downloads.lnk");
+        var again = Result(@"e:\downloads", "Downloads", Category.Folder, @"e:\downloads");
+
+        var merged = ResultMerge.Append([library], [shortcut, again], 8, new FileTypeOptions());
+
+        Assert.Equal([@"E:\Downloads", "s"], merged.Select(result => result.Item.Id));
+    }
+
+    [Theory]
+    [InlineData("a.txt", Category.File, @"C:\a.txt", true)]
+    [InlineData("a.exe", Category.LooseExecutable, @"C:\a.exe", true)]
+    [InlineData("a", Category.Folder, @"C:\a", false)]
+    [InlineData("App", Category.App, @"C:\app.lnk", false)]
+    [InlineData("Notice", Category.File, "", false)]
+    public void OffersTheLocationOfFilesOnly(string name, Category category, string path, bool expected) =>
+        Assert.Equal(expected, FileLocation.Offers(new SearchItem(name, name, category, path)));
+
     [Theory]
     [InlineData(@"C:\short", 20, @"C:\short")]
     [InlineData(@"C:\aaaa\bbbb\cccc", 9, "C:\\a\u2026cccc")]
