@@ -57,7 +57,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         _time = time;
         _index = index;
         index.Changed += OnIndexChanged;
-        BusyStatus = _text.GetString("Searching");
     }
 
     /// <summary>Raised once the window height may have to change.</summary>
@@ -72,15 +71,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     public partial int SelectedIndex { get; set; } = -1;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBusy))]
-    public partial bool IsSearching { get; set; }
-
-    [ObservableProperty]
-    public partial string BusyStatus { get; set; }
-
-    public bool IsBusy => IsSearching || _index.IsIndexing;
 
     public bool IsIndexing => _index.IsIndexing;
 
@@ -166,8 +156,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     private async void OnIndexChanged(object? sender, EventArgs e)
     {
-        BusyStatus = _text.GetString(_index.IsIndexing ? "Indexing" : "Searching");
-        OnPropertyChanged(nameof(IsBusy));
         OnPropertyChanged(nameof(IsIndexing));
         await (_latest = RunAsync(Query, refresh: true));
     }
@@ -198,7 +186,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         }
         catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or IOException)
         {
-            IsSearching = false;
             SetMessage(_text.GetString("SearchFailed"));
         }
     }
@@ -207,7 +194,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(query))
         {
-            IsSearching = false;
             Show(query, [], string.Empty, keepSelection: false);
             return;
         }
@@ -215,13 +201,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var pending = _sources
             .Select(source => source.SearchAsync(query, _search.MaxResults, cancellation).AsTask())
             .ToList();
-        var all = Task.WhenAll(pending);
-        if (await Task.WhenAny(all, Task.Delay(_ui.SlowSearchThreshold, cancellation)) != all)
-        {
-            cancellation.ThrowIfCancellationRequested();
-            IsSearching = true;
-        }
-
         // Sources are in rank order: apps render first, later ones only append below.
         IReadOnlyList<SearchResult> shown = [];
         for (var index = 0; index < pending.Count; index++)
@@ -232,7 +211,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             var last = index == pending.Count - 1;
             if (last || (shown.Count > 0 && !refresh))
             {
-                IsSearching = !last;
                 var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
                 Show(query, shown, message, keepSelection: refresh || index > 0);
             }

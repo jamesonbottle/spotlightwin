@@ -86,7 +86,7 @@
                     VerticalAlignment="Center"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Visibility="{x:Bind ViewModel.IsIndexing, Mode=OneWay}" />
-                <controls:DotsIndicator x:Name="SearchDots" IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                <controls:DotsIndicator x:Uid="IndexingDots" IsActive="{x:Bind ViewModel.IsIndexing, Mode=OneWay}" />
             </StackPanel>
         </Grid>
 
@@ -149,7 +149,6 @@
                                 Style="{StaticResource CaptionTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
-                        <controls:DotsIndicator x:Uid="LaunchDots" Grid.Column="3" IsActive="{x:Bind IsLaunching, Mode=OneWay}" />
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

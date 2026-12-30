@@ -15,7 +15,7 @@ public sealed partial class DotsIndicator : UserControl
         nameof(IsActive), typeof(bool), typeof(DotsIndicator),
         new PropertyMetadata(false, (sender, _) => ((DotsIndicator)sender).Update()));
 
-    private static readonly string[] Frames = [string.Empty, ".", "..", Still, "..", Still];
+    private static readonly string[] Frames = [string.Empty, ".", "..", Still];
 
     private readonly TextBlock _text = new() { Text = Still, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly DispatcherTimer _timer = new();
@@ -37,7 +37,8 @@ public sealed partial class DotsIndicator : UserControl
         _timer.Interval = Motion.Duration("DotStepDuration");
         _timer.Tick += (_, _) =>
         {
-            _frame = (_frame + 1) % Frames.Length;
+            // Typed once, then only the third dot blinks.
+            _frame = _frame == Frames.Length - 1 ? _frame - 1 : _frame + 1;
             _text.Text = Frames[_frame];
         };
         // A hidden window raises no unload, only a change of its root.

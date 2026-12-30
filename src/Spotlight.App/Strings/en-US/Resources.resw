@@ -9,10 +9,8 @@
   <data name="OpenFailed" xml:space="preserve"><value>Could not open</value></data>
   <data name="SearchFailed" xml:space="preserve"><value>Search failed</value></data>
   <data name="FilesNeedAdmin" xml:space="preserve"><value>File search needs admin. Enter to retry.</value></data>
-  <data name="Indexing" xml:space="preserve"><value>Indexing</value></data>
-  <data name="Searching" xml:space="preserve"><value>Searching</value></data>
-  <data name="QueryBox.PlaceholderText" xml:space="preserve"><value>Search</value></data>
-  <data name="LaunchDots.Status" xml:space="preserve"><value>Opening</value></data>
+    <data name="QueryBox.PlaceholderText" xml:space="preserve"><value>Search</value></data>
+  <data name="IndexingDots.Status" xml:space="preserve"><value>Indexing</value></data>
   <data name="IndexingText.Text" xml:space="preserve"><value>Indexing</value></data>
   <data name="StartupSwitch.Header" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="StartupBlocked" xml:space="preserve"><value>Turned off in Windows startup settings</value></data>
