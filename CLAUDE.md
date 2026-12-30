@@ -116,7 +116,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ### UI
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
 - 680 DIP wide; max 8 rows (longer app list scrolls; header 32, letter centered over the type glyphs); query alone = 8+48+8 = 64; full = 8+48+8+8×48+8 = 456; query centered in the space above the results; client area = window
-- `DesktopAcrylicBackdrop`, system theme
+- `MicaBackdrop` (blurred wallpaper, as in Settings), system theme
 - Keys: Alt+Space toggle; Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
