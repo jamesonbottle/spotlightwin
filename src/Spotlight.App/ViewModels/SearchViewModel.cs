@@ -71,6 +71,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<ResultRow> Rows { get; } = [];
 
+    /// <summary>True while something is being opened, which may take the focus before it returns.</summary>
+    public bool IsLaunching { get; private set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCommand), nameof(IsSearch), nameof(Placeholder))]
     public partial string Query { get; set; } = string.Empty;
@@ -183,12 +186,14 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var item = row.Result.Item;
         var query = Query;
         row.IsLaunching = true;
+        IsLaunching = true;
         try
         {
             await action.ExecuteAsync(item, CancellationToken.None);
         }
         catch (Win32Exception)
         {
+            IsLaunching = false;
             row.IsLaunching = false;
             SetMessage(_text.GetString("OpenFailed"));
             return;
@@ -196,12 +201,14 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
         if (!action.DismissesWindow)
         {
+            IsLaunching = false;
             row.IsLaunching = false;
             await (_latest = RunAsync(query, refresh: true));
             return;
         }
 
         HideRequested?.Invoke(this, EventArgs.Empty);
+        IsLaunching = false;
         // Commands are not listed again, so nothing is kept of them.
         if (item.IsCommand)
         {

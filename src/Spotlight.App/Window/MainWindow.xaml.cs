@@ -107,7 +107,8 @@ public sealed partial class MainWindow : Window
         }
 
         _shown = false;
-        Motion.Fade(Root, visible: false, "WindowFadeOutDuration", () =>
+        var duration = _view.ViewModel.IsLaunching ? "LaunchFadeOutDuration" : "WindowFadeOutDuration";
+        Motion.Fade(Root, visible: false, duration, () =>
         {
             // A new summon during the fade wins.
             if (!_shown)
