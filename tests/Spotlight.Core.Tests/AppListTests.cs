@@ -18,14 +18,13 @@ public sealed class AppListTests
     public void NameIsListedUnderItsLetter(string name, char letter) => Assert.Equal(letter, AppList.LetterOf(name));
 
     [Fact]
-    public void OtherNamesLeadAndOnlyUsedLettersAreHeaded()
+    public void OtherNamesLeadThenAToZ()
     {
-        var groups = AppList.Group([App("Zoom"), App("calc"), App("7-Zip"), App("Edge"), App("Camera")]);
+        var sorted = AppList.Sort([App("Zoom"), App("calc"), App("7-Zip"), App("\u00C9diteur"), App("Edge"), App("Camera")]);
 
-        Assert.Equal("#CEZ", string.Concat(groups.Select(group => group.Letter)));
-        Assert.Equal(["calc", "Camera"], groups[1].Items.Select(item => item.Name));
+        Assert.Equal(["7-Zip", "calc", "Camera", "Edge", "\u00C9diteur", "Zoom"], sorted.Select(item => item.Name));
     }
 
     [Fact]
-    public void NoAppsNoHeaders() => Assert.Empty(AppList.Group([]));
+    public void NoAppsNoRows() => Assert.Empty(AppList.Sort([]));
 }

@@ -34,7 +34,7 @@
         UseLayoutRounding="True"
         PreviewKeyDown="OnPreviewKeyDown">
         <primitives:FlyoutBase.AttachedFlyout>
-            <!-- The window is one row high when empty, so the menu may reach past it. -->
+            <!-- The menu may reach past the window. -->
             <MenuFlyout x:Name="SettingsMenu" ShouldConstrainToRootBounds="False" Opening="OnMenuOpening" Closed="OnMenuClosed">
                 <ToggleMenuFlyoutItem
                     x:Name="StartupItem"
@@ -113,7 +113,6 @@
             </StackPanel>
         </Grid>
 
-        <!-- Its margin takes no room in a window that is only the query row high. -->
         <Grid Grid.Row="1" Margin="{StaticResource ContentMargin}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -138,7 +137,7 @@
                 ItemClick="OnItemClick"
                 ItemsSource="{x:Bind ViewModel.Rows}"
                 ScrollViewer.VerticalScrollMode="Auto"
-                ScrollViewer.VerticalScrollBarVisibility="Auto">
+                ScrollViewer.VerticalScrollBarVisibility="Hidden">
                 <ListView.Resources>
                     <!-- The row's background alone marks the selection: no accent bar on its left. -->
                     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
@@ -157,50 +156,62 @@
                 </ListView.ItemContainerStyle>
                 <ListView.ItemTemplate>
                     <DataTemplate x:DataType="models:ResultRow">
-                        <Grid>
-                            <Grid Height="{StaticResource HeaderRowHeight}" Padding="{StaticResource HeaderPadding}" Visibility="{x:Bind IsHeader}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
+                        <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                                <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon
+                                Glyph="{x:Bind Glyph}"
+                                FontSize="{StaticResource GlyphSize}"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <Image
+                                Grid.Column="1"
+                                Source="{x:Bind Icon, Mode=OneWay}"
+                                Width="{StaticResource GlyphSize}"
+                                Height="{StaticResource GlyphSize}" />
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
                                 <TextBlock
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind Title}"
-                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    Text="{x:Bind Subtitle}"
+                                    Visibility="{x:Bind HasSubtitle}"
+                                    MaxLines="1"
+                                    TextTrimming="CharacterEllipsis"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </Grid>
-                            <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="{x:Bind IsEntry}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
-                                    <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon
-                                    Glyph="{x:Bind Glyph}"
-                                    FontSize="{StaticResource GlyphSize}"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <Image
-                                    Grid.Column="1"
-                                    Source="{x:Bind Icon, Mode=OneWay}"
-                                    Width="{StaticResource GlyphSize}"
-                                    Height="{StaticResource GlyphSize}" />
-                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock
-                                        Text="{x:Bind Subtitle}"
-                                        Visibility="{x:Bind HasSubtitle}"
-                                        MaxLines="1"
-                                        TextTrimming="CharacterEllipsis"
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                </StackPanel>
-                            </Grid>
+                            </StackPanel>
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
+
+            <TextBlock
+                x:Name="CenterMessage"
+                Grid.RowSpan="2"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                TextTrimming="CharacterEllipsis"
+                Visibility="Collapsed" />
         </Grid>
+
+        <!-- The list's position, in the window's padding beside it. Looks only: input passes through. -->
+        <Rectangle
+            x:Name="ScrollThumb"
+            Grid.Row="1"
+            Width="{StaticResource ScrollThumbWidth}"
+            RadiusX="{StaticResource ScrollThumbRadius}"
+            RadiusY="{StaticResource ScrollThumbRadius}"
+            Margin="{StaticResource ScrollThumbMargin}"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Fill="{ThemeResource ControlStrongFillColorDefaultBrush}"
+            IsHitTestVisible="False"
+            Visibility="Collapsed">
+            <Rectangle.RenderTransform>
+                <TranslateTransform x:Name="ScrollThumbOffset" />
+            </Rectangle.RenderTransform>
+        </Rectangle>
     </Grid>
 </UserControl>

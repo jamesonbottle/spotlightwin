@@ -10,7 +10,7 @@ using Windows.Win32.Foundation;
 
 namespace Spotlight.App.Windowing;
 
-/// <summary>Placement, height, show and hide of the one window.</summary>
+/// <summary>Placement, size, show and hide of the one window.</summary>
 public sealed partial class MainWindow : Window
 {
     private const double BaseDpi = 96;
@@ -19,7 +19,6 @@ public sealed partial class MainWindow : Window
     private readonly ShellIcons _icons;
     private readonly WindowFade _fade;
     private double _scale = 1;
-    private int _height;
     private bool _shown;
     private bool _quitting;
     private bool _held;
@@ -39,7 +38,6 @@ public sealed partial class MainWindow : Window
         view.HideRequested += (_, _) => Dismiss();
         view.MenuChanged += (_, open) => HoldForMenu(open);
         view.ViewModel.HideRequested += (_, _) => Dismiss();
-        view.ViewModel.LayoutChanged += (_, _) => Resize();
     }
 
     internal HWND Handle => new(WinRT.Interop.WindowNative.GetWindowHandle(this));
@@ -145,37 +143,20 @@ public sealed partial class MainWindow : Window
         _scale = PInvoke.GetDpiForWindow(Handle) / BaseDpi;
         _icons.Scale = _scale;
 
-        _height = Pixels(Height());
         var width = Pixels(Metric("WindowWidth"));
         AppWindow.MoveAndResize(new RectInt32(
             area.X + ((area.Width - width) / 2),
             area.Y + (int)Math.Round(area.Height * Metric("TopOffsetRatio")),
             width,
-            _height));
+            Pixels(Height())));
     }
 
     private int Pixels(double dips) => (int)Math.Round(dips * _scale);
 
-    private double Height()
-    {
-        var model = _view.ViewModel;
-        var row = Metric("ResultRowHeight");
-        var header = Metric("HeaderRowHeight");
-        // A longer list scrolls. The extra header height keeps the last app shown under A–Z letters whole.
-        var list = Math.Min(model.Rows.Sum(entry => entry.IsHeader ? header : row), (model.MaxVisibleRows * row) + header);
-        var content = list + (model.Message.Length > 0 ? row : 0);
-        return Metric("CollapsedHeight") + (content > 0 ? Metric("ContentGap") + content : 0);
-    }
-
-    private void Resize()
-    {
-        var height = Pixels(Height());
-        if (height != _height)
-        {
-            _height = height;
-            AppWindow.Resize(new SizeInt32(AppWindow.Size.Width, height));
-        }
-    }
+    // One size whatever is listed: a full list of rows, filled or not.
+    private double Height() =>
+        Metric("QueryAreaHeight") + Metric("ContentGap")
+            + (_view.ViewModel.MaxVisibleRows * Metric("ResultRowHeight"));
 
     private void OnActivated(object sender, WindowActivatedEventArgs args)
     {

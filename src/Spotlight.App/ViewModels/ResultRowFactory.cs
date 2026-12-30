@@ -7,13 +7,6 @@ namespace Spotlight.App.ViewModels;
 
 internal sealed class ResultRowFactory(CategoryCatalog categories, UiOptions options)
 {
-    /// <summary>The letter above a group of apps.</summary>
-    public static ResultRow Header(char letter)
-    {
-        var item = new SearchItem($"header:{letter}", letter.ToString(), Category.App);
-        return new ResultRow(Unranked(item), string.Empty, string.Empty) { IsHeader = true };
-    }
-
     /// <summary>A row that no query ranked: a listed app or a typed command.</summary>
     public ResultRow Create(SearchItem item) => Create(Unranked(item));
 

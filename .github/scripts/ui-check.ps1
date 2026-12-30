@@ -2,7 +2,7 @@
 param([string]$App = 'out/app/Spotlight.App.exe', [string]$Shots = 'out/shots')
 
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
 Add-Type -Namespace Ui -Name User32 -MemberDefinition @'
 [DllImport("user32.dll", CharSet = CharSet.Unicode)]
 public static extern IntPtr FindWindow(string className, string title);
@@ -32,6 +32,12 @@ function Height {
     $null = [Ui.User32]::GetClientRect((Window), [ref]$rect)
     ($rect.Bottom - $rect.Top) / ([Ui.User32]::GetDpiForWindow((Window)) / 96)
 }
+# Whether the window shows this text; hidden elements are not in the tree.
+function Says([string]$text) {
+    $named = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), $text
+    [bool][System.Windows.Automation.AutomationElement]::FromHandle((Window)).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $named)
+}
+function Full-Size { [Math]::Abs((Height) - 456) -le 1 }
 function Frame {
     $outer = New-Object Ui.User32+Rect
     $inner = New-Object Ui.User32+Rect
@@ -109,8 +115,8 @@ foreach ($mode in 'light', 'dark') {
         # A process started by a script may not get the foreground; the hotkey grants it, as for a user.
         Keys '% '
         if (-not (Visible)) { Keys '% ' }
-        # Nothing typed lists the apps, as many rows as the window holds.
-        Check (Wait-Until { [Math]::Abs((Height) - 488) -le 1 }) "$mode apps are listed before typing (client height $(Height))"
+        # The window has one size: the query row and eight result rows.
+        Check (Wait-Until { Full-Size }) "$mode window is full size before typing (client height $(Height))"
         Shot "$mode-empty"
         foreach ($step in 1..10) { [System.Windows.Forms.SendKeys]::SendWait('{DOWN}') }
         Start-Sleep -Seconds 1
@@ -171,8 +177,9 @@ foreach ($mode in 'light', 'dark') {
         }
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows"
-        Check ([Math]::Abs((Height) - 488) -le 1) "$mode query is cleared on reopen (height $(Height))"
         Keys 'zzqqxx'
+        Check (Wait-Until { Says 'No results' }) "$mode no match says so"
+        Check (Full-Size) "$mode the window keeps its size with no match (client height $(Height))"
         Shot "$mode-none"
         Keys '^a'
         Keys 'notepad'
@@ -209,7 +216,8 @@ foreach ($mode in 'light', 'dark') {
             Shot "$mode-$(if ($run.Key -eq '{ENTER}') { 'command' } else { 'admin' })"
             if ($run.Text.StartsWith('>')) {
                 # The glyph in the query row stands for the command: nothing is listed under it.
-                Check ([Math]::Abs((Height) - 64) -le 1) "$mode a command lists no result (client height $(Height))"
+                Check (-not (Says 'No results')) "$mode a command is not searched"
+                Check (Full-Size) "$mode the window keeps its size for a command (client height $(Height))"
             }
             Keys $run.Key
             Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "$mode $($run.What)"
@@ -218,22 +226,20 @@ foreach ($mode in 'light', 'dark') {
         # The prefix leaves the box, so Backspace at its start returns what is left to the search.
         Keys '% '
         Check (Wait-Until { Visible }) "$mode window shows for command mode"
-        Keys '>notepad'
-        Check ([Math]::Abs((Height) - 64) -le 1) "$mode the prefix enters command mode (client height $(Height))"
+        # A search for this says that nothing was found; a command says nothing.
+        Keys '>zzqqxx'
+        Check (-not (Says 'No results')) "$mode the prefix enters command mode"
         Keys '{HOME}{BACKSPACE}'
-        Start-Sleep -Seconds 2
-        Check ((Height) -gt 65) "$mode Backspace leaves command mode (client height $(Height))"
-        Keys '{ESC}'
-        Keys '% '
-        Keys 'notepad'
+        Check (Wait-Until { Says 'No results' }) "$mode Backspace leaves command mode"
         Keys '{HOME}>'
-        Check ([Math]::Abs((Height) - 64) -le 1) "$mode a prefix before typed text enters command mode (client height $(Height))"
+        Check (-not (Says 'No results')) "$mode a prefix before typed text enters command mode"
         Keys '{ESC}'
         Keys '% '
         Keys '>'
         Keys '{ESC}'
         Keys '% '
-        Check (Wait-Until { [Math]::Abs((Height) - 488) -le 1 }) "$mode Esc ends command mode (client height $(Height))"
+        Keys 'zzqqxx'
+        Check (Wait-Until { Says 'No results' }) "$mode Esc ends command mode"
         Keys '{ESC}'
         # The first item of a result's menu runs it; in the settings menu nothing would start.
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force

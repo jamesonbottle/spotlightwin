@@ -68,8 +68,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         index.Changed += OnIndexChanged;
     }
 
-    /// <summary>Raised once the window height may have to change.</summary>
-    public event EventHandler? LayoutChanged;
+    /// <summary>Raised once the rows and the message are up to date.</summary>
+    public event EventHandler? ListChanged;
 
     public event EventHandler? HideRequested;
 
@@ -109,14 +109,10 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     public void MoveSelection(int delta)
     {
-        // Headers are stepped over.
-        for (var index = SelectedIndex + delta; index >= 0 && index < Rows.Count; index += delta)
+        var index = SelectedIndex + delta;
+        if (index >= 0 && index < Rows.Count)
         {
-            if (Rows[index].IsEntry)
-            {
-                SelectedIndex = index;
-                return;
-            }
+            SelectedIndex = index;
         }
     }
 
@@ -164,7 +160,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         await AcceptSuggestionAsync();
         if (await SettleAsync())
         {
-            await ExecuteAsync(_command ?? Rows.FirstOrDefault(row => row.IsEntry), ActionKind.RunAsAdmin);
+            await ExecuteAsync(_command ?? Rows.FirstOrDefault(), ActionKind.RunAsAdmin);
         }
     }
 
@@ -231,9 +227,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         return _shownQuery == Query;
     }
 
-    private IResultAction? ActionFor(ResultRow row, ActionKind kind) => row.IsHeader
-        ? null
-        : _actions.FirstOrDefault(action => action.Kind == kind && action.CanExecute(row.Result.Item));
+    private IResultAction? ActionFor(ResultRow row, ActionKind kind) =>
+        _actions.FirstOrDefault(action => action.Kind == kind && action.CanExecute(row.Result.Item));
 
     private async Task ExecuteAsync(ResultRow? row, ActionKind kind)
     {
@@ -366,17 +361,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         }
     }
 
-    private List<ResultRow> BrowseRows(IReadOnlyList<SearchItem> apps)
-    {
-        var rows = new List<ResultRow>();
-        foreach (var (letter, items) in AppList.Group(apps))
-        {
-            rows.Add(ResultRowFactory.Header(letter));
-            rows.AddRange(items.Select(_rows.Create));
-        }
-
-        return rows;
-    }
+    private ResultRow[] BrowseRows(IReadOnlyList<SearchItem> apps) =>
+        AppList.Sort(apps).Select(_rows.Create).ToArray();
 
     private void Show(
         string query, IReadOnlyList<ResultRow> rows, string message, bool keepSelection, ResultRow? command = null)
@@ -389,8 +375,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var index = selected is null ? -1 : Rows.IndexOf(selected);
         if (index < 0)
         {
-            var first = Rows.FirstOrDefault(row => row.IsEntry);
-            index = first is null ? -1 : Rows.IndexOf(first);
+            index = Rows.Count > 0 ? 0 : -1;
         }
 
         SelectedIndex = index;
@@ -400,6 +385,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private void SetMessage(string message)
     {
         Message = message;
-        LayoutChanged?.Invoke(this, EventArgs.Empty);
+        ListChanged?.Invoke(this, EventArgs.Empty);
     }
 }

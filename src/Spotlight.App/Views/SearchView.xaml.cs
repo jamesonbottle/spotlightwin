@@ -37,7 +37,12 @@ public sealed partial class SearchView : UserControl
         Loaded += (_, _) => FocusQuery();
         ResultList.ContainerContentChanging += OnContainerContentChanging;
         // New results are shown where they belong at once; only a move by key scrolls.
-        ViewModel.LayoutChanged += (_, _) => ShowSelection();
+        ViewModel.ListChanged += (_, _) =>
+        {
+            ShowMessage();
+            ShowSelection();
+        };
+        ResultList.Loaded += (_, _) => AttachScrolling();
     }
 
     public event EventHandler? QuitRequested;
@@ -287,9 +292,6 @@ public sealed partial class SearchView : UserControl
             return;
         }
 
-        args.ItemContainer.MinHeight = (double)Application.Current.Resources[
-            row.IsHeader ? "HeaderRowHeight" : "ResultRowHeight"];
-        args.ItemContainer.IsHitTestVisible = row.IsEntry;
         _ = ViewModel.LoadIconAsync(row);
     }
 
@@ -303,23 +305,11 @@ public sealed partial class SearchView : UserControl
             return;
         }
 
-        // The letter comes into view with the first app under it.
-        var headed = index > 0 && ViewModel.Rows[index - 1].IsHeader;
         // A row with no container is too far off to scroll to smoothly.
         if (animate && ResultList.ContainerFromIndex(index) is FrameworkElement container)
         {
-            var above = headed ? (double)Application.Current.Resources["HeaderRowHeight"] : 0;
-            container.StartBringIntoView(new BringIntoViewOptions
-            {
-                AnimationDesired = Motion.Enabled,
-                TargetRect = new Rect(0, -above, container.ActualWidth, container.ActualHeight + above),
-            });
+            container.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = Motion.Enabled });
             return;
-        }
-
-        if (headed)
-        {
-            ResultList.ScrollIntoView(ViewModel.Rows[index - 1]);
         }
 
         ResultList.ScrollIntoView(ViewModel.Rows[index]);
@@ -333,21 +323,26 @@ public sealed partial class SearchView : UserControl
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        switch (e.PropertyName)
+        if (e.PropertyName == nameof(SearchViewModel.SelectedIndex))
         {
-            case nameof(SearchViewModel.SelectedIndex):
-                ShowSelection(animate: _movingSelection);
-                break;
-            case nameof(SearchViewModel.Message):
-                var wasHidden = MessageRow.Visibility == Visibility.Collapsed;
-                MessageText.Text = ViewModel.Message;
-                MessageRow.Visibility = ViewModel.Message.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-                if (wasHidden && ViewModel.Message.Length > 0)
-                {
-                    Motion.FadeIn(MessageRow, "EmptyFadeDuration");
-                }
+            ShowSelection(animate: _movingSelection);
+        }
+    }
 
-                break;
+    // In the middle of the empty space, or above the rows it must not replace.
+    private void ShowMessage()
+    {
+        var message = ViewModel.Message;
+        var empty = ViewModel.Rows.Count == 0;
+        var shown = empty ? CenterMessage : MessageRow;
+        var wasHidden = shown.Visibility == Visibility.Collapsed;
+        MessageText.Text = message;
+        CenterMessage.Text = message;
+        MessageRow.Visibility = !empty && message.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        CenterMessage.Visibility = empty && message.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (wasHidden && message.Length > 0)
+        {
+            Motion.FadeIn(shown, "EmptyFadeDuration");
         }
     }
 }
