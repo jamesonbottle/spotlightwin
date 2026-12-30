@@ -195,9 +195,11 @@ jobs:
           $icon = [Environment]::ExpandEnvironmentVariables($icon)
           Write-Host "Shortcut icon: $icon"
           if (-not $icon -or -not (Test-Path $icon)) { Write-Host 'No shortcut icon'; exit 1 }
-          $entry = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' |
-            Where-Object DisplayName -eq 'Spotlight'
-          if (-not $entry.DisplayIcon) { Write-Host 'No installed-apps icon'; exit 1 }
+          # Windows Installer keeps this one with the product, not in the Uninstall key.
+          $product = Get-ItemProperty 'HKLM:\SOFTWARE\Classes\Installer\Products\*' |
+            Where-Object ProductName -eq 'Spotlight'
+          Write-Host "Installed-apps icon: $($product.ProductIcon)"
+          if (-not $product.ProductIcon -or -not (Test-Path $product.ProductIcon)) { Write-Host 'No installed-apps icon'; exit 1 }
       - name: Drive the installed program
         shell: pwsh
         run: .github/scripts/ui-check.ps1 -App "$env:ProgramFiles\Spotlight\Spotlight.App.exe" -Shots out/shots-msi
