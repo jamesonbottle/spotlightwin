@@ -211,3 +211,10 @@
 - **Shortcut and installed apps:** a setup project uses neither the target's icon by default, so both
   name the packaged `Spotlight.ico`.
 
+## Icon format (2026-12-30)
+
+- **Bitmap images in `Spotlight.ico`:** a setup project rewrites each icon directory entry from the
+  image's bitmap header. PNG images came out as 13x256 with a meaningless color depth, so the Start
+  menu entry showed the blank Windows icon. The file grows from 32 KB to 313 KB.
+- **Rejected:** putting the icon back into the built MSI with a script (custom code);
+  `DISABLEADVTSHORTCUTS`, which leaves the installed-apps icon damaged.

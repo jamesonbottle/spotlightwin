@@ -200,6 +200,29 @@ jobs:
             Where-Object ProductName -eq 'Spotlight'
           Write-Host "Installed-apps icon: $($product.ProductIcon)"
           if (-not $product.ProductIcon -or -not (Test-Path $product.ProductIcon)) { Write-Host 'No installed-apps icon'; exit 1 }
+          # A setup project garbles an icon with PNG images, and Windows then draws its blank one.
+          $packaged = (Get-FileHash "$env:ProgramFiles\Spotlight\Assets\Spotlight.ico").Hash
+          foreach ($copy in $icon, $product.ProductIcon) {
+            if ((Get-FileHash $copy).Hash -ne $packaged) { Write-Host "Damaged icon: $copy"; exit 1 }
+          }
+          # The icon as the shell draws it for the Start menu entry, kept with the screenshots.
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -Namespace Msi -Name Shell -MemberDefinition @'
+          [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+          public struct Info {
+            public IntPtr Icon; public int Index; public uint Attributes;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string Type;
+          }
+          [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+          public static extern IntPtr SHGetFileInfo(string path, uint attributes, ref Info info, int size, uint flags);
+          '@
+          $info = New-Object Msi.Shell+Info
+          $size = [System.Runtime.InteropServices.Marshal]::SizeOf($info)
+          $null = [Msi.Shell]::SHGetFileInfo($link, 0, [ref]$info, $size, 0x100) # SHGFI_ICON, large
+          if ($info.Icon -eq [IntPtr]::Zero) { Write-Host 'The shell drew no shortcut icon'; exit 1 }
+          New-Item -ItemType Directory -Force out/shots-msi | Out-Null
+          [System.Drawing.Icon]::FromHandle($info.Icon).ToBitmap().Save("$PWD\out\shots-msi\shortcut-icon.png")
       - name: Drive the installed program
         shell: pwsh
         run: .github/scripts/ui-check.ps1 -App "$env:ProgramFiles\Spotlight\Spotlight.App.exe" -Shots out/shots-msi
