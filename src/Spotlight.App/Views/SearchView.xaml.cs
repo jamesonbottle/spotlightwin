@@ -305,6 +305,8 @@ public sealed partial class SearchView : UserControl
             return;
         }
 
+        // With a row to show, the list has its panel.
+        AttachWheel();
         _ = ViewModel.LoadIconAsync(row);
     }
 

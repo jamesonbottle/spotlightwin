@@ -119,7 +119,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
 - 680 DIP wide; one height: 8+48+8+8×48+8 = 456, whatever is listed (empty space below few matches); max 8 rows, the app list scrolls; no matches and errors with no rows: message centered below the query row; client area = window
 - `MicaBackdrop` (blurred wallpaper, as in Settings), system theme
-- Scrolling: stock `ListView` scroller with its own template; the position is a 2 DIP indicator in an 8 DIP gutter right of the rows, centered between the row highlight and the window edge, always shown while there is more to scroll, takes no input, one form; Up/Down scroll with the platform's bring-into-view animation
+- Scrolling: stock `ListView` scroller with its own template; the position is a 2 DIP indicator in an 8 DIP gutter right of the rows, centered between the row highlight and the window edge, always shown while there is more to scroll, takes no input, one form; Up/Down scroll with the platform's bring-into-view animation; one wheel notch moves one row, touch and touchpad come to rest on a row
 - Open with Windows key (default off): a lone tap of either Win key toggles instead of opening Start; combinations, Win+click and Win+wheel stay the system's; low-level hooks on their own thread, mouse hook only while Win is held
 - Keys: Alt+Space toggle (not registered while the Windows key opens the window); Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
@@ -241,11 +241,12 @@ tests/
 - ~~Result menu: "Open file location" for files~~
 - ~~Common shell links: advanced system properties, group policy editor and the like~~
 - ~~Scroll indicator outside the list, not interactive, never changing form~~
+- ~~Main list scrolls exactly one item~~
 
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).
 - Alignment at 100% scale is unchecked.
-- Wheel and touchpad scrolling have no UI check beyond a screenshot.
+- Touch and touchpad scrolling have no UI check.
 - The elevation part of the Native AOT gate is unverified.
 - The idle exit, theme icons, right-click menu items and indexing dots have no UI test.
 - Run as administrator with a real UAC prompt, and for Store apps, is unverified.

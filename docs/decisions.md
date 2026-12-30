@@ -305,3 +305,9 @@
   that is not one of its named parts, bound to its offset. The stock bar was rejected: it lies over
   the rows and widens under the pointer. Drawing the position from code was rejected: it has to
   find the scroller, and the earlier attempt was removed.
+
+## One row per wheel notch (2026-12-31)
+
+- **Wheel (owner asked, custom code):** the rows' panel takes the wheel and moves the scroller to the
+  next row. The scroller's own step was rejected: it has no setting for its length.
+- **Touch and touchpad:** the scroller's mandatory snap points.

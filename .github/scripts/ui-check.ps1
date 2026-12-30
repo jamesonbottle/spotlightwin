@@ -37,6 +37,23 @@ function Says([string]$text) {
     $named = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), $text
     [bool][System.Windows.Automation.AutomationElement]::FromHandle((Window)).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $named)
 }
+# The names of the rows from the top of the list down.
+function Rows-Shown {
+    $of = { param($type) New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), $type }
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle((Window))
+    $list = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (& $of ([System.Windows.Automation.ControlType]::List)))
+    # Rows scrolled out are still laid out, above the list.
+    $top = $list.Current.BoundingRectangle.Top - 1
+    $list.FindAll([System.Windows.Automation.TreeScope]::Children, (& $of ([System.Windows.Automation.ControlType]::ListItem))) |
+        Where-Object { $_.Current.BoundingRectangle.Top -ge $top } |
+        Sort-Object { $_.Current.BoundingRectangle.Top } |
+        ForEach-Object { $_.Current.Name }
+}
+# Negative turns toward the user, down the list; 120 is one notch.
+function Wheel([int]$delta) {
+    [Ui.User32]::mouse_event(0x800, 0, 0, [BitConverter]::ToUInt32([BitConverter]::GetBytes($delta), 0), [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 100
+}
 function Full-Size { [Math]::Abs((Height) - 456) -le 1 }
 function Frame {
     $outer = New-Object Ui.User32+Rect
@@ -118,13 +135,23 @@ foreach ($mode in 'light', 'dark') {
         # The window has one size: the query row and eight result rows.
         Check (Wait-Until { Full-Size }) "$mode window is full size before typing (client height $(Height))"
         Shot "$mode-empty"
-        # One notch of the wheel over the list; the screenshot shows the list scrolled.
+        # Each notch of the wheel over the list moves it by one row.
         $at = New-Object Ui.User32+Rect
         $null = [Ui.User32]::GetWindowRect((Window), [ref]$at)
         $null = [Ui.User32]::SetCursorPos($at.Left + 200, $at.Top + 200)
-        [Ui.User32]::mouse_event(0x800, 0, 0, [uint32]4294967176, [UIntPtr]::Zero)
+        $before = @(Rows-Shown)
+        Wheel -120
         Start-Sleep -Seconds 2
         Shot "$mode-wheel"
+        Check (@(Rows-Shown)[0] -eq $before[1]) "$mode one notch moves one row (top: $(@(Rows-Shown)[0]))"
+        Wheel -120; Wheel -120
+        Start-Sleep -Seconds 2
+        Check (@(Rows-Shown)[0] -eq $before[3]) "$mode quick notches move a row each (top: $(@(Rows-Shown)[0]))"
+        Wheel 120; Wheel 120; Wheel 120
+        Start-Sleep -Seconds 2
+        Check (@(Rows-Shown)[0] -eq $before[0]) "$mode notches back return to the top (top: $(@(Rows-Shown)[0]))"
+        Wheel -120
+        Start-Sleep -Seconds 1
         foreach ($step in 1..10) { [System.Windows.Forms.SendKeys]::SendWait('{DOWN}') }
         Start-Sleep -Seconds 1
         Shot "$mode-browse-scrolled"

@@ -103,6 +103,8 @@
                 HorizontalScrollBarVisibility="Disabled"
                 VerticalScrollMode="Auto"
                 VerticalScrollBarVisibility="Auto"
+                VerticalSnapPointsType="Mandatory"
+                VerticalSnapPointsAlignment="Near"
                 ZoomMode="Disabled"
                 IsTabStop="False"
                 AutomationProperties.AccessibilityView="Raw">
