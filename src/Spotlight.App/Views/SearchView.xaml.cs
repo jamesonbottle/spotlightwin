@@ -348,7 +348,7 @@ public sealed partial class SearchView : UserControl
     {
         var message = ViewModel.Message;
         var empty = ViewModel.Rows.Count == 0;
-        var shown = empty ? CenterMessage : MessageRow;
+        FrameworkElement shown = empty ? CenterMessage : MessageRow;
         var wasHidden = shown.Visibility == Visibility.Collapsed;
         MessageText.Text = message;
         CenterMessage.Text = message;
