@@ -12,9 +12,9 @@
     <Thickness x:Key="ContentMargin">0,8,0,0</Thickness>
     <Thickness x:Key="WindowPadding">8</Thickness>
     <x:Double x:Key="ResultRowHeight">48</x:Double>
-    <!-- A letter above its apps, in the middle of its row, 2 left of the type glyphs' center. -->
+    <!-- A letter above its apps, in the middle of its row, 6 left of the type glyphs' center. -->
     <x:Double x:Key="HeaderRowHeight">32</x:Double>
-    <Thickness x:Key="HeaderPadding">10,0,14,0</Thickness>
+    <Thickness x:Key="HeaderPadding">6,0,18,0</Thickness>
     <x:Double x:Key="GlyphSize">20</x:Double>
     <!-- Pixels asked of the shell, then averaged down: most icons carry a sharp image this large. -->
     <x:Double x:Key="IconSourceSize">48</x:Double>
