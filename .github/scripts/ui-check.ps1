@@ -37,6 +37,23 @@ function Says([string]$text) {
     $named = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), $text
     [bool][System.Windows.Automation.AutomationElement]::FromHandle((Window)).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $named)
 }
+function Brightness([int]$x, [int]$y) {
+    $dot = New-Object System.Drawing.Bitmap 1, 1
+    $graphics = [System.Drawing.Graphics]::FromImage($dot)
+    $graphics.CopyFromScreen($x, $y, 0, 0, $dot.Size)
+    $value = $dot.GetPixel(0, 0).GetBrightness()
+    $graphics.Dispose(); $dot.Dispose()
+    $value
+}
+# The scroll position is a shape, which the automation tree does not list: looked for on screen,
+# in the right padding at the top of the list against the same column lower down.
+function Position-Shown {
+    $rect = New-Object Ui.User32+Rect
+    $null = [Ui.User32]::GetWindowRect((Window), [ref]$rect)
+    $scale = [Ui.User32]::GetDpiForWindow((Window)) / 96
+    $x = $rect.Right - [int](4 * $scale)
+    [Math]::Abs((Brightness $x ($rect.Top + [int](76 * $scale))) - (Brightness $x ($rect.Top + [int](420 * $scale)))) -gt 0.1
+}
 function Full-Size { [Math]::Abs((Height) - 456) -le 1 }
 function Frame {
     $outer = New-Object Ui.User32+Rect
@@ -118,6 +135,14 @@ foreach ($mode in 'light', 'dark') {
         # The window has one size: the query row and eight result rows.
         Check (Wait-Until { Full-Size }) "$mode window is full size before typing (client height $(Height))"
         Shot "$mode-empty"
+        Check (Wait-Until { Position-Shown }) "$mode the app list shows its scroll position"
+        # One notch of the wheel over the list; the screenshot shows where it comes to rest.
+        $at = New-Object Ui.User32+Rect
+        $null = [Ui.User32]::GetWindowRect((Window), [ref]$at)
+        $null = [Ui.User32]::SetCursorPos($at.Left + 200, $at.Top + 200)
+        [Ui.User32]::mouse_event(0x800, 0, 0, [uint32]4294967176, [UIntPtr]::Zero)
+        Start-Sleep -Seconds 2
+        Shot "$mode-wheel"
         foreach ($step in 1..10) { [System.Windows.Forms.SendKeys]::SendWait('{DOWN}') }
         Start-Sleep -Seconds 1
         Shot "$mode-browse-scrolled"

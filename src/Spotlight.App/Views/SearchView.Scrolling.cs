@@ -21,8 +21,13 @@ public sealed partial class SearchView
 
         _scroller = scroller;
         scroller.ViewChanged += OnViewChanged;
-        scroller.RegisterPropertyChangedCallback(ScrollViewer.ScrollableHeightProperty, (_, _) => ShowPosition());
-        scroller.RegisterPropertyChangedCallback(ScrollViewer.ViewportHeightProperty, (_, _) => ShowPosition());
+        // Either size changes how far there is to scroll.
+        scroller.SizeChanged += (_, _) => ShowPosition();
+        if (scroller.Content is FrameworkElement content)
+        {
+            content.SizeChanged += (_, _) => ShowPosition();
+        }
+
         ShowPosition();
     }
 

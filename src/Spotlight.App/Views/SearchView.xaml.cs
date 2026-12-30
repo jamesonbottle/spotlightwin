@@ -306,6 +306,8 @@ public sealed partial class SearchView : UserControl
             return;
         }
 
+        // The list may be loaded before its template is applied; with a row, it is.
+        AttachScrolling();
         _ = ViewModel.LoadIconAsync(row);
     }
 
