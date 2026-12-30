@@ -29,17 +29,18 @@ internal sealed class ShellIcons(UiOptions options)
                 _cache.Clear();
             }
 
-            _cache[key] = icon = LoadAsync(key.Item1, size);
+            var source = Math.Max(size, (int)(double)Application.Current.Resources["IconSourceSize"]);
+            _cache[key] = icon = LoadAsync(key.Item1, size, source);
         }
 
         return icon;
     }
 
-    private static async Task<ImageSource?> LoadAsync(string parsingName, int size)
+    private static async Task<ImageSource?> LoadAsync(string parsingName, int size, int source)
     {
         try
         {
-            var image = await StaTask.Run(() => ShellImage.Read(parsingName, size));
+            var image = await StaTask.Run(() => ShellImage.Read(parsingName, source)?.Fit(size));
             if (image is null)
             {
                 return null;

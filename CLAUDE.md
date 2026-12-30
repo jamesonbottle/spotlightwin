@@ -192,7 +192,7 @@ src/
   Spotlight.Indexer/    elevated, no UI
     Ntfs/ Index/ Ipc/
   Spotlight.Core/       pure C#; no Windows UI, no P/Invoke
-    Abstractions/ Matching/ Models/ Options/ Ranking/
+    Abstractions/ Imaging/ Matching/ Models/ Options/ Ranking/
   Spotlight.Contracts/  RPC interface, DTOs, protocol
 tests/
   Spotlight.Core.Tests/  Spotlight.Indexer.Tests/  Spotlight.Benchmarks/

@@ -151,3 +151,9 @@
 - **White with a black outline (owner asked for theme-aware icons):** Windows shows a program or
   shortcut icon from the file and does not switch it by theme, so one image must read on both. The
   tray and window icons still switch. The blue icon is gone.
+
+## Icon pixels (2026-12-30)
+
+- **Shell icons (custom code):** read at 48 px and area-averaged to the drawn size; colors are
+  premultiplied when the shell returns them straight. WIC's scaler was rejected: more native surface
+  and it does not detect straight alpha. Scaling in XAML was rejected: it jags large reductions.

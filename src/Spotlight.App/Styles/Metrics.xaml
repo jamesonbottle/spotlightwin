@@ -10,6 +10,8 @@
     <Thickness x:Key="WindowPadding">8</Thickness>
     <x:Double x:Key="ResultRowHeight">48</x:Double>
     <x:Double x:Key="GlyphSize">20</x:Double>
+    <!-- Pixels asked of the shell, then averaged down: most icons carry a sharp image this large. -->
+    <x:Double x:Key="IconSourceSize">48</x:Double>
     <x:Double x:Key="MenuWidth">200</x:Double>
     <x:Double x:Key="MenuSpacing">8</x:Double>
     <x:Double x:Key="RightColumnMinWidth">32</x:Double>
