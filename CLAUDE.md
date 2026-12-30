@@ -118,7 +118,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
 - 680 DIP wide; one height: 8+48+8+8×48+8 = 456, whatever is listed (empty space below few matches); max 8 rows, the app list scrolls; no matches and errors with no rows: message centered below the query row; client area = window
 - `MicaBackdrop` (blurred wallpaper, as in Settings), system theme
-- Scrolling: stock `ListView` scroller, its bar hidden; rests on whole rows; position drawn 4 wide in the right padding, taking no input; Up/Down scroll with the platform's bring-into-view animation
+- Scrolling: stock `ListView` scroller, its bar hidden; wheel and touch scroll freely, no snapping to rows; position drawn 4 wide in the right padding, taking no input; Up/Down scroll with the platform's bring-into-view animation
 - Open with Windows key (default off): a lone tap of either Win key toggles instead of opening Start; combinations, Win+click and Win+wheel stay the system's; low-level hooks on their own thread, mouse hook only while Win is held
 - Keys: Alt+Space toggle (not registered while the Windows key opens the window); Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
@@ -242,7 +242,7 @@ tests/
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).
 - Alignment at 100% scale is unchecked.
-- Wheel and touchpad snapping to rows, and the look of the scroll position, have no UI test.
+- Wheel and touchpad scrolling have no UI check beyond a screenshot.
 - The elevation part of the Native AOT gate is unverified.
 - The idle exit, theme icons, right-click menu items and indexing dots have no UI test.
 - Run as administrator with a real UAC prompt, and for Store apps, is unverified.

@@ -279,8 +279,7 @@
 
 - **Scroll position (custom code, owner asked):** a rectangle in the window padding, following the
   list's `ScrollViewer`. The stock bar draws over the rows and takes input.
-- **Rest on whole rows (custom code):** the offset is rounded once a scroll ends. Snap points were
-  not used: they are not confirmed to apply to the mouse wheel on this list.
+- **No snapping (owner):** the list stops where the wheel or a finger leaves it.
 
 ## Library folders (2026-12-30)
 

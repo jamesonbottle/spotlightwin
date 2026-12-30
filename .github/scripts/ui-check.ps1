@@ -136,7 +136,7 @@ foreach ($mode in 'light', 'dark') {
         Check (Wait-Until { Full-Size }) "$mode window is full size before typing (client height $(Height))"
         Shot "$mode-empty"
         Check (Wait-Until { Position-Shown }) "$mode the app list shows its scroll position"
-        # One notch of the wheel over the list; the screenshot shows where it comes to rest.
+        # One notch of the wheel over the list; the screenshot shows the list scrolled.
         $at = New-Object Ui.User32+Rect
         $null = [Ui.User32]::GetWindowRect((Window), [ref]$at)
         $null = [Ui.User32]::SetCursorPos($at.Left + 200, $at.Top + 200)
