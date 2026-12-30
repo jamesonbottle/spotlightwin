@@ -42,7 +42,8 @@ public sealed partial class SearchView : UserControl
             ShowMessage();
             ShowSelection();
         };
-        ResultList.Loaded += (_, _) => AttachScrolling();
+        // Raised after every layout, so neither a late template nor a new list length is missed.
+        ResultList.LayoutUpdated += (_, _) => ShowPosition();
     }
 
     public event EventHandler? QuitRequested;
@@ -306,8 +307,6 @@ public sealed partial class SearchView : UserControl
             return;
         }
 
-        // The list may be loaded before its template is applied; with a row, it is.
-        AttachScrolling();
         _ = ViewModel.LoadIconAsync(row);
     }
 

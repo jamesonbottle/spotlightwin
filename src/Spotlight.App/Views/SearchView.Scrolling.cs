@@ -9,25 +9,6 @@ public sealed partial class SearchView
 {
     private ScrollViewer? _scroller;
 
-    private void AttachScrolling()
-    {
-        if (_scroller is not null || FindScroller(ResultList) is not { } scroller)
-        {
-            return;
-        }
-
-        _scroller = scroller;
-        scroller.ViewChanged += (_, _) => ShowPosition();
-        // Either size changes how far there is to scroll.
-        scroller.SizeChanged += (_, _) => ShowPosition();
-        if (scroller.Content is FrameworkElement content)
-        {
-            content.SizeChanged += (_, _) => ShowPosition();
-        }
-
-        ShowPosition();
-    }
-
     private static ScrollViewer? FindScroller(DependencyObject parent)
     {
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
@@ -44,7 +25,19 @@ public sealed partial class SearchView
 
     private void ShowPosition()
     {
-        var scrollable = _scroller!.ScrollableHeight;
+        if (_scroller is null)
+        {
+            if (FindScroller(ResultList) is not { } scroller)
+            {
+                return;
+            }
+
+            _scroller = scroller;
+            // Scrolling moves the content without a new layout.
+            scroller.ViewChanged += (_, _) => ShowPosition();
+        }
+
+        var scrollable = _scroller.ScrollableHeight;
         // Also hides it for a fraction of a pixel left over by rounding.
         if (scrollable < 1)
         {
