@@ -203,8 +203,7 @@ tests/
 - App → Core, Contracts; Indexer → Core, Contracts; Contracts → Core; Core → none
 - Win32 names: `NativeMethods.txt` of the calling project
 
-##
-To-Do First
+## Open
 - Add the missing black/white .ico files	Do first - check if done 
 - Recolour package PNGs from blue	Black/white by theme where Windows allows it - fix fringing and aliasing - check if done 
 - WinUI 3 tray menu, Quit only Keeps Shell_NotifyIcon, no new package - check if done 
