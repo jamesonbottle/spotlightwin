@@ -157,6 +157,15 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         await ExecuteAsync(row, ActionKind.Open);
     }
 
+    /// <summary>Opens the first row, once the list is that of what is typed.</summary>
+    public async Task OpenFirstAsync()
+    {
+        if (await SettleAsync())
+        {
+            await ExecuteAsync(Rows.Count > 0 ? Rows[0] : null, ActionKind.Open);
+        }
+    }
+
     public Task RunAsAdminAsync(ResultRow row) => ExecuteAsync(row, ActionKind.RunAsAdmin);
 
     public async Task RunFirstAsAdminAsync()

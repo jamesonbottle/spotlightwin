@@ -33,6 +33,7 @@ public sealed partial class SearchView : UserControl
             new TypedEventHandler<UIElement, ContextRequestedEventArgs>(OnContextRequested),
             handledEventsToo: true);
         ViewModel.PropertyChanged += OnViewModelChanged;
+        WatchPointer();
         // Focus asked for before the first layout is lost.
         Loaded += (_, _) => FocusQuery();
         ResultList.ContainerContentChanging += OnContainerContentChanging;
@@ -70,6 +71,7 @@ public sealed partial class SearchView : UserControl
     /// <summary>Brings the list up to date as the window is shown.</summary>
     public void Reveal()
     {
+        StartPointerRest();
         ViewModel.Reload();
         ShowSelection();
         // Rows kept from the last time may now be on a monitor of another scale.
@@ -212,6 +214,8 @@ public sealed partial class SearchView : UserControl
     private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args)
     {
         args.Handled = true;
+        // A click that closes a menu must not open anything.
+        _rest.End();
         var menu = SettingsMenu;
         if (RowUnder(args) is { } row)
         {
@@ -333,8 +337,14 @@ public sealed partial class SearchView : UserControl
     private static bool IsDown(VirtualKey key) =>
         InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
 
-    private async void OnItemClick(object sender, ItemClickEventArgs e) =>
-        await ViewModel.OpenAsync((ResultRow)e.ClickedItem);
+    private async void OnItemClick(object sender, ItemClickEventArgs e)
+    {
+        // Under a mouse not yet moved the row is chance: the release opens the first one instead.
+        if (!IsPointerResting())
+        {
+            await ViewModel.OpenAsync((ResultRow)e.ClickedItem);
+        }
+    }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {

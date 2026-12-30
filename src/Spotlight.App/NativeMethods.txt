@@ -2,6 +2,7 @@ BHID_EnumItems
 DefSubclassProc
 FOLDERID_AppsFolder
 GetCursorPos
+GetSystemMetrics
 GetDpiForWindow
 GetForegroundWindow
 IEnumShellItems

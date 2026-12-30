@@ -311,3 +311,8 @@
 - **Wheel (owner asked, custom code):** the rows' panel takes the wheel and moves the scroller to the
   next row. The scroller's own step was rejected: it has no setting for its length.
 - **Touch and touchpad:** the scroller's mandatory snap points.
+
+## Click with a resting mouse (2026-12-31)
+
+- **Inside the window:** a click outside keeps closing the window. Taking clicks from all of the
+  screen was rejected: it needs a mouse hook and takes away the click that dismisses.
