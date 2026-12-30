@@ -159,9 +159,8 @@ public sealed partial class MainWindow : Window
     {
         var model = _view.ViewModel;
         var row = Metric("ResultRowHeight");
-        var header = Metric("HeaderRowHeight");
-        // A list longer than this scrolls.
-        var list = Math.Min(model.Rows.Sum(entry => entry.IsHeader ? header : row), model.MaxVisibleRows * row);
+        // Letters take a row like any other; a list longer than this scrolls.
+        var list = Math.Min(model.Rows.Count, model.MaxVisibleRows) * row;
         return Metric("CollapsedHeight") + list + (model.Message.Length > 0 ? row : 0);
     }
 

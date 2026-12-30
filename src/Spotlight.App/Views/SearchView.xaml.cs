@@ -17,6 +17,8 @@ namespace Spotlight.App.Views;
 public sealed partial class SearchView : UserControl
 {
     private ResultRow? _menuRow;
+    private SmoothScroll? _scroll;
+    private bool _stepping;
 
     public SearchView(SearchViewModel viewModel, SettingsViewModel settings)
     {
@@ -34,6 +36,7 @@ public sealed partial class SearchView : UserControl
         ViewModel.PropertyChanged += OnViewModelChanged;
         // Focus asked for before the first layout is lost.
         Loaded += (_, _) => FocusQuery();
+        ResultList.Loaded += (_, _) => _scroll ??= SmoothScroll.Attach(ResultList);
         ResultList.ContainerContentChanging += OnContainerContentChanging;
         ViewModel.LayoutChanged += (_, _) => ShowSelection();
     }
@@ -85,10 +88,10 @@ public sealed partial class SearchView : UserControl
         switch (command)
         {
             case SearchCommand.SelectPrevious:
-                ViewModel.MoveSelection(-1);
+                Step(-1);
                 break;
             case SearchCommand.SelectNext:
-                ViewModel.MoveSelection(1);
+                Step(1);
                 break;
             case SearchCommand.Open:
                 await ViewModel.OpenAsync();
@@ -186,8 +189,6 @@ public sealed partial class SearchView : UserControl
             return;
         }
 
-        args.ItemContainer.MinHeight = (double)Application.Current.Resources[
-            row.IsHeader ? "HeaderRowHeight" : "ResultRowHeight"];
         args.ItemContainer.IsHitTestVisible = row.IsEntry;
         _ = ViewModel.LoadIconAsync(row);
     }
@@ -202,12 +203,29 @@ public sealed partial class SearchView : UserControl
         }
 
         // The letter comes into view with the first app under it.
-        if (index > 0 && ViewModel.Rows[index - 1].IsHeader)
+        var first = index > 0 && ViewModel.Rows[index - 1].IsHeader ? index - 1 : index;
+        // Arrow keys glide there; a new list is shown where it belongs at once.
+        if (_stepping && _scroll is not null)
         {
-            ResultList.ScrollIntoView(ViewModel.Rows[index - 1]);
+            var height = (double)Application.Current.Resources["ResultRowHeight"];
+            _scroll.Reveal(first * height, (index + 1) * height);
+            return;
+        }
+
+        _scroll?.Stop();
+        if (first != index)
+        {
+            ResultList.ScrollIntoView(ViewModel.Rows[first]);
         }
 
         ResultList.ScrollIntoView(ViewModel.Rows[index]);
+    }
+
+    private void Step(int delta)
+    {
+        _stepping = true;
+        ViewModel.MoveSelection(delta);
+        _stepping = false;
     }
 
     private static bool IsDown(VirtualKey key) =>

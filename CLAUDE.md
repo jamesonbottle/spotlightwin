@@ -115,7 +115,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 
 ### UI
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
-- 680 DIP wide; max 8 rows (longer app list scrolls; header 32); full = 8+56+8×48+8 = 456; client area = window
+- 680 DIP wide; max 8 rows (longer app list scrolls; a letter takes a 48 row, centered over the type glyphs); full = 8+56+8×48+8 = 456; client area = window
 - `DesktopAcrylicBackdrop`, system theme
 - Keys: Alt+Space toggle; Up/Down; Enter; Shift+Enter run first result as administrator; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
@@ -124,8 +124,8 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - No clear button, type label, thumbnails, emoji, third-party fonts
 - Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme; program file and shortcut white with black outline, 16–256 px
 - Tray: right-click menu with Quit only (plain Win32 menu); left click does nothing
-- Grid 4 DIP; padding 8; query row 56; result row 48; row padding 12; columns 32; glyph/icon 20; gap 12
-- Long name: end trim; long path: middle trim; `UseLayoutRounding`; selection/scrollbar never shift content
+- Grid 4 DIP; padding 8; query row 56; result row 48; row padding 12; columns 32; glyph/icon 24, shell icons cut to their visible pixels; text 16, subtitle 14; gap 12
+- Long name: end trim; long path: middle trim; `UseLayoutRounding`; selection/scrollbar never shift content; scrollbar 8 wide in the right padding, beside the rows
 - Progress: indexing only, "Indexing" + text dots, 400 ms (`""` `.` `..` `...`, then third blinks); no rings, bars, spinners, shimmer
 
 ### Animation
@@ -137,6 +137,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 
 - Platform transitions first; decelerate in, accelerate out; no bounce, overshoot, scale, stagger, slide
 - Result list: no item animations (add, remove, reorder)
+- Scrolling by wheel and arrows: critically damped spring, builds momentum, rests on whole rows
 - Diff by stable ID, never clear/refill; unchanged rows static
 - New keystroke retargets from current values; input never delayed
 - One resize per result set

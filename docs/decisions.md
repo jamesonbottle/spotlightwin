@@ -244,3 +244,13 @@
 - **As apps:** each entry is listed as an app under its file name, so ranking, the letter list and
   the hiding of the same file from the file search work unchanged.
 - **Limit:** an app with no file in these folders, such as most Store apps, is not listed.
+
+## Scrolling and alignment (2026-12-30)
+
+- **Momentum scroll (custom code, owner asked):** `ScrollSpring` drives the list from the rendering
+  event. `ChangeView` with its own animation was rejected: each call restarts from no speed. Touch
+  and precision touchpads keep the platform's inertia.
+- **Scrollbar (custom template):** the stock bar is 12 DIP and overlays the rows; this one is 8 and
+  fills the right window padding.
+- **One row height (owner):** letters take a full row, so eight whole rows always fit.
+- **Icon size:** shell icons are cut to their visible pixels and scaled to one box.

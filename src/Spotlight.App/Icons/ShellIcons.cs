@@ -20,7 +20,7 @@ internal sealed class ShellIcons(UiOptions options)
     /// <returns>Null when the shell has no icon; a finished task when the icon was read before.</returns>
     public Task<ImageSource?> GetAsync(SearchItem item)
     {
-        var size = (int)Math.Round((double)Application.Current.Resources["GlyphSize"] * Scale);
+        var size = (int)Math.Round((double)Application.Current.Resources["IconSize"] * Scale);
         var key = (AppsFolder.ParsingName(item), size);
         if (!_cache.TryGetValue(key, out var icon))
         {
