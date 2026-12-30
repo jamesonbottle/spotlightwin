@@ -13,6 +13,8 @@
     <x:Double x:Key="HeaderRowHeight">32</x:Double>
     <Thickness x:Key="HeaderPadding">12,8,12,0</Thickness>
     <x:Double x:Key="GlyphSize">20</x:Double>
+    <!-- The ">" of a command: a chevron fills its box, so it is drawn smaller than an icon. -->
+    <x:Double x:Key="CommandGlyphSize">16</x:Double>
     <!-- Pixels asked of the shell, then averaged down: most icons carry a sharp image this large. -->
     <x:Double x:Key="IconSourceSize">48</x:Double>
     <!-- Half the side of the square around the pointer that the menu stays out of. -->

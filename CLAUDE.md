@@ -120,7 +120,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Keys: Alt+Space toggle; Up/Down; Enter; Shift+Enter run first result as administrator; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
-- Query row: magnifier in the shell icon column, beside the text (command prompt glyph for a `>` query); text aligned with titles
+- Query row: magnifier in the shell icon column, beside the text (a 16 DIP `>` chevron for a `>` query); text aligned with titles
 - No clear button, type label, thumbnails, emoji, third-party fonts
 - Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme; program file and shortcut white with black outline, 16–256 px
 - Tray: right-click menu with Quit only (plain Win32 menu); left click does nothing
@@ -228,7 +228,7 @@ tests/
 - ~~Result list: remove item animations (add, remove, reorder)~~
 - ~~Empty query: apps only, A–Z, letter headers for populated letters only; `#` group (all other names) on top~~
 - ~~Indexer results: non-empty query only~~
-- ~~`>` query: command glyph replaces the magnifier, no result row~~
+- ~~`>` query: chevron glyph replaces the magnifier, no result row~~
 
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).
