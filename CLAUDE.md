@@ -111,7 +111,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ### UI
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
 - 680 DIP wide; max 8 rows; full = 8+56+8×48+8 = 456; client area = window
-- `DesktopAcrylicBackdrop`, system theme; faint tint over it, white when dark, black when light
+- `DesktopAcrylicBackdrop`, system theme
 - Keys: Alt+Space toggle; Up/Down; Enter; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
 - Query row: magnifier in the shell icon column, beside the text; text aligned with titles

@@ -6,5 +6,5 @@
     <Window.SystemBackdrop>
         <DesktopAcrylicBackdrop />
     </Window.SystemBackdrop>
-    <Grid x:Name="Root" Background="{ThemeResource WindowTintBrush}" />
+    <Grid x:Name="Root" />
 </Window>
