@@ -86,7 +86,7 @@ $folders = (Block "`"{3C67513D-01DD-4637-8A68-80971EB9504F}:$target`"" (@(
         '"Property" = "8:ProgramMenuFolder"'
     ) + (Block '"Folders"' @())))
 
-# Without one of its own, a setup project's installed-apps entry shows a blank page.
+# Without one of its own, a setup project's shortcut and installed-apps entry show a blank page.
 $icon = $keys[[IO.Path]::Combine('Assets', 'Spotlight.ico')]
 if (-not $icon) { throw "Assets\Spotlight.ico is not in $Source" }
 
@@ -100,7 +100,7 @@ $shortcut = Block "`"{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:$(Key)`"" @(
     "`"Target`" = `"8:$($keys['Spotlight.App.exe'])`""
     "`"Folder`" = `"8:$menu`""
     "`"WorkingFolder`" = `"8:$target`""
-    '"Icon" = "8:"'
+    "`"Icon`" = `"8:$icon`""
     '"Feature" = "8:"')
 
 # Run by the indexer before its own file goes: the scheduled tasks always, the stored data only when
@@ -200,37 +200,6 @@ $project = Block '"DeployProject"' (@(
     '"SccProvider" = "8:"'
 ) + (Block '"Hierarchy"' @()) + (Block '"Configurations"' $configuration) + (Block '"Deployable"' $deployable))
 
-# A setup project only makes advertised shortcuts, and those take their icon from a copy that the Icon
-# table's documentation requires in EXE format. With DISABLEADVTSHORTCUTS, Windows Installer makes a
-# regular shortcut to the program instead, which shows the program file's own icon.
-function Disable-AdvertisedShortcuts([string]$package) {
-    Add-Type -Namespace Msi -Name Database -MemberDefinition @'
-[DllImport("msi.dll", CharSet = CharSet.Unicode)]
-public static extern uint MsiOpenDatabase(string path, IntPtr persist, out uint database);
-[DllImport("msi.dll", CharSet = CharSet.Unicode)]
-public static extern uint MsiDatabaseOpenView(uint database, string query, out uint view);
-[DllImport("msi.dll")] public static extern uint MsiViewExecute(uint view, uint record);
-[DllImport("msi.dll")] public static extern uint MsiDatabaseCommit(uint database);
-[DllImport("msi.dll")] public static extern uint MsiCloseHandle(uint handle);
-'@
-    function Confirm-Msi([uint32]$result) { if ($result) { throw "Windows Installer error $result" } }
-
-    $database = [uint32]0
-    $view = [uint32]0
-    $transact = [IntPtr]1  # MSIDBOPEN_TRANSACT
-    Confirm-Msi ([Msi.Database]::MsiOpenDatabase($package, $transact, [ref]$database))
-    try {
-        $query = 'INSERT INTO `Property` (`Property`, `Value`) VALUES (''DISABLEADVTSHORTCUTS'', ''1'')'
-        Confirm-Msi ([Msi.Database]::MsiDatabaseOpenView($database, $query, [ref]$view))
-        Confirm-Msi ([Msi.Database]::MsiViewExecute($view, 0))
-        Confirm-Msi ([Msi.Database]::MsiDatabaseCommit($database))
-    }
-    finally {
-        if ($view) { $null = [Msi.Database]::MsiCloseHandle($view) }
-        $null = [Msi.Database]::MsiCloseHandle($database)
-    }
-}
-
 $work = Join-Path ([IO.Path]::GetTempPath()) "spotlight-msi-$PID"
 try {
     New-Item -ItemType Directory -Force $work | Out-Null
@@ -249,7 +218,6 @@ try {
         if (Test-Path $log) { Get-Content $log | Out-Host }
         throw "The setup project did not build (exit code $exit)"
     }
-    Disable-AdvertisedShortcuts $built
 
     New-Item -ItemType Directory -Force (Split-Path $Output) | Out-Null
     Copy-Item -LiteralPath $built -Destination $Output -Force

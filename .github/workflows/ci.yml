@@ -190,21 +190,23 @@ jobs:
           if ($install.ExitCode -ne 0) { Get-Content out/msi/install.log -Tail 80; exit 1 }
           $link = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Spotlight.lnk"
           if (-not (Test-Path $link)) { Write-Host 'No Start menu entry'; exit 1 }
-          # A regular shortcut with no icon of its own shows the program file's.
-          $program = "$env:ProgramFiles\Spotlight\Spotlight.App.exe"
-          $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
-          Write-Host "Shortcut: $($shortcut.TargetPath), icon $($shortcut.IconLocation)"
-          if ($shortcut.TargetPath -ne $program) { Write-Host 'Not a regular shortcut to the program'; exit 1 }
-          if (($shortcut.IconLocation -replace ',-?\d+$') -notin '', $program) { Write-Host 'The shortcut has another icon'; exit 1 }
+          # With no icon of their own, both show a blank page.
+          $icon = (New-Object -ComObject WScript.Shell).CreateShortcut($link).IconLocation -replace ',-?\d+$'
+          $icon = [Environment]::ExpandEnvironmentVariables($icon)
+          Write-Host "Shortcut icon: $icon"
+          if (-not $icon -or -not (Test-Path $icon)) { Write-Host 'No shortcut icon'; exit 1 }
           # Windows Installer keeps this one with the product, not in the Uninstall key.
           $product = Get-ItemProperty 'HKLM:\SOFTWARE\Classes\Installer\Products\*' |
             Where-Object ProductName -eq 'Spotlight'
           Write-Host "Installed-apps icon: $($product.ProductIcon)"
           if (-not $product.ProductIcon -or -not (Test-Path $product.ProductIcon)) { Write-Host 'No installed-apps icon'; exit 1 }
           # A setup project garbles an icon with PNG images, and Windows then draws its blank one.
-          if ((Get-FileHash $product.ProductIcon).Hash -ne (Get-FileHash "$env:ProgramFiles\Spotlight\Assets\Spotlight.ico").Hash) {
-            Write-Host "Damaged installed-apps icon: $([Convert]::ToHexString([IO.File]::ReadAllBytes($product.ProductIcon)[0..181]))"
-            exit 1
+          $packaged = (Get-FileHash "$env:ProgramFiles\Spotlight\Assets\Spotlight.ico").Hash
+          foreach ($copy in $icon, $product.ProductIcon) {
+            if ((Get-FileHash $copy).Hash -ne $packaged) {
+              Write-Host "Damaged icon: $copy $([Convert]::ToHexString([IO.File]::ReadAllBytes($copy)[0..181]))"
+              exit 1
+            }
           }
           # The icon as the shell draws it for the Start menu entry, kept with the screenshots.
           Add-Type -AssemblyName System.Drawing
