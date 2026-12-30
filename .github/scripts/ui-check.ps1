@@ -54,11 +54,6 @@ function Wheel([int]$delta) {
     [Ui.User32]::mouse_event(0x800, 0, 0, [BitConverter]::ToUInt32([BitConverter]::GetBytes($delta), 0), [UIntPtr]::Zero)
     Start-Sleep -Milliseconds 100
 }
-function Click {
-    [Ui.User32]::mouse_event(0x2, 0, 0, 0, [UIntPtr]::Zero)
-    [Ui.User32]::mouse_event(0x4, 0, 0, 0, [UIntPtr]::Zero)
-    Start-Sleep -Milliseconds 900
-}
 function Full-Size { [Math]::Abs((Height) - 456) -le 1 }
 function Frame {
     $outer = New-Object Ui.User32+Rect
@@ -279,31 +274,6 @@ foreach ($mode in 'light', 'dark') {
         Keys '% '
         Keys 'zzqqxx'
         Check (Wait-Until { Says 'No results' }) "$mode Esc ends command mode"
-        Keys '{ESC}'
-        # A click before the mouse moves opens the first result, though the pointer lies lower down.
-        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
-        Start-Sleep -Seconds 1
-        $null = [Ui.User32]::GetWindowRect((Window), [ref]$box)
-        $null = [Ui.User32]::SetCursorPos($box.Left + 200, $box.Top + 184)
-        Keys '% '
-        Check (Wait-Until { Visible }) "$mode window shows under a resting pointer"
-        Keys 'notepad'
-        Start-Sleep -Seconds 2
-        Click
-        Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "$mode a click without a move opens the first result"
-        Check (Wait-Until { -not (Visible) }) "$mode window hides after that click"
-        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
-        Start-Sleep -Seconds 1
-        Keys '% '
-        Check (Wait-Until { Visible }) "$mode window shows before the pointer moves"
-        Keys 'notepad'
-        Start-Sleep -Seconds 2
-        # Onto the query row, where a click opens nothing once the mouse has moved.
-        $null = [Ui.User32]::SetCursorPos($box.Left + 300, $box.Top + 36)
-        Start-Sleep -Milliseconds 500
-        Click
-        Start-Sleep -Seconds 2
-        Check ((Visible) -and -not (Get-Process notepad -ErrorAction SilentlyContinue)) "$mode after a move a click beside the rows opens nothing"
         Keys '{ESC}'
         # The first item of a result's menu runs it; in the settings menu nothing would start.
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force

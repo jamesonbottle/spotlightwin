@@ -122,7 +122,6 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Scrolling: stock `ListView` scroller with its own template; the position is a 2 DIP indicator in an 8 DIP gutter right of the rows, centered between the row highlight and the window edge, always shown while there is more to scroll, takes no input, one form; Up/Down scroll with the platform's bring-into-view animation; one wheel notch moves one row, touch and touchpad come to rest on a row
 - Open with Windows key (default off): a lone tap of either Win key toggles instead of opening Start; combinations, Win+click and Win+wheel stay the system's; low-level hooks on their own thread, mouse hook only while Win is held
 - Keys: Alt+Space toggle (not registered while the Windows key opens the window); Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
-- Left click in the window while the mouse has not moved (past the drag threshold) or turned the wheel since the window appeared: opens the first row, whatever is under the pointer; a click outside still hides
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
 - Query row: magnifier in the shell icon column, beside the text (in command mode a `>` chevron of the same size and center, placeholder "Run"); text aligned with titles
@@ -243,7 +242,6 @@ tests/
 - ~~Common shell links: advanced system properties, group policy editor and the like~~
 - ~~Scroll indicator outside the list, not interactive, never changing form~~
 - ~~Main list scrolls exactly one item~~
-- ~~Left click opens the first item while the mouse has not moved~~
 
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).
