@@ -1,7 +1,7 @@
-using System.Diagnostics;
 using System.Security.Principal;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Spotlight.Contracts;
 using Spotlight.Core;
 using Spotlight.Core.Options;
 using Spotlight.Core.Ranking;
@@ -12,13 +12,13 @@ using StreamJsonRpc;
 
 namespace Spotlight.Indexer;
 
-/// <summary>Wires the server together and runs it while the app lives and asks.</summary>
+/// <summary>Wires the server together and runs it while the app stays connected and asks.</summary>
 internal static partial class IndexerHost
 {
     private const string AppFileName = "Spotlight.App.exe";
     private const string SettingsFileName = "appsettings.json";
 
-    public static async Task<int> RunAsync(string pipeName, SecurityIdentifier user, int appProcessId)
+    public static async Task<int> RunAsync(SecurityIdentifier user)
     {
         using var logging = LoggerFactory.Create(builder => builder.AddDebug());
         var logger = logging.CreateLogger(nameof(Indexer));
@@ -46,18 +46,18 @@ internal static partial class IndexerHost
         using var stop = new CancellationTokenSource();
         try
         {
-            using var app = Process.GetProcessById(appProcessId);
             var search = new IndexSearch(
                 new CategoryCatalog(fileTypes), new NoiseFilter(noise), SortKey.CreateDefault());
             var service = new IndexService(
                 Volumes.FindFixed(), search, SnapshotStore.CreateDefault(), index, stop.Cancel, TimeProvider.System);
             await using var server = new PipeServer(
-                pipeName, user, Path.Combine(AppContext.BaseDirectory, AppFileName));
+                Protocol.PipeName(user.Value), user, Path.Combine(AppContext.BaseDirectory, AppFileName));
 
             var indexing = service.RunAsync(stop.Token);
             var serving = server.ServeAsync(service, stop.Token);
             var idle = WaitUntilIdleAsync(service, index.IdleTimeout, stop.Token);
-            await Task.WhenAny(serving, idle, app.WaitForExitAsync(stop.Token));
+            // Serving ends when the app closes its end of the pipe.
+            await Task.WhenAny(serving, idle);
             await stop.CancelAsync();
             await Task.WhenAll(serving, indexing);
             return 0;
@@ -69,7 +69,7 @@ internal static partial class IndexerHost
         catch (Exception exception) when (exception is ArgumentException or IOException
             or UnauthorizedAccessException or ConnectionLostException)
         {
-            // The app is gone, or the pipe name is taken.
+            // The pipe broke, or its name is taken.
             Stopped(logger, exception.GetType().Name);
             return 1;
         }

@@ -1,52 +1,28 @@
 using System.ComponentModel;
-using System.Globalization;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using Windows.Win32;
 using Windows.Win32.Foundation;
+using Windows.Win32.System.Threading;
 using Windows.Win32.UI.Shell;
 using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Spotlight.App.Search;
 
-/// <summary>The elevated indexer, started through UAC.</summary>
-internal sealed class IndexerProcess : IDisposable
+/// <summary>Starting the indexer through UAC, and telling whether a process runs it.</summary>
+internal static class IndexerProcess
 {
-    private const string FileName = "Spotlight.Indexer.exe";
+    private const int PathCapacity = 32768;
 
-    private readonly SafeProcessHandle _handle;
+    public static string Path { get; } = System.IO.Path.Combine(AppContext.BaseDirectory, "Spotlight.Indexer.exe");
 
-    private IndexerProcess(SafeProcessHandle handle) => _handle = handle;
-
-    public unsafe uint Id
+    /// <param name="exitTimeout">When given, waits that long for the program to succeed.</param>
+    /// <returns>False when the user declines the UAC prompt.</returns>
+    public static unsafe bool Elevate(string argument, TimeSpan? exitTimeout = null)
     {
-        get
-        {
-            var added = false;
-            try
-            {
-                _handle.DangerousAddRef(ref added);
-                return PInvoke.GetProcessId((HANDLE)_handle.DangerousGetHandle());
-            }
-            finally
-            {
-                if (added)
-                {
-                    _handle.DangerousRelease();
-                }
-            }
-        }
-    }
-
-    /// <returns>Null when the user declines the UAC prompt.</returns>
-    public static unsafe IndexerProcess? Start(string pipeName, string userSid)
-    {
-        var path = Path.Combine(AppContext.BaseDirectory, FileName);
-        var arguments = string.Create(
-            CultureInfo.InvariantCulture, $"{pipeName} {userSid} {Environment.ProcessId}");
         fixed (char* verb = "runas")
-        fixed (char* file = path)
-        fixed (char* parameters = arguments)
+        fixed (char* file = Path)
+        fixed (char* parameters = argument)
         {
             var request = new SHELLEXECUTEINFOW
             {
@@ -57,15 +33,59 @@ internal sealed class IndexerProcess : IDisposable
                 lpParameters = new PCWSTR(parameters),
                 nShow = (int)SHOW_WINDOW_CMD.SW_HIDE,
             };
-            if (PInvoke.ShellExecuteEx(ref request))
+            if (!PInvoke.ShellExecuteEx(ref request))
             {
-                return new IndexerProcess(new SafeProcessHandle(request.hProcess, ownsHandle: true));
+                var error = Marshal.GetLastPInvokeError();
+                return error == (int)WIN32_ERROR.ERROR_CANCELLED ? false : throw new Win32Exception(error);
             }
 
-            var error = Marshal.GetLastPInvokeError();
-            return error == (int)WIN32_ERROR.ERROR_CANCELLED ? null : throw new Win32Exception(error);
+            using var process = new SafeProcessHandle(request.hProcess, ownsHandle: true);
+            if (exitTimeout is { } timeout)
+            {
+                if (PInvoke.WaitForSingleObject(process, (uint)timeout.TotalMilliseconds) != WAIT_EVENT.WAIT_OBJECT_0
+                    || !PInvoke.GetExitCodeProcess(process, out var exitCode)
+                    || exitCode != 0)
+                {
+                    throw new IOException("The indexer did not register its task.");
+                }
+            }
+
+            return true;
         }
     }
 
-    public void Dispose() => _handle.Dispose();
+    public static unsafe bool IsRunBy(uint processId)
+    {
+        using var process = new SafeProcessHandle(
+            PInvoke.OpenProcess(PROCESS_ACCESS_RIGHTS.PROCESS_QUERY_LIMITED_INFORMATION, false, processId),
+            ownsHandle: true);
+        if (process.IsInvalid)
+        {
+            return false;
+        }
+
+        var path = new char[PathCapacity];
+        var length = (uint)path.Length;
+        var added = false;
+        try
+        {
+            process.DangerousAddRef(ref added);
+            fixed (char* buffer = path)
+            {
+                return PInvoke.QueryFullProcessImageName(
+                        (HANDLE)process.DangerousGetHandle(),
+                        PROCESS_NAME_FORMAT.PROCESS_NAME_WIN32,
+                        new PWSTR(buffer),
+                        &length)
+                    && path.AsSpan(0, (int)length).Equals(Path, StringComparison.OrdinalIgnoreCase);
+            }
+        }
+        finally
+        {
+            if (added)
+            {
+                process.DangerousRelease();
+            }
+        }
+    }
 }

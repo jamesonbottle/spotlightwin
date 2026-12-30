@@ -15,6 +15,14 @@ command. To remove it:
 Get-AppxPackage Spotlight | Remove-AppxPackage
 ```
 
+The first file search of an installed copy asks for administrator approval once and registers a
+scheduled task, which later searches use without a prompt. Removing the package leaves the task; delete
+it from an administrator PowerShell, signed in as the same user:
+
+```powershell
+schtasks /delete /tn "Spotlight Indexer $([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)" /f
+```
+
 To build it locally (Visual Studio C++ workload and Windows SDK needed):
 
 ```powershell

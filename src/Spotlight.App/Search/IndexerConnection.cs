@@ -17,7 +17,6 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
 {
     private readonly CancellationTokenSource _stopped = new();
     private Task? _connecting;
-    private IndexerProcess? _process;
     private NamedPipeClientStream? _pipe;
     private JsonRpc? _rpc;
 
@@ -102,24 +101,24 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
         IsUnavailable = false;
         try
         {
-            var pipeName = $"{Protocol.PipeNamePrefix}.{Guid.NewGuid():N}";
             string sid;
             using (var identity = WindowsIdentity.GetCurrent())
             {
                 sid = identity.User!.Value;
             }
 
+            bool started;
             SetElevating(true);
             try
             {
-                _process = await StaTask.Run(() => IndexerProcess.Start(pipeName, sid));
+                started = await StaTask.Run(() => IndexerStart.Start(sid, options.RegisterTimeout));
             }
             finally
             {
                 SetElevating(false);
             }
 
-            if (_process is null || !await OpenAsync(pipeName, _process.Id))
+            if (!started || !await OpenAsync(Protocol.PipeName(sid)))
             {
                 Lose();
             }
@@ -133,7 +132,7 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private async Task<bool> OpenAsync(string pipeName, uint serverId)
+    private async Task<bool> OpenAsync(string pipeName)
     {
         _pipe = new NamedPipeClientStream(
             ".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous, TokenImpersonationLevel.Identification);
@@ -141,8 +140,8 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
         timeout.CancelAfter(options.ConnectTimeout);
         await _pipe.ConnectAsync(timeout.Token);
 
-        // Nothing is sent to a server other than the one just started.
-        if (!IsServedBy(_pipe, serverId))
+        // Anyone can create a pipe of this name; nothing is sent unless the indexer serves it.
+        if (!IsServedByIndexer(_pipe))
         {
             return false;
         }
@@ -194,7 +193,7 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private static unsafe bool IsServedBy(NamedPipeClientStream pipe, uint processId)
+    private static unsafe bool IsServedByIndexer(NamedPipeClientStream pipe)
     {
         var added = false;
         try
@@ -202,7 +201,7 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
             pipe.SafePipeHandle.DangerousAddRef(ref added);
             uint server = 0;
             return PInvoke.GetNamedPipeServerProcessId((HANDLE)pipe.SafePipeHandle.DangerousGetHandle(), &server)
-                && server == processId;
+                && IndexerProcess.IsRunBy(server);
         }
         finally
         {
@@ -226,7 +225,5 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
         _rpc = null;
         _pipe?.Dispose();
         _pipe = null;
-        _process?.Dispose();
-        _process = null;
     }
 }

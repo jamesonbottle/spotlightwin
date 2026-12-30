@@ -6,4 +6,15 @@ public static class Protocol
     public const int Version = 1;
 
     public const string PipeNamePrefix = "Spotlight.Indexer";
+
+    /// <summary>Derived from the user, as the scheduled task takes no arguments from its caller.</summary>
+    public static string PipeName(string userSid) => $"{PipeNamePrefix}.{userSid}";
+
+    public static string TaskName(string userSid) => $"Spotlight Indexer {userSid}";
+
+    /// <summary>Makes the indexer serve the app.</summary>
+    public const string ServeArgument = "--serve";
+
+    /// <summary>Makes the elevated indexer register its scheduled task and leave.</summary>
+    public const string RegisterArgument = "--register";
 }

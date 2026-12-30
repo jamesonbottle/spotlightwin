@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Security.AccessControl;
-using System.Security.Principal;
 
 namespace Spotlight.Indexer.Index;
 
@@ -12,18 +11,15 @@ public sealed class SnapshotStore(string folder)
 {
     private const int BufferSize = 1024 * 1024;
 
-    private static readonly SecurityIdentifier Administrators = new(WellKnownSidType.BuiltinAdministratorsSid, null);
-    private static readonly SecurityIdentifier System = new(WellKnownSidType.LocalSystemSid, null);
-
-    public static SnapshotStore CreateDefault() => new(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Spotlight"));
+    public static SnapshotStore CreateDefault() => new(SecureFolder.DefaultPath);
 
     public (SnapshotHeader Header, RecordStore Records)? Load(uint serial)
     {
         try
         {
             var file = new FileInfo(PathFor(serial));
-            if (!FolderIsSafe() || !file.Exists || !IsTrusted(file.GetAccessControl(AccessControlSections.Owner)))
+            if (!SecureFolder.Ensure(folder) || !file.Exists
+                || !SecureFolder.IsTrusted(file.GetAccessControl(AccessControlSections.Owner)))
             {
                 return null;
             }
@@ -45,7 +41,7 @@ public sealed class SnapshotStore(string folder)
     {
         try
         {
-            if (!FolderIsSafe())
+            if (!SecureFolder.Ensure(folder))
             {
                 return false;
             }
@@ -58,9 +54,7 @@ public sealed class SnapshotStore(string folder)
                 Snapshot.Write(stream, header, records);
             }
 
-            var security = new FileSecurity();
-            security.SetOwner(Administrators);
-            temporary.SetAccessControl(security);
+            SecureFolder.GiveToAdministrators(temporary);
             File.Move(temporary.FullName, path, overwrite: true);
             return true;
         }
@@ -69,50 +63,6 @@ public sealed class SnapshotStore(string folder)
         {
             return false;
         }
-    }
-
-    private static bool IsTrusted(FileSystemSecurity security)
-    {
-        var owner = security.GetOwner(typeof(SecurityIdentifier));
-        return Administrators.Equals(owner) || System.Equals(owner);
-    }
-
-    private static DirectorySecurity AdministratorsOnly()
-    {
-        var security = new DirectorySecurity();
-        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-        security.SetOwner(Administrators);
-        foreach (var account in (SecurityIdentifier[])[Administrators, System])
-        {
-            security.AddAccessRule(new FileSystemAccessRule(
-                account,
-                FileSystemRights.FullControl,
-                InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit,
-                PropagationFlags.None,
-                AccessControlType.Allow));
-        }
-
-        return security;
-    }
-
-    private bool FolderIsSafe()
-    {
-        var directory = new DirectoryInfo(folder);
-        if (!directory.Exists)
-        {
-            directory.Create(AdministratorsOnly());
-            directory.Refresh();
-        }
-
-        // A link could lead anywhere, and another owner could change the rules back.
-        if ((directory.Attributes & FileAttributes.ReparsePoint) != 0
-            || !IsTrusted(directory.GetAccessControl(AccessControlSections.Owner)))
-        {
-            return false;
-        }
-
-        directory.SetAccessControl(AdministratorsOnly());
-        return true;
     }
 
     private string PathFor(uint serial) =>

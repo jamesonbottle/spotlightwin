@@ -128,3 +128,13 @@
   resource index and the Windows App SDK registrations.
 - **Check (CI, windows-2025, commit 3a9b35f):** the package installs unsigned and the installed app
   passes the UI check. Installing on Windows 11 itself is not yet verified.
+
+## Indexer task (2026-12-30)
+
+- **`schtasks.exe`:** the indexer registers, and the app queries and runs, the task with the Windows
+  tool and a task definition built with BCL XML. The Task Scheduler COM interfaces through CsWin32 were
+  rejected: more native surface for the same three operations.
+- **Definition file:** written to the administrators-only folder in `%ProgramData%`, never to a folder
+  where a user process could swap it before an elevated read.
+- **App lifetime:** the indexer exits when the app closes the pipe, so it needs no process ID.
+- **Open:** CI runs with UAC off, so the task was not queried or run from a standard-integrity app.

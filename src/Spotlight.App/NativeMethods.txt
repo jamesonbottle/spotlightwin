@@ -20,7 +20,10 @@ SystemParametersInfo
 UnregisterHotKey
 WM_HOTKEY
 GetNamedPipeServerProcessId
-GetProcessId
+GetExitCodeProcess
+OpenProcess
+QueryFullProcessImageName
+WaitForSingleObject
 SEE_MASK_NOCLOSEPROCESS
 WIN32_ERROR
 DwmSetWindowAttribute
