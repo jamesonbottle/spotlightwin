@@ -464,118 +464,24 @@ dotnet run -c Release --project tests/Spotlight.Benchmarks
 ## 11a. CI (GitHub Actions)
 **Goal:** test, publish and smoke-run x64 on every change.
 
-File - `.github/workflows/ci.yml`
-```yaml
-name: ci
-on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
+File - `.github/workflows/ci.yml`; jobs run in parallel unless one needs another's output.
 
-permissions:
-  contents: read
+| Job | Needs | Does |
+|---|---|---|
+| `test` | - | unit and indexer tests; build benchmarks |
+| `build` | - | publish indexer and app; locale check |
+| `ui` | `build` | smoke run, UI script, stability run (manual runs only) |
+| `package` | - | publish indexer, pack MSIX |
+| `ui-msix` | `package` | install unsigned, UI script on the installed app |
+| `release` | `test`, `ui`, `ui-msix` | GitHub release (push to `main` only) |
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
-jobs:
-  build:
-    runs-on: windows-2025
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
-        with:
-          global-json-file: global.json
-      - name: Test
-        run: |
-          dotnet test --project tests/Spotlight.Core.Tests -c Release
-          dotnet test --project tests/Spotlight.Indexer.Tests -c Release
-      - name: Build benchmarks
-        run: dotnet build tests/Spotlight.Benchmarks -c Release
-      - name: Publish indexer
-        run: dotnet publish src/Spotlight.Indexer -c Release -r win-x64 -o out/indexer
-      - name: Publish app
-        run: dotnet publish src/Spotlight.App -c Release -r win-x64 -p:Platform=x64 -o out/app
-      - name: Put the indexer beside the app
-        run: Copy-Item out/indexer/Spotlight.Indexer.exe out/app/
-      - name: Run published binaries
-        shell: pwsh
-        run: |
-          out/indexer/Spotlight.Indexer.exe --scan | Write-Host
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          $app = Start-Process out/app/Spotlight.App.exe -PassThru
-          Add-Type -Namespace Smoke -Name User32 -MemberDefinition @'
-          [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-          public static extern IntPtr FindWindow(string className, string title);
-          [DllImport("user32.dll")]
-          public static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
-          [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
-          [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
-          [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window, out Rect rect);
-          [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr window);
-          [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
-          public struct Rect { public int Left, Top, Right, Bottom; }
-          '@
-          try {
-            $deadline = (Get-Date).AddSeconds(30)
-            do {
-              Start-Sleep -Milliseconds 500
-              $window = [Smoke.User32]::FindWindow([NullString]::Value, 'Spotlight')
-              $visible = $window -ne [IntPtr]::Zero -and [Smoke.User32]::IsWindowVisible($window)
-            } until ($visible -or $app.HasExited -or (Get-Date) -gt $deadline)
-            if (-not $visible -or $app.HasExited) { Write-Host 'No search window'; exit 1 }
-
-            $owner = 0
-            $null = [Smoke.User32]::GetWindowThreadProcessId($window, [ref]$owner)
-            $rect = New-Object Smoke.User32+Rect
-            $null = [Smoke.User32]::GetWindowRect($window, [ref]$rect)
-            $client = New-Object Smoke.User32+Rect
-            $null = [Smoke.User32]::GetClientRect($window, [ref]$client)
-            $scale = [Smoke.User32]::GetDpiForWindow($window) / 96
-            $screen = [Smoke.User32]::GetSystemMetrics(0)
-            Write-Host "Window: $($rect.Left),$($rect.Top) to $($rect.Right),$($rect.Bottom), screen width $screen"
-            if ($owner -ne $app.Id) { Write-Host 'Window of another process'; exit 1 }
-            if ([Math]::Abs($client.Right - 680 * $scale) -gt 1) { Write-Host 'Wrong width'; exit 1 }
-            if ([Math]::Abs($client.Bottom - 72 * $scale) -gt 1) { Write-Host 'Wrong height'; exit 1 }
-            if ([Math]::Abs($rect.Left + $rect.Right - $screen) -gt 1) { Write-Host 'Not centered'; exit 1 }
-
-            $second = Start-Process out/app/Spotlight.App.exe -PassThru
-            $null = $second.Handle
-            if (-not $second.WaitForExit(30000)) {
-              Stop-Process -Id $second.Id
-              Write-Host 'Second instance did not exit'
-              exit 1
-            }
-            if ($second.ExitCode -ne 0) { Write-Host "Second instance: $($second.ExitCode)"; exit 1 }
-            if ($app.HasExited) { Write-Host 'First instance exited'; exit 1 }
-          } finally {
-            if (-not $app.HasExited) { Stop-Process -Id $app.Id }
-          }
-      - name: Stability run
-        if: github.event_name == 'workflow_dispatch'
-        shell: pwsh
-        run: .github/scripts/stress-check.ps1
-      - name: Check locales
-        shell: pwsh
-        run: |
-          $bad = Get-ChildItem out -Recurse -Include *.mui,*.resources.dll |
-            Where-Object { $_.Directory.Name -notin 'en-us', 'app', 'indexer' }
-          if ($bad) { $bad.FullName; exit 1 }
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: spotlight-x64
-          path: out/
-          if-no-files-found: error
-```
-- Release - push to `main`, after the build passes: GitHub release `v1.0.<run number>`, one asset `Spotlight.msix`; only this job has `contents: write`
+- Changes to `*.md` and `docs/` only - no run
+- Release - push to `main`, after every job passes: GitHub release `v1.0.<run number>`, one asset `Spotlight.msix`; only this job has `contents: write`
 - Warnings - errors (`Directory.Build.props`)
 - UI script - `.github/scripts/ui-check.ps1` drives hotkey, search, launch, quit; screenshots in the artifact
 - UAC prompts, visuals at 150%/200% and high contrast - manual check
 - Benchmarks - built in CI, not run
-- MSIX - packed, installed unsigned and driven by the UI check on every run
+- MSIX - packed, installed unsigned and driven by the UI check on every run of the workflow
 - Stability run - `.github/scripts/stress-check.ps1`, manual workflow runs only
 - Actions - pin to commit SHAs at scaffold
 
