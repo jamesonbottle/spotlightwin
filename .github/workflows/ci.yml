@@ -203,7 +203,10 @@ jobs:
           # A setup project garbles an icon with PNG images, and Windows then draws its blank one.
           $packaged = (Get-FileHash "$env:ProgramFiles\Spotlight\Assets\Spotlight.ico").Hash
           foreach ($copy in $icon, $product.ProductIcon) {
-            if ((Get-FileHash $copy).Hash -ne $packaged) { Write-Host "Damaged icon: $copy"; exit 1 }
+            if ((Get-FileHash $copy).Hash -ne $packaged) {
+              Write-Host "Damaged icon: $copy $([Convert]::ToHexString([IO.File]::ReadAllBytes($copy)[0..181]))"
+              exit 1
+            }
           }
           # The icon as the shell draws it for the Start menu entry, kept with the screenshots.
           Add-Type -AssemblyName System.Drawing
@@ -222,7 +225,9 @@ jobs:
           $null = [Msi.Shell]::SHGetFileInfo($link, 0, [ref]$info, $size, 0x100) # SHGFI_ICON, large
           if ($info.Icon -eq [IntPtr]::Zero) { Write-Host 'The shell drew no shortcut icon'; exit 1 }
           New-Item -ItemType Directory -Force out/shots-msi | Out-Null
-          [System.Drawing.Icon]::FromHandle($info.Icon).ToBitmap().Save("$PWD\out\shots-msi\shortcut-icon.png")
+          $drawn = "$PWD\out\shots-msi\shortcut-icon.png"
+          [System.Drawing.Icon]::FromHandle($info.Icon).ToBitmap().Save($drawn)
+          Write-Host "SHOT shortcut-icon $([Convert]::ToBase64String([IO.File]::ReadAllBytes($drawn)))"
       - name: Drive the installed program
         shell: pwsh
         run: .github/scripts/ui-check.ps1 -App "$env:ProgramFiles\Spotlight\Spotlight.App.exe" -Shots out/shots-msi
