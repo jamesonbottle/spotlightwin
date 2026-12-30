@@ -13,6 +13,8 @@ public static extern uint ExtractIconEx(string file, int index, IntPtr large, In
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
 [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr window);
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
 public struct Rect { public int Left, Top, Right, Bottom; }
 [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 public struct IconId { public int Size; public IntPtr Window; public uint Id; public Guid Item; }
@@ -101,6 +103,16 @@ foreach ($mode in 'light', 'dark') {
         Shot "$mode-empty"
         Check ((Indexers) -eq 0) "$mode no indexer before the first search"
         Check ((Frame) -eq 0) "$mode window has no frame (extra pixels $(Frame))"
+        # A right click in the query row opens the menu, which must reach below the window.
+        $box = New-Object Ui.User32+Rect
+        $null = [Ui.User32]::GetWindowRect((Window), [ref]$box)
+        $null = [Ui.User32]::SetCursorPos($box.Left + 200, $box.Top + 36)
+        [Ui.User32]::mouse_event(0x8, 0, 0, 0, [UIntPtr]::Zero)
+        [Ui.User32]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero)
+        Start-Sleep -Seconds 2
+        Shot "$mode-menu"
+        Keys '{ESC}'
+        Check (Visible) "$mode closing the menu keeps the window"
         Keys 'co'
         Start-Sleep -Seconds 3
         Shot "$mode-results"

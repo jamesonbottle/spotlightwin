@@ -51,12 +51,8 @@ public partial class App : Application, IDisposable
             show();
         }
 
-        _hotkey = new GlobalHotkey(
-            window.Handle,
-            services.GetRequiredService<HotkeyOptions>(),
-            settings.LoadHotkey());
+        _hotkey = new GlobalHotkey(window.Handle, services.GetRequiredService<HotkeyOptions>());
         _hotkey.Pressed += (_, _) => Show(window.Toggle);
-        services.GetRequiredService<SettingsViewModel>().Attach(_hotkey);
         services.GetRequiredService<SearchView>().QuitRequested += (_, _) => Quit(window);
 
         _tray = new TrayIcon(window.Handle);

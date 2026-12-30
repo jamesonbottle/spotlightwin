@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Spotlight.App.Styles;
 using Spotlight.App.ViewModels;
-using Spotlight.Core.Input;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -76,7 +75,6 @@ public sealed partial class SearchView : UserControl
 
     private void OnMenuClosed(object? sender, object e)
     {
-        Settings.CancelRecording();
         MenuChanged?.Invoke(this, false);
         FocusQuery();
     }
@@ -84,25 +82,6 @@ public sealed partial class SearchView : UserControl
     private void OnStartupToggled(object sender, RoutedEventArgs e) => Settings.SetStartsAtSignIn(StartupSwitch.IsOn);
 
     private void OnAppsOnlyToggled(object sender, RoutedEventArgs e) => Settings.SetAppsOnly(AppsOnlySwitch.IsOn);
-
-    private void OnHotkeyClick(object sender, RoutedEventArgs e) => Settings.BeginRecording();
-
-    private void OnHotkeyKeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (!Settings.IsRecording)
-        {
-            return;
-        }
-
-        e.Handled = true;
-        var modifiers = (IsDown(VirtualKey.Control) ? KeyModifiers.Control : default)
-            | (IsDown(VirtualKey.Menu) ? KeyModifiers.Alt : default)
-            | (IsDown(VirtualKey.Shift) ? KeyModifiers.Shift : default)
-            | (IsDown(VirtualKey.LeftWindows) || IsDown(VirtualKey.RightWindows) ? KeyModifiers.Win : default);
-        Settings.Press(modifiers, (int)e.Key);
-    }
-
-    private void OnHotkeyKeyUp(object sender, KeyRoutedEventArgs e) => Settings.Release((int)e.Key);
 
     private static bool IsDown(VirtualKey key) =>
         InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);

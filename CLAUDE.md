@@ -6,7 +6,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ## Rules
 
 ### Scope
-- In: installed apps; files/folders on local NTFS; open; one top-center window; tray; right-click menu (start at sign-in, apps only); MSI
+- In: installed apps; files/folders on local NTFS; open; one top-center window; tray; right-click menu (start at sign-in, apps only; opens downward); MSI
 - Out: web, network drives, cloud, telemetry, content search, calculator, conversions, dictionary, clipboard history, plugins, settings UI, custom themes, previews, auto-update, service, driver
 - Out (verification): 150%/200% scale, high contrast
 - Scheduled tasks: indexer task only
@@ -191,7 +191,7 @@ src/
   Spotlight.Indexer/    elevated, no UI
     Ntfs/ Index/ Ipc/
   Spotlight.Core/       pure C#; no Windows UI, no P/Invoke
-    Abstractions/ Input/ Matching/ Models/ Options/ Ranking/
+    Abstractions/ Matching/ Models/ Options/ Ranking/
   Spotlight.Contracts/  RPC interface, DTOs, protocol
 tests/
   Spotlight.Core.Tests/  Spotlight.Indexer.Tests/  Spotlight.Benchmarks/
@@ -208,7 +208,7 @@ tests/
 - Move query text next to the magnifier icon - do second
 - ~~Sync CLAUDE.md with the dots and context menu~~
 - Animations look too abrupt. - check if done 
-- Remove hotkey keybind field from context menu and its functionality and change context menu to flow down below instead of up and make it slimmer.
+- ~~Remove hotkey keybind field from context menu and its functionality and change context menu to flow down below instead of up and make it slimmer.~~
 - make it strip out pdb and other not needed files publish debug off release stripped builds only
 
 ## Open

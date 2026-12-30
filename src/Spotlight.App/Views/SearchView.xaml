@@ -34,7 +34,7 @@
         PreviewKeyDown="OnPreviewKeyDown">
         <Grid.ContextFlyout>
             <!-- The window is one row high when empty, so the menu may reach past it. -->
-            <Flyout x:Name="SettingsMenu" ShouldConstrainToRootBounds="False" Opening="OnMenuOpening" Closed="OnMenuClosed">
+            <Flyout x:Name="SettingsMenu" Placement="BottomEdgeAlignedLeft" ShouldConstrainToRootBounds="False" Opening="OnMenuOpening" Closed="OnMenuClosed">
                 <StackPanel Width="{StaticResource MenuWidth}" Spacing="{StaticResource MenuSpacing}">
                     <ToggleSwitch
                         x:Name="StartupSwitch"
@@ -46,14 +46,6 @@
                         x:Uid="AppsOnlySwitch"
                         IsOn="{x:Bind Settings.AppsOnly, Mode=OneWay}"
                         Toggled="OnAppsOnlyToggled" />
-                    <TextBlock x:Uid="HotkeyLabel" />
-                    <Button
-                        x:Name="HotkeyButton"
-                        HorizontalAlignment="Stretch"
-                        Content="{x:Bind Settings.HotkeyText, Mode=OneWay}"
-                        Click="OnHotkeyClick"
-                        PreviewKeyDown="OnHotkeyKeyDown"
-                        PreviewKeyUp="OnHotkeyKeyUp" />
                     <TextBlock
                         Text="{x:Bind Settings.Note, Mode=OneWay}"
                         TextWrapping="Wrap"
