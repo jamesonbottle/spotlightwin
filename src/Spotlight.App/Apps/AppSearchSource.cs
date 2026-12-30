@@ -47,6 +47,6 @@ internal sealed class AppSearchSource(
     private static IReadOnlyList<SearchItem> FindLinks(ShellLinkOptions links) =>
         ShellLinks.Find(
             links,
-            [Environment.SystemDirectory, Environment.GetFolderPath(Environment.SpecialFolder.Windows)],
+            (string[])[Environment.SystemDirectory, Environment.GetFolderPath(Environment.SpecialFolder.Windows)],
             File.Exists);
 }
