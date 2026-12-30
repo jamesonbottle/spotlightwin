@@ -44,6 +44,13 @@ internal static class Motion
         batch.End();
     }
 
+    /// <summary>Fades in an element that was not on screen.</summary>
+    public static void FadeIn(UIElement element, string metric)
+    {
+        ElementCompositionPreview.GetElementVisual(element).Opacity = 0;
+        Fade(element, visible: true, metric);
+    }
+
     /// <summary>Rows fade in, fade out and slide to their new place; nothing else moves.</summary>
     public static void AnimateRow(UIElement row)
     {

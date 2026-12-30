@@ -122,9 +122,9 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ### Animation
 | Case | ms |
 |---|---|
-| Show / hide: fade | 120 / 80 |
-| First results, late files, empty/error row: fade in | 120 |
-| Row move / new / removed | 100 / 100 / 80 |
+| Show / hide: fade | 130 / 86 |
+| First results, late files, new row, empty/error row: fade in | 130 |
+| Row move / removed | 108 / 86 |
 | Selection cross-fade | 80 |
 
 - Platform transitions first; decelerate in, accelerate out; no bounce, overshoot, scale, stagger, slide
@@ -208,7 +208,7 @@ tests/
 - ~~Fix the tray "Open" step in ui-check.ps1~~
 - Move query text next to the magnifier icon - do second
 - ~~Sync CLAUDE.md with the dots and context menu~~
-- Animations look too abrupt. - check if done 
+- ~~Animations look too abrupt.~~
 - ~~Remove hotkey keybind field from context menu and its functionality and change context menu to flow down below instead of up and make it slimmer.~~
 - make it strip out pdb and other not needed files publish debug off release stripped builds only
 

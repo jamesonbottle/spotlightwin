@@ -102,8 +102,7 @@ public sealed partial class SearchView : UserControl
                 MessageRow.Visibility = ViewModel.Message.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
                 if (wasHidden && ViewModel.Message.Length > 0)
                 {
-                    Motion.Fade(MessageRow, visible: false, "EmptyFadeDuration", () =>
-                        Motion.Fade(MessageRow, visible: true, "EmptyFadeDuration"));
+                    Motion.FadeIn(MessageRow, "EmptyFadeDuration");
                 }
 
                 break;
