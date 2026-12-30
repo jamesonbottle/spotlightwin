@@ -86,6 +86,10 @@ $folders = (Block "`"{3C67513D-01DD-4637-8A68-80971EB9504F}:$target`"" (@(
         '"Property" = "8:ProgramMenuFolder"'
     ) + (Block '"Folders"' @())))
 
+# Without one of its own, a setup project's shortcut and installed-apps entry show a blank page.
+$icon = $keys[[IO.Path]::Combine('Assets', 'Spotlight.ico')]
+if (-not $icon) { throw "Assets\Spotlight.ico is not in $Source" }
+
 $shortcut = Block "`"{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:$(Key)`"" @(
     '"Name" = "8:Spotlight"'
     '"Arguments" = "8:"'
@@ -96,24 +100,30 @@ $shortcut = Block "`"{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:$(Key)`"" @(
     "`"Target`" = `"8:$($keys['Spotlight.App.exe'])`""
     "`"Folder`" = `"8:$menu`""
     "`"WorkingFolder`" = `"8:$target`""
-    '"Icon" = "8:"'
+    "`"Icon`" = `"8:$icon`""
     '"Feature" = "8:"')
 
-# Removes the indexer's scheduled tasks before the indexer itself goes.
-$action = Key
-$actions = Block "`"{4AA51A2D-7D85-4A59-BA75-B0809FC8B380}:$action`"" @(
-    '"Name" = "8:Remove the indexer task"'
-    '"Condition" = "8:"'
-    "`"Object`" = `"8:$($keys['Spotlight.Indexer.exe'])`""
-    '"FileType" = "3:2"'
-    '"InstallAction" = "3:4"'
-    '"Arguments" = "8:--unregister"'
-    '"EntryPoint" = "8:"'
-    '"Sequence" = "3:1"'
-    "`"Identifier`" = `"8:$(Key)`""
-    '"InstallerClass" = "11:FALSE"'
-    '"CustomActionData" = "8:"'
-    '"Run64Bit" = "11:TRUE"')
+# Run by the indexer before its own file goes: the scheduled tasks always, the stored data only when
+# the program leaves for good rather than making way for a newer package.
+function Uninstall-Action([string]$name, [string]$argument, [string]$condition, [int]$sequence) {
+    Block "`"{4AA51A2D-7D85-4A59-BA75-B0809FC8B380}:$(Key)`"" @(
+        "`"Name`" = $(Text $name)"
+        "`"Condition`" = $(Text $condition)"
+        "`"Object`" = `"8:$($keys['Spotlight.Indexer.exe'])`""
+        '"FileType" = "3:2"'
+        '"InstallAction" = "3:4"'
+        "`"Arguments`" = $(Text $argument)"
+        '"EntryPoint" = "8:"'
+        "`"Sequence`" = `"3:$sequence`""
+        "`"Identifier`" = `"8:$(Key)`""
+        '"InstallerClass" = "11:FALSE"'
+        '"CustomActionData" = "8:"'
+        '"Run64Bit" = "11:TRUE"')
+}
+
+$actions = @(
+    Uninstall-Action 'Remove the indexer task' '--unregister' '' 1
+    Uninstall-Action 'Remove stored data' '--purge' 'NOT UPGRADINGPRODUCTCODE' 2)
 
 $product = @(
     '"Name" = "8:Microsoft Visual Studio"'
@@ -136,7 +146,7 @@ $product = @(
     '"Keywords" = "8:"'
     '"ARPCOMMENTS" = "8:"'
     '"ARPURLINFOABOUT" = "8:"'
-    '"ARPPRODUCTICON" = "8:"'
+    "`"ARPPRODUCTICON`" = `"8:$icon`"
     '"ARPIconIndex" = "3:0"'
     '"SearchPath" = "8:"'
     '"UseSystemSearchPath" = "11:TRUE"'

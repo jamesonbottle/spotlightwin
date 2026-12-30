@@ -6,7 +6,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ## Rules
 
 ### Scope
-- In: installed apps; files/folders on local NTFS; open; one top-center window; tray; right-click menu (start at sign-in, apps only; opens downward); MSI
+- In: installed apps; files/folders on local NTFS; open; one top-center window; tray; right-click menu (start at sign-in, apps only; native menu; opens downward, clear of the pointer); MSI
 - Out: web, network drives, cloud, telemetry, content search, calculator, conversions, dictionary, clipboard history, plugins, settings UI, custom themes, previews, auto-update, service, driver
 - Out (verification): 150%/200% scale, high contrast
 - Scheduled tasks: indexer task only
@@ -74,7 +74,8 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ### Processes
 - App: medium integrity, single instance (`AppInstance`), never elevated
 - Indexer: `requireAdministrator`; on demand (first file search, apps only off); exit: 5 min idle or App exit
-- Indexer: no launch, write, delete or execute on user files; admins only
+- Indexer: no launch, write, delete or execute on user files (except removing the app's own data at uninstall); admins only
+- Launch history: DPAPI, current user
 - Task: per user, highest privileges, interactive token, no trigger, no caller arguments; Program Files target only; re-register on path change
 - No task (other paths): UAC per start
 - UAC declined (1223): apps work; row "File search needs admin. Enter to retry."
@@ -157,7 +158,7 @@ dotnet run -c Release --project tests/Spotlight.Benchmarks
 - Jobs: `test`, `build` → `ui`, `msi` → `ui-msi`; `release`
 - Release: push to `main`, all pass → `v1.0.<run>` with MSI (unsigned); only job with `contents: write`
 - `*.md`, `docs/`: no run. Stability run: manual. Actions pinned to SHA
-- MSI: VS Installer Projects 3.0.0, Program Files, uninstall removes task
+- MSI: VS Installer Projects 3.0.0, Program Files, uninstall removes task and stored data; upgrade keeps data
 
 ### Git
 - `type(scope): imperative` ≤ 72; body: why

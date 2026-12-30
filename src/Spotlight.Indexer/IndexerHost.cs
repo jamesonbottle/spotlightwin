@@ -15,7 +15,6 @@ namespace Spotlight.Indexer;
 /// <summary>Wires the server together and runs it while the app stays connected and asks.</summary>
 internal static partial class IndexerHost
 {
-    private const string AppFileName = "Spotlight.App.exe";
     private const string SettingsFileName = "appsettings.json";
 
     public static async Task<int> RunAsync(SecurityIdentifier user)
@@ -51,7 +50,7 @@ internal static partial class IndexerHost
             var service = new IndexService(
                 Volumes.FindFixed(), search, SnapshotStore.CreateDefault(), index, stop.Cancel, TimeProvider.System);
             await using var server = new PipeServer(
-                Protocol.PipeName(user.Value), user, Path.Combine(AppContext.BaseDirectory, AppFileName));
+                Protocol.PipeName(user.Value), user, Path.Combine(AppContext.BaseDirectory, Protocol.AppFileName));
 
             var indexing = service.RunAsync(stop.Token);
             var serving = server.ServeAsync(service, stop.Token);

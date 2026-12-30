@@ -171,3 +171,33 @@
 - **Rejected:** treating a space as exactly one separator, which misses `mydoc` and reordered words;
   a fuzzy-score package, for the reason under Stage 1. The sort order is unchanged.
 - **Paths:** a query with `\` stays literal, because the streaming folder match compares characters.
+
+## Launch history (2026-12-30)
+
+- **DPAPI (owner):** `CryptProtectData` through CsWin32, current-user scope. `ProtectedData` was
+  rejected: a package for what the platform API does. Plain text from earlier versions is encrypted
+  on the next start.
+
+## Settings menu (2026-12-30)
+
+- **Native menu:** `MenuFlyout` sizes to its items; the fixed-width panel of switches was larger than
+  its content.
+- **Busy cursor:** a menu window under a resting pointer shows it (microsoft-ui-xaml#12516), so the
+  menu opens with an exclusion rectangle around the pointer. Constraining the menu to the window was
+  rejected: the empty window is one row high.
+
+## Uninstall (2026-12-30)
+
+- **Stored data (owner):** a second uninstall action, skipped on upgrade, stops the installed programs
+  and removes the index and each profile's files.
+- **Deletion (custom code):** the action is elevated and users control their folders, so only known
+  names are deleted, through a handle whose final path was checked. BCL deletion was rejected: it
+  follows junctions in parent folders.
+- **Limits:** the sign-in entry of a signed-out user stays (loading other hives was rejected), as do
+  files in a redirected local app data folder.
+
+## Installer icon (2026-12-30)
+
+- **Shortcut and installed apps:** a setup project uses neither the target's icon by default, so both
+  name the packaged `Spotlight.ico`.
+
