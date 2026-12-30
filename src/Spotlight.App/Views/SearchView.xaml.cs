@@ -2,10 +2,12 @@ using System.ComponentModel;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Spotlight.App.Styles;
 using Spotlight.App.ViewModels;
 using Spotlight.Core.Matching;
+using Windows.Foundation;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -19,8 +21,13 @@ public sealed partial class SearchView : UserControl
         Settings = settings;
         InitializeComponent();
         // The text box would otherwise show its own menu.
-        QueryBox.ContextFlyout = SettingsMenu;
+        QueryBox.ContextFlyout = null;
         QueryBox.SelectionFlyout = null;
+        // Opened by hand to place it; the text box may mark the request handled.
+        Surface.AddHandler(
+            ContextRequestedEvent,
+            new TypedEventHandler<UIElement, ContextRequestedEventArgs>(OnContextRequested),
+            handledEventsToo: true);
         ViewModel.PropertyChanged += OnViewModelChanged;
         // Focus asked for before the first layout is lost.
         Loaded += (_, _) => FocusQuery();
@@ -70,6 +77,24 @@ public sealed partial class SearchView : UserControl
         }
     }
 
+    // A menu window that opens under a resting pointer shows the busy cursor until the pointer
+    // moves (microsoft-ui-xaml#12516), so the menu is kept clear of it.
+    private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        args.Handled = true;
+        var options = new FlyoutShowOptions { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft };
+        // No position when asked from the keyboard.
+        if (args.TryGetPosition(Surface, out var point))
+        {
+            var clearance = (double)Application.Current.Resources["MenuPointerClearance"];
+            options.Position = point;
+            options.ExclusionRect = new Rect(
+                point.X - clearance, point.Y - clearance, 2 * clearance, 2 * clearance);
+        }
+
+        SettingsMenu.ShowAt(Surface, options);
+    }
+
     private void OnMenuOpening(object? sender, object e)
     {
         MenuChanged?.Invoke(this, true);
@@ -82,9 +107,9 @@ public sealed partial class SearchView : UserControl
         FocusQuery();
     }
 
-    private void OnStartupToggled(object sender, RoutedEventArgs e) => Settings.SetStartsAtSignIn(StartupSwitch.IsOn);
+    private void OnStartupClicked(object sender, RoutedEventArgs e) => Settings.SetStartsAtSignIn(StartupItem.IsChecked);
 
-    private void OnAppsOnlyToggled(object sender, RoutedEventArgs e) => Settings.SetAppsOnly(AppsOnlySwitch.IsOn);
+    private void OnAppsOnlyClicked(object sender, RoutedEventArgs e) => Settings.SetAppsOnly(AppsOnlyItem.IsChecked);
 
     private static bool IsDown(VirtualKey key) =>
         InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);

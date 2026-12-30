@@ -18,12 +18,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool AppsOnly { get; set; }
 
+    public bool HasNote => Note.Length > 0;
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNote))]
     public partial string Note { get; set; } = string.Empty;
 
     public void Refresh()
     {
-        Note = string.Empty;
         AppsOnly = _settings.AppsOnly;
         StartsAtSignIn = AutoStart.IsEnabled;
     }
@@ -47,6 +49,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         AppsOnly = appsOnly;
+        Note = string.Empty;
         try
         {
             _settings.SetAppsOnly(appsOnly);

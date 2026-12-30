@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Spotlight.App.Controls"
+    xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives"
     xmlns:models="using:Spotlight.App.ViewModels">
     <UserControl.Resources>
         <!-- The default template without its clear button, border and background. -->
@@ -32,27 +33,25 @@
         Padding="{StaticResource WindowPadding}"
         UseLayoutRounding="True"
         PreviewKeyDown="OnPreviewKeyDown">
-        <Grid.ContextFlyout>
+        <primitives:FlyoutBase.AttachedFlyout>
             <!-- The window is one row high when empty, so the menu may reach past it. -->
-            <Flyout x:Name="SettingsMenu" Placement="BottomEdgeAlignedLeft" ShouldConstrainToRootBounds="False" Opening="OnMenuOpening" Closed="OnMenuClosed">
-                <StackPanel Width="{StaticResource MenuWidth}" Spacing="{StaticResource MenuSpacing}">
-                    <ToggleSwitch
-                        x:Name="StartupSwitch"
-                        x:Uid="StartupSwitch"
-                        IsOn="{x:Bind Settings.StartsAtSignIn, Mode=OneWay}"
-                        Toggled="OnStartupToggled" />
-                    <ToggleSwitch
-                        x:Name="AppsOnlySwitch"
-                        x:Uid="AppsOnlySwitch"
-                        IsOn="{x:Bind Settings.AppsOnly, Mode=OneWay}"
-                        Toggled="OnAppsOnlyToggled" />
-                    <TextBlock
-                        Text="{x:Bind Settings.Note, Mode=OneWay}"
-                        TextWrapping="Wrap"
-                        Style="{StaticResource CaptionTextBlockStyle}" />
-                </StackPanel>
-            </Flyout>
-        </Grid.ContextFlyout>
+            <MenuFlyout x:Name="SettingsMenu" ShouldConstrainToRootBounds="False" Opening="OnMenuOpening" Closed="OnMenuClosed">
+                <ToggleMenuFlyoutItem
+                    x:Name="StartupItem"
+                    x:Uid="StartupItem"
+                    IsChecked="{x:Bind Settings.StartsAtSignIn, Mode=OneWay}"
+                    Click="OnStartupClicked" />
+                <ToggleMenuFlyoutItem
+                    x:Name="AppsOnlyItem"
+                    x:Uid="AppsOnlyItem"
+                    IsChecked="{x:Bind Settings.AppsOnly, Mode=OneWay}"
+                    Click="OnAppsOnlyClicked" />
+                <MenuFlyoutItem
+                    IsEnabled="False"
+                    Text="{x:Bind Settings.Note, Mode=OneWay}"
+                    Visibility="{x:Bind Settings.HasNote, Mode=OneWay}" />
+            </MenuFlyout>
+        </primitives:FlyoutBase.AttachedFlyout>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
