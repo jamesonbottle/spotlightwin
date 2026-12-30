@@ -36,6 +36,7 @@ internal sealed partial class WinKeyHook : IDisposable
     private readonly KeyTap _tap = new();
     private Thread? _thread;
     private uint _threadId;
+    private bool _installed;
 
     // Installed only while a Windows key is held, to see Win+click and Win+wheel.
     private SafeHandle? _mouse;
@@ -46,23 +47,25 @@ internal sealed partial class WinKeyHook : IDisposable
     public event EventHandler? Tapped;
 
     /// <summary>Installs or removes the hook.</summary>
-    public void Enable(bool enabled)
+    /// <returns>True when the Windows key now reaches this program.</returns>
+    public bool Enable(bool enabled)
     {
-        if (enabled == (_thread is not null))
-        {
-            return;
-        }
-
         if (!enabled)
         {
             Stop();
-            return;
+            return false;
+        }
+
+        if (_thread is not null)
+        {
+            return _installed;
         }
 
         using var ready = new ManualResetEventSlim();
         _thread = new Thread(() => Run(ready)) { IsBackground = true, Name = nameof(WinKeyHook) };
         _thread.Start();
         ready.Wait();
+        return _installed;
     }
 
     public void Dispose() => Stop();
@@ -77,6 +80,7 @@ internal sealed partial class WinKeyHook : IDisposable
         PInvoke.PostThreadMessage(_threadId, PInvoke.WM_QUIT, default, default);
         _thread.Join();
         _thread = null;
+        _installed = false;
     }
 
     private unsafe void Run(ManualResetEventSlim ready)
@@ -87,6 +91,7 @@ internal sealed partial class WinKeyHook : IDisposable
         PInvoke.PeekMessage(out _, HWND.Null, 0, 0, PEEK_MESSAGE_REMOVE_TYPE.PM_NOREMOVE);
         using var module = PInvoke.GetModuleHandle((string?)null);
         using var keyboard = PInvoke.SetWindowsHookEx(WINDOWS_HOOK_ID.WH_KEYBOARD_LL, &OnKeyboard, module, 0);
+        _installed = !keyboard.IsInvalid;
         if (keyboard.IsInvalid)
         {
             HookFailed(_logger, Marshal.GetLastPInvokeError());

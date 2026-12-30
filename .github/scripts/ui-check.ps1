@@ -352,6 +352,8 @@ foreach ($mode in 'light', 'dark') {
     $process = Start-Process $App -ArgumentList '--background' -PassThru
     try {
         Start-Sleep -Seconds 5
+        Keys '% '
+        Check (-not (Visible)) "Alt+Space does nothing while the Windows key opens the window"
         Tap-Win
         Check (Wait-Until { Visible }) "a Windows key tap shows the window"
         Shot 'win-key'

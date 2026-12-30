@@ -17,20 +17,28 @@ internal sealed class GlobalHotkey : IDisposable
     // Lets the static window procedure find this instance.
     private GCHandle _self;
 
+    private readonly HotkeyOptions _options;
+
     public unsafe GlobalHotkey(HWND window, HotkeyOptions options)
     {
         _window = window;
+        _options = options;
         _self = GCHandle.Alloc(this);
         PInvoke.SetWindowSubclass(window, &Procedure, Id, (nuint)GCHandle.ToIntPtr(_self));
-
-        // The fallback stands in while another program holds the primary.
-        if (!TryRegister(options.Primary))
-        {
-            TryRegister(options.Fallback);
-        }
     }
 
     public event EventHandler? Pressed;
+
+    /// <summary>Takes or gives up the hotkey; it starts out not taken.</summary>
+    public void Enable(bool enabled)
+    {
+        PInvoke.UnregisterHotKey(_window, Id);
+        // The fallback stands in while another program holds the primary.
+        if (enabled && !TryRegister(_options.Primary))
+        {
+            TryRegister(_options.Fallback);
+        }
+    }
 
     public unsafe void Dispose()
     {

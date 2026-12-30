@@ -66,8 +66,10 @@ public partial class App : Application, IDisposable
         _winKey = new WinKeyHook(services.GetRequiredService<ILogger<WinKeyHook>>());
         var dispatcher = window.DispatcherQueue;
         _winKey.Tapped += (_, _) => dispatcher.TryEnqueue(() => Show(window.Toggle));
-        settings.OpensWithWinKeyChanged += (_, _) => _winKey.Enable(settings.OpensWithWinKey);
-        _winKey.Enable(settings.OpensWithWinKey);
+        // One way to open at a time; the hotkey stays if the hook could not be installed.
+        void ApplyOpenKey() => _hotkey.Enable(!_winKey.Enable(settings.OpensWithWinKey));
+        settings.OpensWithWinKeyChanged += (_, _) => ApplyOpenKey();
+        ApplyOpenKey();
         services.GetRequiredService<SearchView>().QuitRequested += (_, _) => Quit(window);
 
         _tray = new TrayIcon(window.Handle);
