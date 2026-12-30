@@ -281,7 +281,7 @@ foreach ($mode in 'light', 'dark') {
         Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "apps only opens a desktop shortcut"
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
 
-        # The third item of the query row's menu lists only pinned, desktop and Start menu apps.
+        # The last item of the query row's menu lists only pinned, desktop and Start menu apps.
         Start-Sleep -Seconds 1
         Keys '% '
         Check (Wait-Until { Visible }) "window shows for user apps only"
@@ -292,7 +292,8 @@ foreach ($mode in 'light', 'dark') {
         [Ui.User32]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero)
         Start-Sleep -Seconds 2
         Shot 'user-apps-menu'
-        Keys '{DOWN}{DOWN}{DOWN}{ENTER}'
+        # Up reaches the last item whether or not the first one already has the focus.
+        Keys '{UP}{ENTER}'
         Check (Wait-Until { (Test-Path $settings) -and (Get-Content $settings -Raw) -match '"userAppsOnly": true' }) "user apps only is saved"
         Start-Sleep -Seconds 3
         Shot 'user-apps-list'
