@@ -19,7 +19,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial bool AppsOnly { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNote))]
     public partial string Note { get; set; } = string.Empty;
+
+    public bool HasNote => Note.Length > 0;
 
     public void Refresh()
     {

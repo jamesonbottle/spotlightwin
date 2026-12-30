@@ -35,7 +35,12 @@
         <Grid.ContextFlyout>
             <!-- The window is one row high when empty, so the menu may reach past it. -->
             <Flyout x:Name="SettingsMenu" Placement="BottomEdgeAlignedLeft" ShouldConstrainToRootBounds="False" Opening="OnMenuOpening" Closed="OnMenuClosed">
-                <StackPanel Width="{StaticResource MenuWidth}" Spacing="{StaticResource MenuSpacing}">
+                <Flyout.FlyoutPresenterStyle>
+                    <Style TargetType="FlyoutPresenter" BasedOn="{StaticResource DefaultFlyoutPresenterStyle}">
+                        <Setter Property="Padding" Value="{StaticResource MenuPadding}" />
+                    </Style>
+                </Flyout.FlyoutPresenterStyle>
+                <StackPanel Spacing="{StaticResource MenuSpacing}">
                     <ToggleSwitch
                         x:Name="StartupSwitch"
                         x:Uid="StartupSwitch"
@@ -48,6 +53,8 @@
                         Toggled="OnAppsOnlyToggled" />
                     <TextBlock
                         Text="{x:Bind Settings.Note, Mode=OneWay}"
+                        Visibility="{x:Bind Settings.HasNote, Mode=OneWay}"
+                        MaxWidth="{StaticResource MenuNoteMaxWidth}"
                         TextWrapping="Wrap"
                         Style="{StaticResource CaptionTextBlockStyle}" />
                 </StackPanel>
