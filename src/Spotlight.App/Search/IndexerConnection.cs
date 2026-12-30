@@ -38,12 +38,26 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
     /// <summary>Completes once <see cref="Service"/> is set or known to be unavailable.</summary>
     public Task ConnectAsync()
     {
+        // An idle indexer leaves; the next request starts another.
+        if (_rpc is { Completion.IsCompleted: true })
+        {
+            Reset();
+        }
+
         if (_connecting is null || (IsUnavailable && _connecting.IsCompleted))
         {
             _connecting = StartAsync();
         }
 
         return _connecting;
+    }
+
+    /// <summary>Forgets the indexer, so that the next request starts one.</summary>
+    public void Reset()
+    {
+        Close();
+        _connecting = null;
+        IsIndexing = false;
     }
 
     /// <summary>Forgets a broken pipe, so that the user can retry.</summary>

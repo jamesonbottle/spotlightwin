@@ -7,4 +7,7 @@ public sealed class IndexOptions
 
     /// <summary>How often a changed index is saved while running.</summary>
     public TimeSpan SnapshotInterval { get; set; } = TimeSpan.FromMinutes(5);
+
+    /// <summary>The indexer exits after this long without a request.</summary>
+    public TimeSpan IdleTimeout { get; set; } = TimeSpan.FromMinutes(5);
 }

@@ -25,7 +25,8 @@ function Keys([string]$keys) { [System.Windows.Forms.SendKeys]::SendWait($keys) 
 # CPU and private memory of each process over an idle half minute, with its busiest threads.
 function Report-Idle([string]$when) {
     Start-Sleep -Seconds 10
-    $processes = @(Get-Process Spotlight.App, Spotlight.Indexer)
+    # The indexer runs only once something has been searched.
+    $processes = @(Get-Process Spotlight.App, Spotlight.Indexer -ErrorAction SilentlyContinue)
     $before = @{}
     $started = @{}
     foreach ($one in $processes) {

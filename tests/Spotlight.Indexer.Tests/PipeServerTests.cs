@@ -15,7 +15,7 @@ namespace Spotlight.Indexer.Tests;
 
 public sealed class PipeServerTests
 {
-    private static IndexService Service() => new(
+    private static IndexService Service(TimeProvider? time = null) => new(
         [new VolumeInfo(@"Y:\", 1, IsNtfs: false)],
         new IndexSearch(
             new CategoryCatalog(new FileTypeOptions()),
@@ -23,7 +23,8 @@ public sealed class PipeServerTests
             SortKey.CreateDefault()),
         new SnapshotStore(Path.Combine(Path.GetTempPath(), "spotlight-unused")),
         new IndexOptions(),
-        () => { });
+        () => { },
+        time ?? TimeProvider.System);
 
     private static SecurityIdentifier CurrentUser()
     {
@@ -53,11 +54,33 @@ public sealed class PipeServerTests
     }
 
     [Fact]
+    public async Task ARequestRestartsTheIdleTime()
+    {
+        var time = new ManualTime();
+        var service = Service(time);
+
+        time.Seconds = 60;
+        Assert.Equal(TimeSpan.FromSeconds(60), service.IdleFor);
+        await service.GetStatusAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(TimeSpan.Zero, service.IdleFor);
+    }
+
+    [Fact]
     public async Task TakenNameIsRefused()
     {
         var name = $"{Protocol.PipeNamePrefix}.{Guid.NewGuid():N}";
         await using var first = new PipeServer(name, CurrentUser(), "first");
 
         Assert.ThrowsAny<Exception>(() => new PipeServer(name, CurrentUser(), "second"));
+    }
+
+    private sealed class ManualTime : TimeProvider
+    {
+        public long Seconds { get; set; }
+
+        public override long TimestampFrequency => 1;
+
+        public override long GetTimestamp() => Seconds;
     }
 }

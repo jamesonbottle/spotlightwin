@@ -23,7 +23,7 @@ public partial class App : Application, IDisposable
 
     public App() => InitializeComponent();
 
-    protected override async void OnLaunched(LaunchActivatedEventArgs args)
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         _host = Composition.Build();
         var services = _host.Services;
@@ -34,23 +34,12 @@ public partial class App : Application, IDisposable
         var window = services.GetRequiredService<MainWindow>();
         var index = services.GetRequiredService<IndexerConnection>();
         index.ElevationChanged += (_, _) => window.HoldOpen(index.IsElevating);
-        var connected = false;
 
-        // Once: a declined prompt is retried from its row, not by every show.
-        async Task ConnectOnceAsync()
-        {
-            if (!connected)
-            {
-                connected = true;
-                await index.ConnectAsync();
-            }
-        }
-
-        async void Show(Action show)
+        // The indexer is not started here: the first file search does that.
+        void Show(Action show)
         {
             apps.RefreshIfStale();
             show();
-            await ConnectOnceAsync();
         }
 
         _hotkey = new GlobalHotkey(
@@ -65,11 +54,10 @@ public partial class App : Application, IDisposable
         _tray.OpenRequested += (_, _) => Show(window.Summon);
         _tray.QuitRequested += (_, _) => Quit(window);
 
-        // Started at sign-in: stay out of the way, and ask for admin only once the user opens it.
+        // Started at sign-in: stay out of the way.
         if (!StartedAtSignIn())
         {
             window.Summon();
-            await ConnectOnceAsync();
         }
     }
 

@@ -111,6 +111,7 @@ foreach ($mode in 'light', 'dark') {
         Keys '% '
         if (-not (Visible)) { Keys '% ' }
         Shot "$mode-empty"
+        Check ((Indexers) -eq 0) "$mode no indexer before the first search"
         Check ((Frame) -eq 0) "$mode window has no frame (extra pixels $(Frame))"
         Keys 'co'
         Start-Sleep -Seconds 3

@@ -12,7 +12,8 @@ public sealed class IndexService(
     IndexSearch search,
     SnapshotStore snapshots,
     IndexOptions options,
-    Action requestShutdown) : ISearchService
+    Action requestShutdown,
+    TimeProvider time) : ISearchService
 {
     private readonly VolumeIndex[] _indexes =
         [.. volumes.Where(volume => volume.IsNtfs).Select(volume => new VolumeIndex(volume))];
@@ -20,6 +21,10 @@ public sealed class IndexService(
     private readonly List<string> _skipped = [.. volumes.Where(volume => !volume.IsNtfs).Select(volume => volume.Root)];
 
     private volatile bool _ready;
+    private long _lastRequest = time.GetTimestamp();
+
+    /// <summary>Time since the last request, or since the start.</summary>
+    public TimeSpan IdleFor => time.GetElapsedTime(Interlocked.Read(ref _lastRequest));
 
     /// <summary>
     /// Fills the indexes, then follows the journals until cancelled and saves on the way out.
@@ -56,17 +61,21 @@ public sealed class IndexService(
         }
     }
 
-    public Task<IReadOnlyList<FileHit>> SearchAsync(string query, int limit, CancellationToken cancellationToken) =>
-        Task.Run<IReadOnlyList<FileHit>>(
+    public Task<IReadOnlyList<FileHit>> SearchAsync(string query, int limit, CancellationToken cancellationToken)
+    {
+        Touch();
+        return Task.Run<IReadOnlyList<FileHit>>(
             () =>
             [
                 .. search.Search(_indexes, query, limit, cancellationToken).Select(result => new FileHit(
                     result.Item.Path, result.Item.Name, result.Item.Category, result.Match, result.IsNoisy)),
             ],
             cancellationToken);
+    }
 
     public Task<IndexStatus> GetStatusAsync(CancellationToken cancellationToken)
     {
+        Touch();
         string[] skipped;
         lock (_skipped)
         {
@@ -85,6 +94,8 @@ public sealed class IndexService(
         requestShutdown();
         return Task.CompletedTask;
     }
+
+    private void Touch() => Interlocked.Exchange(ref _lastRequest, time.GetTimestamp());
 
     private async Task FollowAsync(List<VolumeSync> volumeSyncs, CancellationToken cancellationToken)
     {

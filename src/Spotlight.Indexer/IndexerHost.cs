@@ -12,7 +12,7 @@ using StreamJsonRpc;
 
 namespace Spotlight.Indexer;
 
-/// <summary>Wires the server together and runs it for as long as the app lives.</summary>
+/// <summary>Wires the server together and runs it while the app lives and asks.</summary>
 internal static partial class IndexerHost
 {
     private const string AppFileName = "Spotlight.App.exe";
@@ -50,13 +50,14 @@ internal static partial class IndexerHost
             var search = new IndexSearch(
                 new CategoryCatalog(fileTypes), new NoiseFilter(noise), SortKey.CreateDefault());
             var service = new IndexService(
-                Volumes.FindFixed(), search, SnapshotStore.CreateDefault(), index, stop.Cancel);
+                Volumes.FindFixed(), search, SnapshotStore.CreateDefault(), index, stop.Cancel, TimeProvider.System);
             await using var server = new PipeServer(
                 pipeName, user, Path.Combine(AppContext.BaseDirectory, AppFileName));
 
             var indexing = service.RunAsync(stop.Token);
             var serving = server.ServeAsync(service, stop.Token);
-            await Task.WhenAny(serving, app.WaitForExitAsync(stop.Token));
+            var idle = WaitUntilIdleAsync(service, index.IdleTimeout, stop.Token);
+            await Task.WhenAny(serving, idle, app.WaitForExitAsync(stop.Token));
             await stop.CancelAsync();
             await Task.WhenAll(serving, indexing);
             return 0;
@@ -71,6 +72,15 @@ internal static partial class IndexerHost
             // The app is gone, or the pipe name is taken.
             Stopped(logger, exception.GetType().Name);
             return 1;
+        }
+    }
+
+    private static async Task WaitUntilIdleAsync(
+        IndexService service, TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        for (var left = timeout - service.IdleFor; left > TimeSpan.Zero; left = timeout - service.IdleFor)
+        {
+            await Task.Delay(left, cancellationToken);
         }
     }
 
