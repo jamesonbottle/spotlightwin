@@ -13,6 +13,14 @@ public static class ProgramShortcuts
     public static SearchItem AsApp(string path) =>
         new(path, System.IO.Path.GetFileNameWithoutExtension(path), Category.App, path, TargetPath: path);
 
+    /// <returns>True when the file is in one of the folders directly under the root, at any depth.</returns>
+    public static bool IsInFolder(string path, string root, IReadOnlyList<string> folders)
+    {
+        var parts = System.IO.Path.GetRelativePath(root, path)
+            .Split(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+        return parts.Length > 1 && folders.Contains(parts[0], StringComparer.OrdinalIgnoreCase);
+    }
+
     /// <param name="lines">The file's lines; read only for an internet shortcut.</param>
     public static bool IsListed(string name, Func<IEnumerable<string>> lines, ShortcutOptions options)
     {

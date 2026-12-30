@@ -20,6 +20,19 @@ public sealed class UserAppTests
     }
 
     [Theory]
+    [InlineData(true, "System Tools", "Task Manager.lnk")]
+    [InlineData(true, "accessories", "Deeper", "Paint.lnk")]
+    [InlineData(false, "Games", "Chess.lnk")]
+    [InlineData(false, "Maintenance.lnk")]
+    public void SomeStartMenuFoldersAreLeftOut(bool excluded, params string[] parts)
+    {
+        var path = Path.Combine([Folder, .. parts]);
+
+        Assert.Equal(
+            excluded, ProgramShortcuts.IsInFolder(path, Folder, new ShortcutOptions().ExcludedUserAppFolders));
+    }
+
+    [Theory]
     [InlineData("tool.exe")]
     [InlineData("tool.lnk")]
     public void TheSameFileFromTheFileSearchIsHidden(string name)

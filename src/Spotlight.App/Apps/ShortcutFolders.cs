@@ -22,7 +22,11 @@ internal static class ShortcutFolders
     public static IReadOnlyList<SearchItem> ReadUserApps(ShortcutOptions options)
     {
         var pins = Path.Combine(QuickLaunch(), PinsFolder, TaskbarFolder);
-        return Read(options, [.. StartAndDesktop(), (pins, false)])
+        var programs = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms);
+        return Read(
+                options,
+                [.. StartAndDesktop(), (pins, false)],
+                path => ProgramShortcuts.IsInFolder(path, programs, options.ExcludedUserAppFolders))
             .Select(item => ProgramShortcuts.AsApp(item.Path))
             .ToList();
     }
@@ -35,7 +39,8 @@ internal static class ShortcutFolders
         (Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), false),
     ];
 
-    private static List<SearchItem> Read(ShortcutOptions options, (string Path, bool Deep)[] folders)
+    private static List<SearchItem> Read(
+        ShortcutOptions options, (string Path, bool Deep)[] folders, Func<string, bool>? excluded = null)
     {
         // The same program is often in several of these; the first one stands for all.
         var found = new Dictionary<string, SearchItem>(StringComparer.OrdinalIgnoreCase);
@@ -50,7 +55,7 @@ internal static class ShortcutFolders
             foreach (var path in Directory.EnumerateFiles(folder, "*", enumeration))
             {
                 var name = Path.GetFileName(path);
-                if (IsListed(path, name, options))
+                if (excluded?.Invoke(path) != true && IsListed(path, name, options))
                 {
                     found.TryAdd(
                         Path.GetFileNameWithoutExtension(name),
