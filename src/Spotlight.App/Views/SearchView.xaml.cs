@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Spotlight.App.Styles;
 using Spotlight.App.ViewModels;
 using Spotlight.Core;
@@ -16,8 +17,13 @@ namespace Spotlight.App.Views;
 
 public sealed partial class SearchView : UserControl
 {
+    // WHEEL_DELTA: what one notch of a mouse wheel reports.
+    private const int WheelNotch = 120;
+
     private ResultRow? _menuRow;
     private bool _movingSelection;
+    private ScrollViewer? _scroller;
+    private double? _wheelTarget;
 
     public SearchView(SearchViewModel viewModel, SettingsViewModel settings)
     {
@@ -290,7 +296,57 @@ public sealed partial class SearchView : UserControl
         args.ItemContainer.MinHeight = (double)Application.Current.Resources[
             row.IsHeader ? "HeaderRowHeight" : "ResultRowHeight"];
         args.ItemContainer.IsHitTestVisible = row.IsEntry;
+        HookWheel();
         _ = ViewModel.LoadIconAsync(row);
+    }
+
+    // Heard on the items panel, inside the scroller, so it is handled before the scroller sees it.
+    private void HookWheel()
+    {
+        if (_scroller is not null || ResultList.ItemsPanelRoot is not { } panel)
+        {
+            return;
+        }
+
+        DependencyObject? parent = panel;
+        while (parent is not null and not ScrollViewer)
+        {
+            parent = VisualTreeHelper.GetParent(parent);
+        }
+
+        if (parent is ScrollViewer scroller)
+        {
+            _scroller = scroller;
+            panel.PointerWheelChanged += OnWheel;
+            scroller.ViewChanged += (_, e) =>
+            {
+                if (!e.IsIntermediate)
+                {
+                    _wheelTarget = null;
+                }
+            };
+        }
+    }
+
+    // Each notch moves the end of the glide further, so quick turns add up instead of restarting.
+    private void OnWheel(object sender, PointerRoutedEventArgs e)
+    {
+        var wheel = e.GetCurrentPoint(ResultList).Properties;
+        var delta = wheel.MouseWheelDelta;
+        // Parts of a notch come from touchpads and fine wheels, which are smooth already.
+        if (_scroller is null || wheel.IsHorizontalMouseWheel || delta % WheelNotch != 0)
+        {
+            return;
+        }
+
+        var step = (double)Application.Current.Resources["WheelStep"];
+        var from = _wheelTarget ?? _scroller.VerticalOffset;
+        var target = Math.Clamp(from - (delta / WheelNotch * step), 0, _scroller.ScrollableHeight);
+        e.Handled = true;
+        if (target != from && _scroller.ChangeView(null, target, null, disableAnimation: !Motion.Enabled))
+        {
+            _wheelTarget = target;
+        }
     }
 
     /// <param name="animate">Scroll there with the platform's animation instead of jumping.</param>
