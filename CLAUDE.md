@@ -205,7 +205,7 @@ tests/
 - ~~Remove the second package format; publish MSI only~~
 - ~~Add the missing black/white .ico files	Do first~~
 - ~~Icons legible on either theme at every size: tray and window switch black/white; program file, Start menu and installed-apps list use white with a black outline (Windows cannot switch a file icon by theme)~~
-- Fix shell icon fringing and aliasing; cause still to be confirmed - do third
+- ~~Fix shell icon fringing and aliasing: straight alpha and shell downscaling (checked in CI screenshots at 100%)~~
 - ~~Tray: plain menu, Quit only, left click does nothing; `Shell_NotifyIcon`, no new package~~
 - ~~Fix the tray "Open" step in ui-check.ps1~~
 - ~~Put the magnifier next to the query text~~
