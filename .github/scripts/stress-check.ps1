@@ -50,7 +50,7 @@ function Report-Idle([string]$when) {
 # The gate covers IPC, so file search, off by default, is turned on.
 $data = Join-Path $env:LOCALAPPDATA 'Spotlight'
 New-Item -ItemType Directory -Force $data | Out-Null
-New-Item -ItemType File -Force (Join-Path $data 'file-search') | Out-Null
+Set-Content (Join-Path $data 'settings.json') '{ "appsOnly": false }'
 
 $process = Start-Process $App -PassThru
 try {

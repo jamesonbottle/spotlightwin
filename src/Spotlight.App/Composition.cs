@@ -94,7 +94,8 @@ internal static partial class Composition
         services.AddSingleton(provider => new ResultRowFactory(provider.GetRequiredService<CategoryCatalog>(), ui));
 
         services.AddSingleton(_ => new ShellIcons(ui));
-        services.AddSingleton(_ => new UserSettings());
+        services.AddSingleton(provider => new UserSettings(
+            provider.GetRequiredService<ILogger<UserSettings>>()));
         services.AddSingleton(provider => new SettingsViewModel(provider.GetRequiredService<UserSettings>()));
 
         // Source order is render order.

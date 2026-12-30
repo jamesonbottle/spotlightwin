@@ -209,7 +209,7 @@ jobs:
           # Leave one of everything the program stores, so that its removal is checked.
           $data = "$env:LOCALAPPDATA\Spotlight"
           if (-not (Test-Path "$data\launches.tsv")) { Write-Host 'No launch history was written'; exit 1 }
-          New-Item -ItemType File -Force "$data\apps-only", "$data\file-search" | Out-Null
+          New-Item -ItemType File -Force "$data\settings.json", "$data\apps-only", "$data\file-search" | Out-Null
           $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
           if (-not (Test-Path $run)) { New-Item -Force $run | Out-Null }
           Set-ItemProperty $run Spotlight "`"$env:ProgramFiles\Spotlight\Spotlight.App.exe`" --background"

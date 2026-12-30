@@ -59,6 +59,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 |---|---|
 | Hotkeys, limits, delays, scan, noise, extensions | options classes, `appsettings.json` |
 | Category order/glyph/label | `CategoryCatalog` |
+| User settings | `AppSettings`, saved by `SettingsStore` as `settings.json` in local app data |
 | Sources / criteria / actions | `ISearchSource` / `IRankingCriterion` / `IResultAction` |
 | Keys | key map |
 | Sizes, spacing, durations | `Styles/Metrics.xaml` |
@@ -195,7 +196,7 @@ src/
   Spotlight.Indexer/    elevated, no UI
     Ntfs/ Index/ Ipc/
   Spotlight.Core/       pure C#; no Windows UI, no P/Invoke
-    Abstractions/ Imaging/ Matching/ Models/ Options/ Ranking/
+    Abstractions/ Imaging/ Matching/ Models/ Options/ Ranking/ Settings/
   Spotlight.Contracts/  RPC interface, DTOs, protocol
 tests/
   Spotlight.Core.Tests/  Spotlight.Indexer.Tests/  Spotlight.Benchmarks/

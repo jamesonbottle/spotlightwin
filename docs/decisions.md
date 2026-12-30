@@ -132,9 +132,17 @@
 - **Shortcut folders:** read by the app with BCL enumeration; Quick Launch, which has no BCL name,
   through `SHGetKnownFolderPath`. Its subfolders hold the taskbar pins.
 - **Duplicates:** one entry per file name without extension, the Start menu first.
-- **Setting:** a marker file beside the hotkey in local app data.
-- **Default on (owner):** the marker is now `file-search`, present while files are searched too. The
-  old `apps-only` marker is ignored and removed at uninstall.
+- **Setting:** replaced by the settings store below.
+- **Default on (owner):** file search, and with it the indexer, is opt-in.
+
+## Settings store (2026-12-30)
+
+- **`settings.json` (custom code, owner asked):** `System.Text.Json` with a source generator, in local
+  app data, replaced whole on each save. The uninstaller removes it with the other files, also for
+  users who are signed out.
+- **Rejected:** the registry, because the uninstaller reaches only the hives of signed-in users;
+  `ApplicationData.GetForUnpackaged`, which keeps its settings in the registry too.
+- **Markers:** `apps-only` and `file-search` are no longer read, only removed.
 
 ## MSI (2026-12-30)
 

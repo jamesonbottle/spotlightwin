@@ -1,35 +1,50 @@
+using Microsoft.Extensions.Logging;
 using Spotlight.Core;
+using Spotlight.Core.Settings;
 
 namespace Spotlight.App.Settings;
 
 /// <summary>What the user chose in the menu, kept in local app data.</summary>
-internal sealed class UserSettings
+internal sealed partial class UserSettings : IDisposable
 {
-    private static readonly string Folder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), UserData.FolderName);
+    private readonly SettingsStore _store = new(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), UserData.FolderName));
 
-    // Absent by default: only apps are searched.
-    private readonly string _fileSearchPath = Path.Combine(Folder, UserData.FileSearchFile);
+    // One save at a time: they share the temporary file.
+    private readonly SemaphoreSlim _saving = new(1);
+    private readonly AppSettings _settings;
 
-    public UserSettings() => AppsOnly = !File.Exists(_fileSearchPath);
+    public UserSettings(ILogger<UserSettings> logger)
+    {
+        _settings = _store.Load(out var invalid);
+        if (invalid)
+        {
+            InvalidSettings(logger);
+        }
+    }
 
     public event EventHandler? AppsOnlyChanged;
 
-    public bool AppsOnly { get; private set; }
+    public bool AppsOnly => _settings.AppsOnly;
 
     /// <summary>Takes effect at once, even when it cannot be saved.</summary>
-    public void SetAppsOnly(bool appsOnly)
+    public async Task SetAppsOnlyAsync(bool appsOnly, CancellationToken cancellationToken)
     {
-        AppsOnly = appsOnly;
+        _settings.AppsOnly = appsOnly;
         AppsOnlyChanged?.Invoke(this, EventArgs.Empty);
-        if (!appsOnly)
+        await _saving.WaitAsync(cancellationToken);
+        try
         {
-            Directory.CreateDirectory(Folder);
-            File.WriteAllBytes(_fileSearchPath, []);
+            await _store.SaveAsync(_settings, cancellationToken);
         }
-        else if (File.Exists(_fileSearchPath))
+        finally
         {
-            File.Delete(_fileSearchPath);
+            _saving.Release();
         }
     }
+
+    public void Dispose() => _saving.Dispose();
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Invalid settings file, defaults used")]
+    private static partial void InvalidSettings(ILogger logger);
 }

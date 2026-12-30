@@ -109,7 +109,8 @@ public sealed partial class SearchView : UserControl
 
     private void OnStartupClicked(object sender, RoutedEventArgs e) => Settings.SetStartsAtSignIn(StartupItem.IsChecked);
 
-    private void OnAppsOnlyClicked(object sender, RoutedEventArgs e) => Settings.SetAppsOnly(AppsOnlyItem.IsChecked);
+    private async void OnAppsOnlyClicked(object sender, RoutedEventArgs e) =>
+        await Settings.SetAppsOnlyAsync(AppsOnlyItem.IsChecked);
 
     private static bool IsDown(VirtualKey key) =>
         InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);

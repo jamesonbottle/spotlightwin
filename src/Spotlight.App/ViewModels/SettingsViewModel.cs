@@ -41,7 +41,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         AutoStart.Set(enabled);
     }
 
-    public void SetAppsOnly(bool appsOnly)
+    public async Task SetAppsOnlyAsync(bool appsOnly)
     {
         if (appsOnly == AppsOnly)
         {
@@ -52,7 +52,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Note = string.Empty;
         try
         {
-            _settings.SetAppsOnly(appsOnly);
+            await _settings.SetAppsOnlyAsync(appsOnly, CancellationToken.None);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

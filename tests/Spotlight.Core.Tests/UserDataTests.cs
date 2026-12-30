@@ -19,7 +19,8 @@ public sealed class UserDataTests
     {
         string[] written =
         [
-            UserData.HistoryFile, UserData.HistoryTemporaryFile, UserData.FileSearchFile, UserData.RetiredAppsOnlyFile,
+            UserData.HistoryFile, UserData.HistoryTemporaryFile, UserData.SettingsFile, UserData.SettingsTemporaryFile,
+            UserData.RetiredAppsOnlyFile, UserData.RetiredFileSearchFile,
         ];
 
         Assert.Equal(written, UserData.Files);
