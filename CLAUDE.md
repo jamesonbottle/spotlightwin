@@ -120,7 +120,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Keys: Alt+Space toggle; Up/Down; Enter; Shift+Enter run first result as administrator; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
-- Query row: magnifier in the shell icon column, beside the text (a 16 DIP `>` chevron for a `>` query); text aligned with titles
+- Query row: magnifier in the shell icon column, beside the text (a `>` chevron of the same size and center for a `>` query); text aligned with titles
 - No clear button, type label, thumbnails, emoji, third-party fonts
 - Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme; program file and shortcut white with black outline, 16–256 px
 - Tray: right-click menu with Quit only (plain Win32 menu); left click does nothing

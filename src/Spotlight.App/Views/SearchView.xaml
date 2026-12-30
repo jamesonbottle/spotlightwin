@@ -80,7 +80,7 @@
                 <ColumnDefinition Width="Auto" MinWidth="{StaticResource RightColumnMinWidth}" />
             </Grid.ColumnDefinitions>
             <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphSearch}" FontSize="{StaticResource GlyphSize}" Visibility="{x:Bind ViewModel.IsSearch, Mode=OneWay}" />
-            <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphCommand}" FontSize="{StaticResource CommandGlyphSize}" Visibility="{x:Bind ViewModel.IsCommand, Mode=OneWay}" />
+            <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphCommand}" FontSize="{StaticResource GlyphSize}" Visibility="{x:Bind ViewModel.IsCommand, Mode=OneWay}" />
             <TextBox
                 x:Name="QueryBox"
                 x:Uid="QueryBox"
