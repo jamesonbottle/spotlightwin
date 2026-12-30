@@ -28,6 +28,6 @@ public sealed class AppRepresentation
     }
 
     public bool Covers(SearchItem file) =>
-        _targets.Contains(file.Path)
+        (file.Arguments.Length == 0 && _targets.Contains(file.Path))
         || (_fileTypes.IsShortcut(file.Name) && _names.Contains(System.IO.Path.GetFileNameWithoutExtension(file.Name)));
 }

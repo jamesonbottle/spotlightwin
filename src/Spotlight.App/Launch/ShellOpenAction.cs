@@ -27,7 +27,7 @@ internal sealed class ShellOpenAction(ActionKind kind, FileTypeOptions fileTypes
     public async ValueTask ExecuteAsync(SearchItem item, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var request = item.IsCommand ? CommandRequest(item.Name) : new Request(AppsFolder.ParsingName(item));
+        var request = item.IsCommand ? CommandRequest(item.Name) : new Request(AppsFolder.ParsingName(item), item.Arguments);
         if (kind == ActionKind.RunAsAdmin)
         {
             request = request with { Verb = AdminVerb };

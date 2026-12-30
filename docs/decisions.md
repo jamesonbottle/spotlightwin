@@ -290,3 +290,11 @@
 
 - **`SHOpenFolderAndSelectItems`:** the shell's own call. `explorer.exe /select,` was rejected:
   its argument parsing breaks on some names.
+
+## Shell links (2026-12-31)
+
+- **A list in options (owner asked):** name, file and arguments, ranked with the apps. Reading the
+  shell's Control Panel and Administrative Tools folders was rejected: they lack entries such as the
+  advanced system properties and environment variables.
+- **No `.url` or `.lnk` files:** writing shortcuts for the app to find was rejected: files to create,
+  update and remove at uninstall.

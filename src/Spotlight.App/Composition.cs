@@ -48,6 +48,7 @@ internal static partial class Composition
         var indexer = new IndexerOptions();
         var shortcuts = new ShortcutOptions();
         var commands = new CommandOptions();
+        var shellLinks = new ShellLinkOptions();
         Bind(builder.Configuration, "Search", section => section.Bind(search), invalid);
         Bind(builder.Configuration, "Ranking", section => section.Bind(ranking), invalid);
         Bind(builder.Configuration, "Noise", section => section.Bind(noise), invalid);
@@ -56,6 +57,7 @@ internal static partial class Composition
         Bind(builder.Configuration, "Hotkeys", section => section.Bind(hotkeys), invalid);
         Bind(builder.Configuration, "Shortcuts", section => section.Bind(shortcuts), invalid);
         Bind(builder.Configuration, "Commands", section => section.Bind(commands), invalid);
+        Bind(builder.Configuration, "ShellLinks", section => section.Bind(shellLinks), invalid);
         Bind(builder.Configuration, "Indexer", section => section.Bind(indexer), invalid);
 
         var services = builder.Services;
@@ -79,6 +81,7 @@ internal static partial class Composition
             provider.GetRequiredService<Ranker>(),
             provider.GetRequiredService<UserSettings>(),
             shortcuts,
+            shellLinks,
             ui,
             TimeProvider.System));
         services.AddSingleton(provider => new ShortcutSearchSource(

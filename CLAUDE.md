@@ -111,6 +111,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Query: outer and repeated spaces dropped (`d ` = `d`, no new search); spaces in a name query mean all words, any order; in order, a space stands for any run of `` ._-+,()[]``; path queries are literal
 - Sort: category (app < loose program/launcher shortcut < folder < file) → noise → match (exact, prefix, word start/acronym, all words at word starts, substring, all words anywhere, subsequence [apps only, one word]) → frecency → name length → depth → path
 - Library folders (Desktop, Documents, Downloads, Music, Pictures, Videos; known-folder APIs; file search only): a source before the file search, so above every other file and folder, shortcuts included
+- Shell links (`ShellLinkOptions`: Windows tools and `shell:` folders): matched with the apps in every app mode, not in the empty-query list; left out when an app has the same name or target, or the file is missing
 - Noise: `WinSxS`, `Temp`, `$Recycle.Bin`, `node_modules`, uninstallers; `Windows\Recent` shortcuts rank as files
 - Invariants (tested): app above every file; deterministic; app-represented shortcut/exe removed; apps render first, files append, selection fixed; bounded top-N heap
 
@@ -238,6 +239,7 @@ tests/
 - ~~Fade 100 ms~~
 - ~~Library folders rank higher~~
 - ~~Result menu: "Open file location" for files~~
+- ~~Common shell links: advanced system properties, group policy editor and the like~~
 
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).

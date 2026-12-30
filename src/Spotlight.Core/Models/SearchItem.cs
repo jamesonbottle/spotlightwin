@@ -13,6 +13,9 @@ public sealed record SearchItem(
     string Path = "",
     string? TargetPath = null)
 {
+    /// <summary>What <see cref="Path"/> is started with; empty for nearly everything.</summary>
+    public string Arguments { get; init; } = string.Empty;
+
     /// <summary>A row that says something and may offer an action, rather than a match.</summary>
     public bool IsNotice { get; init; }
 
