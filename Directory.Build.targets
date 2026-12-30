@@ -1,4 +1,11 @@
 <Project>
+  <!-- Build-time metadata, symbols and packages' extras that the published program never reads. -->
+  <Target Name="StripPublishOutput" AfterTargets="Publish">
+    <ItemGroup>
+      <Unneeded Include="$(PublishDir)**\*.pdb;$(PublishDir)**\*.winmd;$(PublishDir)**\map.html;$(PublishDir)**\workloads*.json" />
+    </ItemGroup>
+    <Delete Files="@(Unneeded)" />
+  </Target>
   <Target Name="KeepEnUsOnly" AfterTargets="Publish">
     <ItemGroup>
       <OtherMui Include="$(PublishDir)**\*.mui" Exclude="$(PublishDir)en-us\**\*.mui" />

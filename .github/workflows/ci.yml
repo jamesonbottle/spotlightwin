@@ -45,6 +45,11 @@ jobs:
         run: dotnet publish src/Spotlight.App -c Release -r win-x64 -p:Platform=x64 -o out/app
       - name: Put the indexer beside the app
         run: Copy-Item out/indexer/Spotlight.Indexer.exe out/app/
+      - name: Check for files that should be stripped
+        shell: pwsh
+        run: |
+          $extra = Get-ChildItem out -Recurse -Include *.pdb,*.winmd,map.html,workloads*.json
+          if ($extra) { $extra.FullName; exit 1 }
       - name: Check locales
         shell: pwsh
         run: |

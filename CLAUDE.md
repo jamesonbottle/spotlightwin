@@ -151,6 +151,7 @@ dotnet publish src/Spotlight.Indexer -c Release -r win-x64
 dotnet publish src/Spotlight.App -c Release -r win-x64
 dotnet run -c Release --project tests/Spotlight.Benchmarks
 ```
+- Publish: Release only, no `.pdb`, `.winmd` or unused package files
 - Jobs: `test`, `build` → `ui`, `msi` → `ui-msi`; `release`
 - Release: push to `main`, all pass → `v1.0.<run>` with MSI (unsigned); only job with `contents: write`
 - `*.md`, `docs/`: no run. Stability run: manual. Actions pinned to SHA
@@ -210,7 +211,7 @@ tests/
 - ~~Sync CLAUDE.md with the dots and context menu~~
 - ~~Animations look too abrupt.~~
 - ~~Remove hotkey keybind field from context menu and its functionality and change context menu to flow down below instead of up and make it slimmer.~~
-- make it strip out pdb and other not needed files publish debug off release stripped builds only
+- ~~make it strip out pdb and other not needed files publish debug off release stripped builds only~~
 
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).
