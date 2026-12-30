@@ -81,6 +81,7 @@
                     Grid.Column="1"
                     Width="{StaticResource ScrollIndicatorWidth}"
                     MinWidth="0"
+                    Margin="{StaticResource ScrollIndicatorMargin}"
                     HorizontalAlignment="Center"
                     Orientation="Vertical"
                     Maximum="{TemplateBinding ScrollableHeight}"
