@@ -96,7 +96,7 @@ $shortcut = Block "`"{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:$(Key)`"" @(
     "`"Target`" = `"8:$($keys['Spotlight.App.exe'])`""
     "`"Folder`" = `"8:$menu`""
     "`"WorkingFolder`" = `"8:$target`""
-    "`"Icon`" = `"8:$($keys['Assets\Spotlight.ico'])`""
+    '"Icon" = "8:"'
     '"Feature" = "8:"')
 
 # Removes the indexer's scheduled tasks before the indexer itself goes.
@@ -237,8 +237,9 @@ function Add-CleanupActions([string]$package) {
                 "VALUES ('$($action.Name)', 'REMOVE=`"ALL`" AND NOT UPGRADINGPRODUCTCODE', $([int]$removal[0][0] - $action.Before))")
         }
 
-        $icon = @(Get-Rows $database 'SELECT `Icon_` FROM `Shortcut`' 1)
-        if ($icon.Count -ne 1 -or -not $icon[0][0]) { throw 'The Start menu shortcut has no icon' }
+        # A setup project's shortcut is an advertised one, which cannot take its icon from the program
+        # and shows a blank one for an .ico file. An ordinary shortcut shows the program's own icon.
+        Invoke-Statement $database "INSERT INTO ``Property`` (``Property``, ``Value``) VALUES ('DISABLEADVTSHORTCUTS', '1')"
         $null = Invoke-Com $database InvokeMethod Commit @()
     }
     finally {

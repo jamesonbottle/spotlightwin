@@ -200,6 +200,10 @@ jobs:
           $install = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/l*v', 'out\msi\install.log' -Wait -PassThru
           if ($install.ExitCode -ne 0) { Get-Content out/msi/install.log -Tail 80; exit 1 }
           if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Spotlight.lnk")) { Write-Host 'No Start menu entry'; exit 1 }
+          # An ordinary shortcut to the program shows the program's icon.
+          $link = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Spotlight.lnk")
+          Write-Host "Shortcut target: $($link.TargetPath), icon: $($link.IconLocation)"
+          if ($link.TargetPath -ne "$env:ProgramFiles\Spotlight\Spotlight.App.exe") { Write-Host 'Not an ordinary shortcut to the program'; exit 1 }
       - name: Drive the installed program
         shell: pwsh
         run: .github/scripts/ui-check.ps1 -App "$env:ProgramFiles\Spotlight\Spotlight.App.exe" -Shots out/shots-msi
