@@ -115,7 +115,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 
 ### UI
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
-- 680 DIP wide; max 8 rows (longer app list scrolls; header 32, letter in the middle of its row, 6 left of the type glyphs' center); query alone = 8+48+8 = 64; full = 8+48+8+8×48+8 = 456; query centered in the space above the results; client area = window
+- 680 DIP wide; max 8 rows, app list 8 rows + 1 header (longer app list scrolls; header 32, letter in the middle of its row, 6 left of the type glyphs' center); query alone = 8+48+8 = 64; full = 8+48+8+8×48+8 = 456; full app list = 456+32 = 488; query centered in the space above the results; client area = window
 - `MicaBackdrop` (blurred wallpaper, as in Settings), system theme
 - Scrolling: stock `ListView` scroller; Up/Down scroll with the platform's bring-into-view animation
 - Open with Windows key (default off): a lone tap of either Win key toggles instead of opening Start; combinations, Win+click and Win+wheel stay the system's; low-level hooks on their own thread, mouse hook only while Win is held
