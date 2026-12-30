@@ -133,7 +133,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ### Animation
 | Case | ms |
 |---|---|
-| Show / hide (also after a launch): whole-window fade | 120 / 120 |
+| Show / hide (also after a launch): whole-window fade | 100 / 100 |
 | Empty/error row: fade in | 130 |
 | Selection cross-fade | 80 |
 
