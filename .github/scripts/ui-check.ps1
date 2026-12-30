@@ -170,19 +170,6 @@ foreach ($mode in 'light', 'dark') {
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows again"
         Check ((Indexers) -eq 1) "$mode indexer runs"
-        if ($installed) {
-            $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-            $task = Get-ScheduledTask -TaskName "Spotlight Indexer $sid" -ErrorAction SilentlyContinue
-            Check ([bool]$task) "$mode the installed indexer has its task"
-            if ($task -and (Indexers) -ne 1) {
-                # Why the scheduler did not start it, or why it left.
-                $info = $task | Get-ScheduledTaskInfo
-                Write-Host ("Task: state {0}, last run {1}, result 0x{2:X8}" -f $task.State, $info.LastRunTime, $info.LastTaskResult)
-                Write-Host "Task command: $($task.Actions[0].Execute) $($task.Actions[0].Arguments)"
-                Write-Host "Task user: $($task.Principal.UserId), $($task.Principal.LogonType), session $((Get-Process -Id $PID).SessionId)"
-                icacls $task.Actions[0].Execute | Write-Host
-            }
-        }
         Keys 'spotlightprobe'
         Start-Sleep -Seconds 5
         Shot "$mode-file"

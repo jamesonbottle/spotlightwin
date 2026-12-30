@@ -5,8 +5,8 @@ using Spotlight.Core;
 namespace Spotlight.App.Search;
 
 /// <summary>
-/// Starts the indexer. An installed one has a scheduled task, registered through one UAC
-/// prompt; one anywhere a user could replace it asks every time.
+/// Starts the indexer. Below Program Files it has a scheduled task, registered through one UAC
+/// prompt; a packaged one, and one anywhere a user could replace it, asks every time.
 /// </summary>
 internal static class IndexerStart
 {
@@ -14,7 +14,7 @@ internal static class IndexerStart
     public static bool Start(string userSid, TimeSpan registerTimeout)
     {
         var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        if (!IndexerTask.IsProtected(IndexerProcess.Path, programFiles))
+        if (!IndexerTask.CanRun(IndexerProcess.Path, programFiles))
         {
             return IndexerProcess.Elevate(Protocol.ServeArgument);
         }

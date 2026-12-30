@@ -15,6 +15,13 @@ public sealed class IndexerTaskTests
     public void OnlyProgramFilesIsProtected(string path, bool expected) =>
         Assert.Equal(expected, IndexerTask.IsProtected(path, Programs));
 
+    [Theory]
+    [InlineData(@"C:\Program Files\Spotlight\Spotlight.Indexer.exe", true)]
+    [InlineData(@"C:\Program Files\WindowsApps\Spotlight_1\Spotlight.Indexer.exe", false)]
+    [InlineData(@"C:\Users\a\Spotlight.Indexer.exe", false)]
+    public void TheSchedulerCannotStartAPackagedProgram(string path, bool expected) =>
+        Assert.Equal(expected, IndexerTask.CanRun(path, Programs));
+
     [Fact]
     public void ADefinitionRunsItsCommand()
     {

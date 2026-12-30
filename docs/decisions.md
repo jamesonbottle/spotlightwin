@@ -137,4 +137,8 @@
 - **Definition file:** written to the administrators-only folder in `%ProgramData%`, never to a folder
   where a user process could swap it before an elevated read.
 - **App lifetime:** the indexer exits when the app closes the pipe, so it needs no process ID.
-- **Open:** CI runs with UAC off, so the task was not queried or run from a standard-integrity app.
+- **MSIX gets no task (CI, commit b899532):** the scheduler's start of the indexer under
+  `WindowsApps` fails with `0x80070005`, so a packaged copy asks through UAC on every start. No
+  released form has a task until the owner picks another target.
+- **Open:** CI runs with UAC off, and runs no unpackaged copy under Program Files, so the task path
+  is unverified.
