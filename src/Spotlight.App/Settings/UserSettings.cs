@@ -1,13 +1,15 @@
+using Spotlight.Core;
+
 namespace Spotlight.App.Settings;
 
 /// <summary>What the user chose in the menu, kept in local app data.</summary>
 internal sealed class UserSettings
 {
     private static readonly string Folder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Spotlight");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), UserData.FolderName);
 
     // Present while only apps are searched.
-    private readonly string _appsOnlyPath = Path.Combine(Folder, "apps-only");
+    private readonly string _appsOnlyPath = Path.Combine(Folder, UserData.AppsOnlyFile);
 
     public UserSettings() => AppsOnly = File.Exists(_appsOnlyPath);
 

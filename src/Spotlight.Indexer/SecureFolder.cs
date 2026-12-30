@@ -1,5 +1,6 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Spotlight.Core;
 
 namespace Spotlight.Indexer;
 
@@ -13,7 +14,7 @@ internal static class SecureFolder
     private static readonly SecurityIdentifier System = new(WellKnownSidType.LocalSystemSid, null);
 
     public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Spotlight");
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), UserData.FolderName);
 
     /// <summary>Creates the folder or restores its rules.</summary>
     /// <returns>False when it cannot be trusted.</returns>
