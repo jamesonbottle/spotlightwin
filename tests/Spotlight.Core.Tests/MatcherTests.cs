@@ -25,6 +25,27 @@ public sealed class MatcherTests
         Assert.Equal(expected, Matcher.Match(text, query, allowSubsequence: false));
 
     [Theory]
+    [InlineData("my_doc", "my doc", MatchKind.Exact)]
+    [InlineData("my.doc.txt", "my doc", MatchKind.Prefix)]
+    [InlineData("my - doc", "my doc", MatchKind.Prefix)]
+    [InlineData("old-my_doc", "my doc", MatchKind.WordStart)]
+    [InlineData("Microsoft .NET", "microsoft .net", MatchKind.Exact)]
+    [InlineData("Visual Studio Code", "visual code", MatchKind.Words)]
+    [InlineData("doc of my own", "my doc", MatchKind.Words)]
+    [InlineData("enemy doc", "my doc", MatchKind.Substring)]
+    [InlineData("mydocs", "my doc", MatchKind.Terms)]
+    [InlineData("my file", "my doc", MatchKind.None)]
+    public void SpaceSeparatesWords(string text, string query, MatchKind expected) =>
+        Assert.Equal(expected, Matcher.Match(text, query, allowSubsequence: true));
+
+    [Theory]
+    [InlineData("d ", "d")]
+    [InlineData("  my   doc ", "my doc")]
+    [InlineData("   ", "")]
+    public void OuterAndRepeatedSpacesAreDropped(string typed, string searched) =>
+        Assert.Equal(searched, Matcher.Normalize(typed));
+
+    [Theory]
     [InlineData("Notepad", "ntpd", MatchKind.Subsequence)]
     [InlineData("Notepad", "dpn", MatchKind.None)]
     [InlineData("Notepad", "note", MatchKind.Prefix)]

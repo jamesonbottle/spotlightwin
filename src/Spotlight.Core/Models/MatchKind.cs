@@ -8,7 +8,13 @@ public enum MatchKind
 
     /// <summary>Start of a later word, or initials of consecutive words.</summary>
     WordStart = 2,
-    Substring = 3,
-    Subsequence = 4,
-    None = 5,
+
+    /// <summary>Every word of the query begins a word, apart or in another order.</summary>
+    Words = 3,
+    Substring = 4,
+
+    /// <summary>Every word of the query is somewhere in the text.</summary>
+    Terms = 5,
+    Subsequence = 6,
+    None = 7,
 }

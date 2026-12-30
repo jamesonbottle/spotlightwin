@@ -48,7 +48,7 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
             // When no folder holds the whole query, only names starting with its last part can.
             var tail = separated ? query[(query.LastIndexOf(PathSeparator) + 1)..] : query;
             var namesOnly = folders is null || !AnyFolderHolds(folders, store, records, options);
-            var required = namesOnly ? CharacterMask.Of(tail) : 0;
+            var required = !namesOnly ? 0 : separated ? CharacterMask.Of(tail) : Matcher.MaskOf(query);
             var starting = folders is not null && namesOnly ? tail : string.Empty;
 
             Parallel.ForEach(
@@ -146,12 +146,7 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
             // Where only a prefix would still do, there is no need to search the whole name.
             if (full && !SortKey.CouldOutrank(category, false, MatchKind.WordStart, name.Length, 0, worst))
             {
-                if (!name.StartsWith(query, StringComparison.OrdinalIgnoreCase))
-                {
-                    return;
-                }
-
-                match = name.Length == query.Length ? MatchKind.Exact : MatchKind.Prefix;
+                match = Matcher.MatchStart(name, query);
             }
             else
             {

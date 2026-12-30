@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Spotlight.App.Styles;
 using Spotlight.App.ViewModels;
+using Spotlight.Core.Matching;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -41,7 +42,9 @@ public sealed partial class SearchView : UserControl
 
     public void Clear() => QueryBox.Text = string.Empty;
 
-    private void OnTextChanged(object sender, TextChangedEventArgs e) => ViewModel.Query = QueryBox.Text;
+    // A space typed at the end leaves the query as it was, so nothing is searched again.
+    private void OnTextChanged(object sender, TextChangedEventArgs e) =>
+        ViewModel.Query = Matcher.Normalize(QueryBox.Text);
 
     private async void OnPreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {

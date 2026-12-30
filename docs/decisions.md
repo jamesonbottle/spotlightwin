@@ -162,3 +162,12 @@
 
 - **Owner:** the magnifier sits beside the query text, in the shell icon column; rows are unchanged.
 - **Tray (owner):** the Win32 menu stays; a WinUI menu would need a second window.
+
+## Spaces in a query (2026-12-30)
+
+- **All words, any order:** what Everything (https://voidtools.com/support/everything/search_syntax)
+  and fzf (https://junegunn.github.io/fzf/search-syntax) do with a space. Words found in the typed
+  order, split only by filename separators, rank first.
+- **Rejected:** treating a space as exactly one separator, which misses `mydoc` and reordered words;
+  a fuzzy-score package, for the reason under Stage 1. The sort order is unchanged.
+- **Paths:** a query with `\` stays literal, because the streaming folder match compares characters.

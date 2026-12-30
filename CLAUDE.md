@@ -102,7 +102,8 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ### Ranking (§7)
 - AppsFolder refresh on show if older than 60 s
 - `OrdinalIgnoreCase`, `Span` search; path match only if query has `\`
-- Sort: category (app < loose program/launcher shortcut < folder < file) → noise → match (exact, prefix, word start/acronym, substring, subsequence [apps only]) → frecency → name length → depth → path
+- Query: outer and repeated spaces dropped (`d ` = `d`, no new search); spaces in a name query mean all words, any order; in order, a space stands for any run of `` ._-+,()[]``; path queries are literal
+- Sort: category (app < loose program/launcher shortcut < folder < file) → noise → match (exact, prefix, word start/acronym, all words at word starts, substring, all words anywhere, subsequence [apps only, one word]) → frecency → name length → depth → path
 - Noise: `WinSxS`, `Temp`, `$Recycle.Bin`, `node_modules`, uninstallers; `Windows\Recent` shortcuts rank as files
 - Invariants (tested): app above every file; deterministic; app-represented shortcut/exe removed; apps render first, files append, selection fixed; bounded top-N heap
 

@@ -74,6 +74,20 @@ public sealed class IndexSearchTests
     }
 
     [Fact]
+    public void ASpaceFindsNamesSplitByAnyFilenameCharacter()
+    {
+        Add("my_doc.txt");
+        Add("my.doc.txt");
+        Add("my-doc.txt");
+        Add("doc for my cat.txt");
+        Add("my cat.txt");
+
+        Assert.Equal(
+            [@"X:\my-doc.txt", @"X:\my.doc.txt", @"X:\my_doc.txt", @"X:\doc for my cat.txt"],
+            Find("my doc"));
+    }
+
+    [Fact]
     public void SeparatorInQueryMatchesPaths()
     {
         var docs = Add("docs", isDirectory: true);
@@ -135,6 +149,8 @@ public sealed class IndexSearchTests
     [InlineData("a")]
     [InlineData("te")]
     [InlineData("temp")]
+    [InlineData("te a")]
+    [InlineData("data tea")]
     [InlineData("unins")]
     [InlineData(@"s\")]
     [InlineData(@"windows\win")]
@@ -143,7 +159,7 @@ public sealed class IndexSearchTests
     {
         const int Limit = 5;
         string[] folderNames = ["Windows", "WinSxS", "Recent", "Temp", "node_modules", "data", "apps"];
-        string[] fileNames = ["a", "tea", "temp", "uninstall", "unins000", "windows", "data"];
+        string[] fileNames = ["a", "tea", "temp", "uninstall", "unins000", "windows", "data", "my_tea", "tea.data", "data - tea"];
         string[] extensions = ["", ".txt", ".exe", ".lnk"];
         var random = new Random(7);
         var folders = new List<(ulong Id, int Depth)> { (Root, 0) };
