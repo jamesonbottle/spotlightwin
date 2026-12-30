@@ -132,10 +132,9 @@ foreach ($mode in 'light', 'dark') {
         $at = [IntPtr](200 -bor (200 -shl 16))
         $null = [Ui.User32]::PostMessage((Window), 0x8001, $at, [IntPtr]0x7B)
         Start-Sleep -Seconds 1
-        Keys '{DOWN}{ENTER}'
-        Check (Wait-Until { Visible }) "$mode tray menu Open opens"
+        Shot "$mode-tray-menu"
         Keys '{ESC}'
-        Check (Wait-Until { -not (Visible) }) "$mode Esc hides after the tray menu"
+        Check (-not (Visible)) "$mode closing the tray menu leaves the window hidden"
         # A new Explorer has forgotten every icon; the app has to add its own again.
         if ($mode -eq 'light' -and (Get-Process explorer -ErrorAction SilentlyContinue)) {
             $old = @(Get-Process explorer).Id
@@ -184,7 +183,7 @@ foreach ($mode in 'light', 'dark') {
         else {
             $null = [Ui.User32]::PostMessage((Window), 0x8001, [IntPtr](200 -bor (200 -shl 16)), [IntPtr]0x7B)
             Start-Sleep -Seconds 1
-            Keys '{DOWN}{DOWN}{ENTER}'
+            Keys '{DOWN}{ENTER}'
         }
         Check (Wait-Until { $process.HasExited }) "$mode quits (Ctrl+Q in light, tray menu in dark)"
         Check ([bool](Get-Process notepad -ErrorAction SilentlyContinue)) "$mode a launched program survives quit"

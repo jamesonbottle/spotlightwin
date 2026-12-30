@@ -38,6 +38,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Assets\Spotlight.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The program file's icon, and the two the tray and window choose between by theme. -->
+    <Content Include="Assets\*.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

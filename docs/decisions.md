@@ -103,8 +103,8 @@
 ## Icons, tray and launch (2026-12-29)
 
 - **Tray icon:** `Shell_NotifyIcon` as listed in the Win32 map; no tray package was added.
-- **Icon:** Fluent UI System Icons `search` (MIT), rendered in one blue (#0078D4) for light and dark
-  taskbars.
+- **Icon:** Fluent UI System Icons `search` (MIT). The program file keeps the blue (#0078D4) one; tray
+  and window take a black or white copy to suit the taskbar theme (owner, 2026-12-30).
 - **Launch:** Explorer reports no launch errors, so a missing file or folder is checked first.
 - **Gate (CI, windows-2025, 100% scale):** eight whole rows, no window frame, Explorer is the parent
   and the program survives quit, tray click and menu work.
