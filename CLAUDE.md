@@ -12,7 +12,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Scheduled tasks: indexer task only
 
 ### Agent
-- Ask first: push to main always
+- push to main always
 - API signatures: verify against current docs
 - Report unverified items and missed targets
 
