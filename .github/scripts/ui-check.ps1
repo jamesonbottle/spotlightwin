@@ -91,6 +91,11 @@ $icons = [Ui.User32]::ExtractIconEx((Resolve-Path $App).Path, -1, [IntPtr]::Zero
 Check ($icons -ge 1) "the program file carries an icon ($icons)"
 function Start-App { Start-Process $App -PassThru }
 
+# Files are searched only once Apps only is off.
+$setting = Join-Path $env:LOCALAPPDATA 'Spotlight\search-files'
+New-Item -ItemType Directory -Force (Split-Path $setting) | Out-Null
+New-Item -ItemType File -Force $setting | Out-Null
+
 foreach ($mode in 'light', 'dark') {
     Set-ItemProperty $theme AppsUseLightTheme ([int]($mode -eq 'light'))
     $process = Start-App
@@ -219,11 +224,9 @@ foreach ($mode in 'light', 'dark') {
     Check ($text -match 'notepad') 'launch history decrypts for this user'
 }
 
-# Only apps: no indexer, and shortcuts are found without it.
+# Only apps, the default: no indexer, and shortcuts are found without it.
 & {
-    $setting = Join-Path $env:LOCALAPPDATA 'Spotlight\apps-only'
-    New-Item -ItemType Directory -Force (Split-Path $setting) | Out-Null
-    New-Item -ItemType File -Force $setting | Out-Null
+    Remove-Item $setting -Force
     $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'spotlightshortcut.lnk'
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
     $link.TargetPath = Join-Path $env:SystemRoot 'System32\notepad.exe'
@@ -244,7 +247,7 @@ foreach ($mode in 'light', 'dark') {
     }
     finally {
         if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
-        Remove-Item $setting, $shortcut -Force -ErrorAction SilentlyContinue
+        Remove-Item $shortcut -Force -ErrorAction SilentlyContinue
     }
 }
 

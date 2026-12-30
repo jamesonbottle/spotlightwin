@@ -6,10 +6,10 @@ internal sealed class UserSettings
     private static readonly string Folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Spotlight");
 
-    // Present while only apps are searched.
-    private static readonly string AppsOnlyPath = Path.Combine(Folder, "apps-only");
+    // Present while files are searched too: without it, only apps are.
+    private static readonly string SearchFilesPath = Path.Combine(Folder, "search-files");
 
-    public UserSettings() => AppsOnly = File.Exists(AppsOnlyPath);
+    public UserSettings() => AppsOnly = !File.Exists(SearchFilesPath);
 
     public event EventHandler? AppsOnlyChanged;
 
@@ -20,23 +20,14 @@ internal sealed class UserSettings
     {
         AppsOnly = appsOnly;
         AppsOnlyChanged?.Invoke(this, EventArgs.Empty);
-        if (appsOnly)
+        if (!appsOnly)
         {
             Directory.CreateDirectory(Folder);
-            File.WriteAllBytes(AppsOnlyPath, []);
+            File.WriteAllBytes(SearchFilesPath, []);
         }
-        else
+        else if (File.Exists(SearchFilesPath))
         {
-            Forget();
-        }
-    }
-
-    /// <summary>Removes what is saved, so that the next start has the default.</summary>
-    public static void Forget()
-    {
-        if (File.Exists(AppsOnlyPath))
-        {
-            File.Delete(AppsOnlyPath);
+            File.Delete(SearchFilesPath);
         }
     }
 

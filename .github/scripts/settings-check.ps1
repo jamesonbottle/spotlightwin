@@ -8,7 +8,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-$appsOnly = Join-Path $env:LOCALAPPDATA 'Spotlight\apps-only'
+$searchFiles = Join-Path $env:LOCALAPPDATA 'Spotlight\search-files'
 
 function RunValue { (Get-ItemProperty $runKey -Name Spotlight -ErrorAction SilentlyContinue).Spotlight }
 
@@ -16,7 +16,7 @@ if ($Phase -ne 'Record') {
     $expected = $Phase -eq 'Kept'
     $found = @{
         'Run value' = [bool](RunValue)
-        'apps-only file' = Test-Path $appsOnly
+        'search-files file' = Test-Path $searchFiles
         # Written by the earlier UI check: the launch history and the indexer's folder.
         'launch history' = Test-Path (Join-Path $env:LOCALAPPDATA 'Spotlight\launches.bin')
         'index folder' = Test-Path (Join-Path $env:ProgramData 'Spotlight')
@@ -75,13 +75,15 @@ try {
 
     $automation = [System.Windows.Automation.AutomationElement]
     foreach ($name in 'Start with Windows', 'Apps only') {
+        # Apps only is on until turned off.
+        $initial = if ($name -eq 'Apps only') { 'On' } else { 'Off' }
         $condition = [System.Windows.Automation.AndCondition]::new(
             [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $name),
             [System.Windows.Automation.PropertyCondition]::new($automation::ClassNameProperty, 'ToggleSwitch'))
         $switch = $automation::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
         if (-not $switch) { throw "No '$name' switch" }
         $toggle = $switch.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
-        if ($toggle.Current.ToggleState -ne 'Off') { throw "'$name' does not start off" }
+        if ($toggle.Current.ToggleState -ne $initial) { throw "'$name' does not start $initial" }
         $toggle.Toggle()
         Start-Sleep -Seconds 1
     }
@@ -98,4 +100,4 @@ $ours | ForEach-Object { Write-Host $_ }
 
 # If the program comes to save elsewhere, the uninstaller and this check have to follow.
 if (-not ($ours -match '\\CurrentVersion\\Run\] "Spotlight"=')) { Write-Host 'No Run value recorded'; exit 1 }
-if (-not ($ours -match '\\Spotlight\\apps-only ')) { Write-Host 'No apps-only file recorded'; exit 1 }
+if (-not ($ours -match '\\Spotlight\\search-files ')) { Write-Host 'No search-files file recorded'; exit 1 }

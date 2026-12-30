@@ -47,6 +47,11 @@ function Report-Idle([string]$when) {
     }
 }
 
+# Measured with file search on, which is off by default.
+$setting = Join-Path $env:LOCALAPPDATA 'Spotlight\search-files'
+New-Item -ItemType Directory -Force (Split-Path $setting) | Out-Null
+New-Item -ItemType File -Force $setting | Out-Null
+
 $process = Start-Process $App -PassThru
 try {
     if ((Wait-For $true 30000) -lt 0) { throw 'No window' }
@@ -81,4 +86,5 @@ try {
 }
 finally {
     if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+    Remove-Item $setting -Force
 }
