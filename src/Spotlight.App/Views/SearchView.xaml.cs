@@ -56,6 +56,7 @@ public sealed partial class SearchView : UserControl
         QueryBox.Text = string.Empty;
         // An empty box alone would stay in command mode.
         ViewModel.Query = string.Empty;
+        ViewModel.Suggest(string.Empty);
         // With nothing typed there is no change to react to.
         ViewModel.Reload();
     }
@@ -80,6 +81,7 @@ public sealed partial class SearchView : UserControl
         var text = QueryBox.Text;
         // Spaces inside a command are part of it.
         ViewModel.Query = ViewModel.IsCommand ? CommandLine.Prefix + text.Trim() : Matcher.Normalize(text);
+        ViewModel.Suggest(text);
     }
 
     // Refused before it is drawn: a prefix shown for one frame makes the placeholder flicker.
@@ -106,6 +108,7 @@ public sealed partial class SearchView : UserControl
         if (entered)
         {
             ViewModel.Query = CommandLine.Prefix + rest.Trim();
+            ViewModel.Suggest(rest);
         }
 
         return entered;
@@ -132,6 +135,17 @@ public sealed partial class SearchView : UserControl
         }
     }
 
+    private void CompleteCommand()
+    {
+        if (ViewModel.Completion is { } name)
+        {
+            // Set at once: Enter may come before the box reports the change.
+            ViewModel.Query = CommandLine.Prefix + name;
+            ShowCommand(name);
+            ViewModel.Suggest(name);
+        }
+    }
+
     private bool IsAtCommandStart() =>
         ViewModel.IsCommand && QueryBox.SelectionStart == 0 && QueryBox.SelectionLength == 0;
 
@@ -140,6 +154,12 @@ public sealed partial class SearchView : UserControl
         var command = KeyMap.Find(e.Key, IsDown(VirtualKey.Control), IsDown(VirtualKey.Shift));
         // Anywhere else the key only deletes text.
         if (command == SearchCommand.LeaveCommandMode && !IsAtCommandStart())
+        {
+            command = SearchCommand.None;
+        }
+
+        // While searching, the key is left to the system.
+        if (command == SearchCommand.Complete && !ViewModel.IsCommand)
         {
             command = SearchCommand.None;
         }
@@ -158,6 +178,9 @@ public sealed partial class SearchView : UserControl
                 break;
             case SearchCommand.RunAsAdmin:
                 await ViewModel.RunFirstAsAdminAsync();
+                break;
+            case SearchCommand.Complete:
+                CompleteCommand();
                 break;
             case SearchCommand.LeaveCommandMode:
                 LeaveCommandMode();

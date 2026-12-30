@@ -28,6 +28,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private readonly UiOptions _ui;
     private readonly TimeProvider _time;
     private readonly IIndexStatus _index;
+    private readonly CommandNames _commands;
+    private string _typed = string.Empty;
     private readonly ResourceLoader _text = new();
     private CancellationTokenSource _current = new();
     private Task _latest = Task.CompletedTask;
@@ -47,7 +49,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         FileTypeOptions fileTypes,
         UiOptions ui,
         TimeProvider time,
-        IIndexStatus index)
+        IIndexStatus index,
+        CommandNames commands)
     {
         _sources = sources;
         _browse = browse;
@@ -61,6 +64,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         _ui = ui;
         _time = time;
         _index = index;
+        _commands = commands;
         index.Changed += OnIndexChanged;
     }
 
@@ -84,6 +88,17 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     public string Placeholder => _text.GetString(IsCommand ? "CommandPlaceholder" : "SearchPlaceholder");
 
+    /// <summary>What is typed of a command, which the suggestion is drawn after.</summary>
+    [ObservableProperty]
+    public partial string SuggestionHead { get; set; } = string.Empty;
+
+    /// <summary>The rest of the suggested program name; empty when there is none.</summary>
+    [ObservableProperty]
+    public partial string SuggestionTail { get; set; } = string.Empty;
+
+    /// <summary>The command as the suggestion finishes it, or null.</summary>
+    public string? Completion { get; private set; }
+
     [ObservableProperty]
     public partial int SelectedIndex { get; set; } = -1;
 
@@ -105,6 +120,24 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
                 SelectedIndex = index;
                 return;
             }
+        }
+    }
+
+    /// <param name="typed">The box's own text: a space after the name ends the suggestion.</param>
+    public async void Suggest(string typed)
+    {
+        _typed = typed;
+        SetSuggestion(typed, null);
+        if (!IsCommand)
+        {
+            return;
+        }
+
+        var names = await _commands.GetAsync();
+        // More may have been typed while the names were read.
+        if (_typed == typed && IsCommand)
+        {
+            SetSuggestion(typed, CommandCompletion.Find(typed, names, _commands.Preferred));
         }
     }
 
@@ -141,6 +174,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     /// <summary>Lists the apps afresh, from the top, while nothing is typed.</summary>
     public void Reload()
     {
+        _commands.RefreshIfStale();
         // Rows of the app list are kept across summons, so what a launch marked is cleared here.
         foreach (var row in Rows)
         {
@@ -160,6 +194,14 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     /// <summary>Runs what is typed again, after a change to what is listed.</summary>
     public void Refresh() => _ = _latest = RunAsync(Query, refresh: false);
+
+    private void SetSuggestion(string typed, string? name)
+    {
+        var tail = name is null ? string.Empty : name[typed.Length..];
+        Completion = name;
+        SuggestionHead = tail.Length > 0 ? typed : string.Empty;
+        SuggestionTail = tail;
+    }
 
     // Rows left from an earlier query must not be what a key opens.
     private async Task<bool> SettleAsync()

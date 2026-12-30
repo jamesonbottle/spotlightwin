@@ -10,6 +10,7 @@ internal enum SearchCommand
     Open,
     RunAsAdmin,
     LeaveCommandMode,
+    Complete,
     Hide,
     Quit,
 }
@@ -24,6 +25,7 @@ internal static class KeyMap
         [(VirtualKey.Enter, false, false)] = SearchCommand.Open,
         [(VirtualKey.Enter, false, true)] = SearchCommand.RunAsAdmin,
         [(VirtualKey.Back, false, false)] = SearchCommand.LeaveCommandMode,
+        [(VirtualKey.Tab, false, false)] = SearchCommand.Complete,
         [(VirtualKey.Escape, false, false)] = SearchCommand.Hide,
         [(VirtualKey.Q, true, false)] = SearchCommand.Quit,
     };

@@ -193,6 +193,7 @@ foreach ($mode in 'light', 'dark') {
         # CI has UAC off, so running as administrator shows no prompt.
         foreach ($run in @(
                 @{ Text = '>notepad'; Key = '{ENTER}'; What = 'a command runs' },
+                @{ Text = '>notep{TAB}'; Key = '{ENTER}'; What = 'Tab completes a command' },
                 @{ Text = 'notepad'; Key = '+{ENTER}'; What = 'Shift+Enter runs the first result' })) {
             Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
             Start-Sleep -Seconds 1

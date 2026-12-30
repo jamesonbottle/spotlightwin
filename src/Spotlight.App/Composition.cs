@@ -47,6 +47,7 @@ internal static partial class Composition
         var hotkeys = new HotkeyOptions();
         var indexer = new IndexerOptions();
         var shortcuts = new ShortcutOptions();
+        var commands = new CommandOptions();
         Bind(builder.Configuration, "Search", section => section.Bind(search), invalid);
         Bind(builder.Configuration, "Ranking", section => section.Bind(ranking), invalid);
         Bind(builder.Configuration, "Noise", section => section.Bind(noise), invalid);
@@ -54,6 +55,7 @@ internal static partial class Composition
         Bind(builder.Configuration, "Ui", section => section.Bind(ui), invalid);
         Bind(builder.Configuration, "Hotkeys", section => section.Bind(hotkeys), invalid);
         Bind(builder.Configuration, "Shortcuts", section => section.Bind(shortcuts), invalid);
+        Bind(builder.Configuration, "Commands", section => section.Bind(commands), invalid);
         Bind(builder.Configuration, "Indexer", section => section.Bind(indexer), invalid);
 
         var services = builder.Services;
@@ -85,6 +87,7 @@ internal static partial class Composition
             shortcuts,
             ui,
             TimeProvider.System));
+        services.AddSingleton(_ => new CommandNames(commands, ui.AppRefreshAge, TimeProvider.System));
         services.AddSingleton(_ => new IndexerConnection(indexer));
         services.AddSingleton(provider => new FileSearchSource(
             provider.GetRequiredService<IndexerConnection>(),
@@ -121,7 +124,8 @@ internal static partial class Composition
             fileTypes,
             ui,
             TimeProvider.System,
-            provider.GetRequiredService<IndexerConnection>()));
+            provider.GetRequiredService<IndexerConnection>(),
+            provider.GetRequiredService<CommandNames>()));
         services.AddSingleton(provider => new SearchView(
             provider.GetRequiredService<SearchViewModel>(), provider.GetRequiredService<SettingsViewModel>()));
         services.AddSingleton(provider => new MainWindow(

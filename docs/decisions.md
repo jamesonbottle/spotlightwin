@@ -251,3 +251,9 @@
 - **As apps:** each entry is listed as an app under its file name, so ranking, the letter list and
   the hiding of the same file from the file search work unchanged.
 - **Limit:** an app with no file in these folders, such as most Store apps, is not listed.
+
+## Command suggestions (2026-12-30)
+
+- **Names (custom code):** programs on the search path and in `App Paths`. `SHAutoComplete` and
+  `IAutoComplete2` were rejected: they attach to Win32 edit controls, not a XAML `TextBox`.
+  `AutoSuggestBox` was rejected: it lists choices below the box and draws nothing behind the text.
