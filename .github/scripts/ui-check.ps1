@@ -71,7 +71,7 @@ function Shot([string]$name) {
     $full.Save((Join-Path (Resolve-Path $Shots) "$name.png"))
 
     # A crop around the window, small enough to read from the log.
-    $area = New-Object System.Drawing.Rectangle ([int](($screen.Width - 720) / 2)), ([int]($screen.Height * 0.18) - 40), 720, 520
+    $area = New-Object System.Drawing.Rectangle ([int](($screen.Width - 720) / 2)), ([int]($screen.Height * 0.18) - 40), 720, 560
     $area.Intersect($screen)
     $crop = $full.Clone($area, $full.PixelFormat)
     $jpeg = New-Object System.IO.MemoryStream
@@ -110,7 +110,7 @@ foreach ($mode in 'light', 'dark') {
         Keys '% '
         if (-not (Visible)) { Keys '% ' }
         # Nothing typed lists the apps, as many rows as the window holds.
-        Check (Wait-Until { [Math]::Abs((Height) - 456) -le 1 }) "$mode apps are listed before typing (client height $(Height))"
+        Check (Wait-Until { [Math]::Abs((Height) - 488) -le 1 }) "$mode apps are listed before typing (client height $(Height))"
         Shot "$mode-empty"
         foreach ($step in 1..10) { [System.Windows.Forms.SendKeys]::SendWait('{DOWN}') }
         Start-Sleep -Seconds 1
@@ -171,7 +171,7 @@ foreach ($mode in 'light', 'dark') {
         }
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows"
-        Check ([Math]::Abs((Height) - 456) -le 1) "$mode query is cleared on reopen (height $(Height))"
+        Check ([Math]::Abs((Height) - 488) -le 1) "$mode query is cleared on reopen (height $(Height))"
         Keys 'zzqqxx'
         Shot "$mode-none"
         Keys '^a'
@@ -233,7 +233,7 @@ foreach ($mode in 'light', 'dark') {
         Keys '>'
         Keys '{ESC}'
         Keys '% '
-        Check (Wait-Until { [Math]::Abs((Height) - 456) -le 1 }) "$mode Esc ends command mode (client height $(Height))"
+        Check (Wait-Until { [Math]::Abs((Height) - 488) -le 1 }) "$mode Esc ends command mode (client height $(Height))"
         Keys '{ESC}'
         # The first item of a result's menu runs it; in the settings menu nothing would start.
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force

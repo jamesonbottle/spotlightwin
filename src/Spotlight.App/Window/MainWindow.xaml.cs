@@ -161,8 +161,8 @@ public sealed partial class MainWindow : Window
         var model = _view.ViewModel;
         var row = Metric("ResultRowHeight");
         var header = Metric("HeaderRowHeight");
-        // A list longer than this scrolls.
-        var list = Math.Min(model.Rows.Sum(entry => entry.IsHeader ? header : row), model.MaxVisibleRows * row);
+        // A longer list scrolls. The extra header height keeps the last app shown under A–Z letters whole.
+        var list = Math.Min(model.Rows.Sum(entry => entry.IsHeader ? header : row), (model.MaxVisibleRows * row) + header);
         var content = list + (model.Message.Length > 0 ? row : 0);
         return Metric("CollapsedHeight") + (content > 0 ? Metric("ContentGap") + content : 0);
     }
