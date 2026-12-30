@@ -105,6 +105,10 @@
             ItemsSource="{x:Bind ViewModel.Rows}"
             ScrollViewer.VerticalScrollMode="Disabled"
             ScrollViewer.VerticalScrollBarVisibility="Hidden">
+            <ListView.Resources>
+                <!-- The row's background alone marks the selection: no accent bar on its left. -->
+                <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+            </ListView.Resources>
             <ListView.ItemContainerTransitions>
                 <TransitionCollection />
             </ListView.ItemContainerTransitions>
