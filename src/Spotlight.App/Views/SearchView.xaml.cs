@@ -17,6 +17,7 @@ namespace Spotlight.App.Views;
 public sealed partial class SearchView : UserControl
 {
     private ResultRow? _menuRow;
+    private bool _movingSelection;
 
     public SearchView(SearchViewModel viewModel, SettingsViewModel settings)
     {
@@ -35,6 +36,7 @@ public sealed partial class SearchView : UserControl
         // Focus asked for before the first layout is lost.
         Loaded += (_, _) => FocusQuery();
         ResultList.ContainerContentChanging += OnContainerContentChanging;
+        // New results are shown where they belong at once; only a move by key scrolls.
         ViewModel.LayoutChanged += (_, _) => ShowSelection();
     }
 
@@ -168,10 +170,10 @@ public sealed partial class SearchView : UserControl
         switch (command)
         {
             case SearchCommand.SelectPrevious:
-                ViewModel.MoveSelection(-1);
+                MoveSelection(-1);
                 break;
             case SearchCommand.SelectNext:
-                ViewModel.MoveSelection(1);
+                MoveSelection(1);
                 break;
             case SearchCommand.Open:
                 await ViewModel.OpenAsync();
@@ -192,6 +194,13 @@ public sealed partial class SearchView : UserControl
                 QuitRequested?.Invoke(this, EventArgs.Empty);
                 break;
         }
+    }
+
+    private void MoveSelection(int delta)
+    {
+        _movingSelection = true;
+        ViewModel.MoveSelection(delta);
+        _movingSelection = false;
     }
 
     // A menu window that opens under a resting pointer shows the busy cursor until the pointer
@@ -281,7 +290,8 @@ public sealed partial class SearchView : UserControl
         _ = ViewModel.LoadIconAsync(row);
     }
 
-    private void ShowSelection()
+    /// <param name="animate">Scroll there with the platform's animation instead of jumping.</param>
+    private void ShowSelection(bool animate = false)
     {
         var index = ViewModel.SelectedIndex;
         ResultList.SelectedIndex = index;
@@ -291,7 +301,20 @@ public sealed partial class SearchView : UserControl
         }
 
         // The letter comes into view with the first app under it.
-        if (index > 0 && ViewModel.Rows[index - 1].IsHeader)
+        var headed = index > 0 && ViewModel.Rows[index - 1].IsHeader;
+        // A row with no container is too far off to scroll to smoothly.
+        if (animate && ResultList.ContainerFromIndex(index) is FrameworkElement container)
+        {
+            var above = headed ? (double)Application.Current.Resources["HeaderRowHeight"] : 0;
+            container.StartBringIntoView(new BringIntoViewOptions
+            {
+                AnimationDesired = Motion.Enabled,
+                TargetRect = new Rect(0, -above, container.ActualWidth, container.ActualHeight + above),
+            });
+            return;
+        }
+
+        if (headed)
         {
             ResultList.ScrollIntoView(ViewModel.Rows[index - 1]);
         }
@@ -310,7 +333,7 @@ public sealed partial class SearchView : UserControl
         switch (e.PropertyName)
         {
             case nameof(SearchViewModel.SelectedIndex):
-                ShowSelection();
+                ShowSelection(animate: _movingSelection);
                 break;
             case nameof(SearchViewModel.Message):
                 var wasHidden = MessageRow.Visibility == Visibility.Collapsed;
