@@ -274,3 +274,21 @@
 - **Start menu:** the release is swallowed and sent again after the unassigned key `0xE8`.
 - **Own thread:** a hook on a busy UI thread would delay all typing and be removed by Windows.
 - **Limit:** elevated windows in front keep their keys from the hook; raising the app was rejected.
+
+## Fixed window and scroll position (2026-12-30)
+
+- **Scroll position (custom code, owner asked):** a rectangle in the window padding, following the
+  list's `ScrollViewer`. The stock bar draws over the rows and takes input.
+- **Rest on whole rows (custom code):** the offset is rounded once a scroll ends. Snap points were
+  not used: they are not confirmed to apply to the mouse wheel on this list.
+
+## Library folders (2026-12-30)
+
+- **Own source (owner asked):** six known folders matched in the app. A new category was rejected:
+  it changes the protocol and the indexer. Re-ranking the indexer's candidates was rejected: a
+  folder outside its first 64 would be missed.
+
+## Open file location (2026-12-30)
+
+- **`SHOpenFolderAndSelectItems`:** the shell's own call. `explorer.exe /select,` was rejected:
+  its argument parsing breaks on some names.

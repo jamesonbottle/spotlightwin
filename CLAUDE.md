@@ -6,7 +6,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ## Rules
 
 ### Scope
-- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, open with Windows key, apps only, user apps only; result: run as administrator; native menu; opens downward, clear of the pointer); MSI
+- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, open with Windows key, apps only, user apps only; result: run as administrator, open file location; native menu; opens downward, clear of the pointer); MSI
 - Out: web, network drives, cloud, telemetry, content search, calculator, conversions, dictionary, clipboard history, plugins, settings UI, custom themes, previews, auto-update, service, driver
 - Out (verification): 150%/200% scale, high contrast
 - Scheduled tasks: indexer task only
@@ -104,22 +104,23 @@ Flow: hotkey → type → Enter. Apps rank above files.
 
 ### Ranking (§7)
 - AppsFolder refresh on show if older than 60 s
-- Empty query: apps only (AppsFolder, or user apps), A–Z, letter headers for used letters; `#` (all other names) on top; accented letter = base letter
+- Empty query: apps only (AppsFolder, or user apps), A–Z without headers; names starting with no letter on top; accented letter = base letter
 - `>` prefix: enters command mode (the `>` leaves the box; Backspace at the start returns to search); the rest is run as typed (quotes around a program with spaces, variables expanded, start in the user folder); no result rows (Enter runs, Shift+Enter as administrator); not recorded in history; the program name is suggested behind the text in the placeholder color, Tab completes it, Enter and Shift+Enter run the suggested name (programs on `PATH` and in `App Paths`; preferred names first, then shortest)
 - Indexer: non-empty query only
 - `OrdinalIgnoreCase`, `Span` search; path match only if query has `\`
 - Query: outer and repeated spaces dropped (`d ` = `d`, no new search); spaces in a name query mean all words, any order; in order, a space stands for any run of `` ._-+,()[]``; path queries are literal
 - Sort: category (app < loose program/launcher shortcut < folder < file) → noise → match (exact, prefix, word start/acronym, all words at word starts, substring, all words anywhere, subsequence [apps only, one word]) → frecency → name length → depth → path
+- Library folders (Desktop, Documents, Downloads, Music, Pictures, Videos; known-folder APIs; file search only): a source before the file search, so above every other file and folder, shortcuts included
 - Noise: `WinSxS`, `Temp`, `$Recycle.Bin`, `node_modules`, uninstallers; `Windows\Recent` shortcuts rank as files
 - Invariants (tested): app above every file; deterministic; app-represented shortcut/exe removed; apps render first, files append, selection fixed; bounded top-N heap
 
 ### UI
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
-- 680 DIP wide; max 8 rows, app list 8 rows + 1 header (longer app list scrolls; header 32, letter in the middle of its row, 6 left of the type glyphs' center); query alone = 8+48+8 = 64; full = 8+48+8+8×48+8 = 456; full app list = 456+32 = 488; query centered in the space above the results; client area = window
+- 680 DIP wide; one height: 8+48+8+8×48+8 = 456, whatever is listed (empty space below few matches); max 8 rows, the app list scrolls; no matches and errors with no rows: message centered below the query row; client area = window
 - `MicaBackdrop` (blurred wallpaper, as in Settings), system theme
-- Scrolling: stock `ListView` scroller; Up/Down scroll with the platform's bring-into-view animation
+- Scrolling: stock `ListView` scroller, its bar hidden; rests on whole rows; position drawn 4 wide in the right padding, taking no input; Up/Down scroll with the platform's bring-into-view animation
 - Open with Windows key (default off): a lone tap of either Win key toggles instead of opening Start; combinations, Win+click and Win+wheel stay the system's; low-level hooks on their own thread, mouse hook only while Win is held
-- Keys: Alt+Space toggle; Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
+- Keys: Alt+Space toggle (not registered while the Windows key opens the window); Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
 - Query row: magnifier in the shell icon column, beside the text (in command mode a `>` chevron of the same size and center, placeholder "Run"); text aligned with titles
@@ -133,7 +134,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ### Animation
 | Case | ms |
 |---|---|
-| Show / hide (also after a launch): whole-window fade | 120 / 120 |
+| Show / hide (also after a launch): whole-window fade | 100 / 100 |
 | Empty/error row: fade in | 130 |
 | Selection cross-fade | 80 |
 
@@ -141,7 +142,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Result list: no item animations (add, remove, reorder)
 - Diff by stable ID, never clear/refill; unchanged rows static
 - New keystroke retargets from current values; input never delayed
-- One resize per result set
+- No resize after the window is placed
 - System animations off: instant, static `...`; timers stop when hidden
 
 ### Performance
@@ -232,13 +233,19 @@ tests/
 - ~~Indexer results: non-empty query only~~
 - ~~`>` query: chevron glyph replaces the magnifier, no result row~~
 - ~~`>` enters command mode instead of showing in the box~~
+- ~~Open with Windows key turns Alt+Space off~~
+- ~~No letter headers; app list and results the same fixed size; scroll position outside the list~~
+- ~~Fade 100 ms~~
+- ~~Library folders rank higher~~
+- ~~Result menu: "Open file location" for files~~
 
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).
 - Alignment at 100% scale is unchecked.
+- Wheel and touchpad snapping to rows, and the look of the scroll position, have no UI test.
 - The elevation part of the Native AOT gate is unverified.
 - The idle exit, theme icons, right-click menu items and indexing dots have no UI test.
 - Run as administrator with a real UAC prompt, and for Store apps, is unverified.
-- The Windows key does not reach the app while an elevated window is in front (UIPI): Start opens there.
+- The Windows key does not reach the app while an elevated window is in front (UIPI): Start opens there, and Alt+Space is off too.
 - Win+click, Win+wheel and a physical Win key are unverified; CI sends injected keys.
 - The single-source-of-values rule hasn't been audited.
