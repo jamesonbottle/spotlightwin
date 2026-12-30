@@ -28,13 +28,15 @@ Rules
 - Search - installed programs; files and folders on local NTFS volumes
 - Open - selected result
 - Window - one, top-center
-- Tray icon - open; quit App and Indexer
+- Tray icon - click opens; menu: Quit only
+- Context menu (right-click) - start at sign-in, apps only, hotkey
+- Releases - MSIX
 
 **Out of scope (do not add)**
 - Network - web search, network drives, cloud queries, telemetry
 - Features - file content search, calculator, conversions, dictionary, clipboard history
-- Extras - plugins, settings UI, themes, previews, auto-update
-- System - Windows service, kernel driver
+- Extras - plugins, settings UI, themes, previews, auto-update (context menu is not a settings UI)
+- System - Windows service, kernel driver (the on-demand indexer task of section 5 is the only scheduled task)
 
 ## 2. Solution priority
 **Goal:** minimum custom code.
@@ -172,7 +174,7 @@ src/
     Launch/
     Styles/                  # metrics, glyphs, transitions
     Strings/en-US/
-    Controls/DotsIndicator   # the only progress visual
+    Controls/DotsIndicator   # indexing only
     ViewModels/  Views/
   Spotlight.Indexer/            # elevated helper, no UI
     Ntfs/                    # MFT enumeration, USN journal
@@ -197,22 +199,34 @@ Dependencies
 
 **App (medium integrity)**
 - Instance - single (`AppInstance`)
-- Indexer start - CsWin32 `ShellExecuteEx` verb `runas`
+- Indexer start - on demand: first file search while apps only is off; never at app start
+- Task present - run it; no UAC prompt
+- Task absent - one UAC prompt (`ShellExecuteEx` verb `runas`) registers it
 - UAC declined (`WIN32_ERROR.ERROR_CANCELLED`, 1223) - program search still works; one row "File search needs admin. Enter to retry."
 - Launch - all results, through the Explorer shell (`IShellDispatch2.ShellExecute`); parent is `explorer.exe`, so programs outlive the App; App never elevated
 - No Explorer shell running - direct `ShellExecuteEx`
 
 **Indexer (administrator)**
 - Manifest - `requireAdministrator`
-- Hosting - no service, no scheduled task
-- Lifetime - exits with App process
-- Commands - never launches files; no write, delete or execute
+- Hosting - no service; one scheduled task per user: highest privileges, interactive token, no trigger
+- Task target - indexer under Program Files (incl. `WindowsApps`) only; elsewhere: UAC prompt per start, no task; register again when the path changes (MSIX update)
+- Task arguments - none that the caller chooses; pipe name derived from the user SID
+- Accounts - administrators only; standard users get no file search
+- Lifetime - exits after 5 min without a request, or with the App
+- Removal - MSIX uninstall leaves the task; `packaging/README.md` gives the delete command
+- Commands - never launches files; no write, delete or execute on user files
+
+**Apps only (context menu toggle, default off)**
+- On - indexer not started; no files or folders
+- Sources - AppsFolder, taskbar pins, Start menu folders (user, all users), desktop (user, public), Quick Launch
+- Entries - `.exe`, `.lnk`, `.appref-ms`, `.url` with a launcher scheme (`steam:`, `com.epicgames.launcher:`, `uplay:`, `origin2:`, `battlenet:`; list in options)
+- Folders - known-folder APIs; read by the App, no NTFS crawl
 
 **IPC**
 - Named pipe - ACL = SID of App user (passed at start; admin account may differ)
 - Client check - process ID (`GetNamedPipeClientProcessId`) and image path (`OpenProcess`, `QueryFullProcessImageName`), via CsWin32; filter, not a security boundary
 - Pipe creation - `PipeOptions.FirstPipeInstance`; name taken → exit
-- Server check (before first request) - CsWin32 `GetNamedPipeServerProcessId` = PID of started indexer; mismatch → disconnect, no file results
+- Server check (before first request) - image path of the process behind CsWin32 `GetNamedPipeServerProcessId` = the installed indexer; mismatch → disconnect, no file results
 - Methods - `Search(query, limit, ct)`, `GetStatus()`, `Shutdown()`
 - Keystroke - cancels previous search
 
@@ -220,7 +234,7 @@ Dependencies
 - Indexer binaries - admin-writable directory only
 - Snapshot - `%ProgramData%\Spotlight`, ACL: administrators only
 - File names - sensitive; no queries or paths logged at default level
-- Known risk - same-user processes passing the filter can read file names across the volume
+- Known risk - same-user processes passing the filter can read file names across the volume, and can start the task without a prompt
 
 ## 6. Indexing ("Everything" technique)
 **Goal:** fast name index from NTFS metadata.
@@ -295,13 +309,15 @@ Everything: closed source. Reimplement the technique; copy no code.
 - Icons - Segoe Fluent Icons via `FontIcon` / `SymbolThemeFontFamily`
 - Result icon, second column - real Windows Shell icon (`IShellItemImageFactory`, `SIIGBF_ICONONLY`); loaded off the UI thread, cached, no layout shift
 - Type glyph, first column - glyph by category and file type; replaces the text type label
-- Right column - waiting dots only
+- Right column - empty
 - App and tray icon - magnifier matching the query glyph, `.ico` at 16, 20, 24, 32, 40, 48, 64, 256 px; source: Fluent UI System Icons (MIT)
 - Forbidden - content thumbnails, emoji, third-party fonts; bitmap icons other than the two above
 
 **Motion and progress**
-- `DotsIndicator` - all waiting states; three `.` characters, sequential opacity blink, about 500 ms per step
-- Waiting states - indexing, elevation wait, search over 150 ms, launching
+- `DotsIndicator` - indexing only, beside the text "Indexing"
+- Frames - text only, 400 ms: `""` `.` `..` `...`, then the third dot blinks (`..` `...`) until done
+- No XAML or Composition animation on the dots
+- No other waiting state shows progress
 - Forbidden - `ProgressRing`, `ProgressBar`, spinners, shimmer, entrance slides, bounce
 - System animations off (CsWin32 `SystemParametersInfo`, `SPI_GETCLIENTAREAANIMATION`) - static `...`
 - Layout - no shift; timers stopped while hidden
@@ -323,7 +339,7 @@ Everything: closed source. Reimplement the technique; copy no code.
 | Right column (dots) | 32 wide, centered |
 
 - Vertical axis - shared by query glyph and result type glyphs
-- Left edge - shared by query text and result titles
+- Query text - starts in the icon column, next to the magnifier
 - Title, subtitle - one line each, vertically centered as a pair
 - Long names - trim end; long paths - trim middle
 - Type ramp, colors, corner radius - WinUI theme resources
@@ -345,7 +361,7 @@ Platform transitions first (`ThemeTransition`, Composition implicit animations).
 | Selection change | highlight cross-fade | 80 |
 | App list refreshed | same row rules; no full reload | 100 |
 | Empty or error row | fade in | 120 |
-| Launch | dots on selected row, then window fade out | — |
+| Launch | window fade out | — |
 
 - Result collection - update in place by stable item ID; never clear and refill
 - Unchanged rows - no animation
@@ -554,6 +570,7 @@ jobs:
           path: out/
           if-no-files-found: error
 ```
+- Release - push to `main`, after the build passes: GitHub release `v1.0.<run number>`, one asset `Spotlight.msix`; only this job has `contents: write`
 - Warnings - errors (`Directory.Build.props`)
 - UI script - `.github/scripts/ui-check.ps1` drives hotkey, search, launch, quit; screenshots in the artifact
 - UAC prompts, visuals at 150%/200% and high contrast - manual check
@@ -676,7 +693,7 @@ Why the change exists. Notable decisions or limits.
 - Staging - named files; review `git diff --staged`
 - Author - configured git author; git config unchanged
 - Branch - commit on `main`, always push without asking; no new branches
-- Force push, history rewrite, tag - ask first
+- Force push, history rewrite, tag - ask first (release tags created by CI excepted)
 
 **Planned sequence** (split further if needed)
 | Done | Stage | Commits |
