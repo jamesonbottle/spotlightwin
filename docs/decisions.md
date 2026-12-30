@@ -172,10 +172,11 @@
   a fuzzy-score package, for the reason under Stage 1. The sort order is unchanged.
 - **Paths:** a query with `\` stays literal, because the streaming folder match compares characters.
 
-## Removing the menu's settings on uninstall
+## Removing saved data on uninstall
 
-`pack-msi.ps1` adds one custom action to the built package: `Spotlight.App.exe --forget`, run as the
-uninstalling user, skipped on upgrade. Other users of the machine keep their settings.
+`pack-msi.ps1` adds two custom actions to the built package, both skipped on upgrade:
+`Spotlight.App.exe --forget`, run as the uninstalling user, and `Spotlight.Indexer.exe --purge`, run as
+SYSTEM, for `%ProgramData%\Spotlight`. Other users of the machine keep their settings and history.
 
 Rejected:
 - A setup project custom action: runs as SYSTEM, which does not see the user's registry or app data.

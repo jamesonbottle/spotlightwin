@@ -39,4 +39,13 @@ internal sealed class UserSettings
             File.Delete(AppsOnlyPath);
         }
     }
+
+    /// <summary>Deletes the whole folder, launch history included.</summary>
+    public static void RemoveFolder()
+    {
+        if (Directory.Exists(Folder))
+        {
+            Directory.Delete(Folder, recursive: true);
+        }
+    }
 }

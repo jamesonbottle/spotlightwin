@@ -9,7 +9,7 @@ internal static class Program
 {
     private const string InstanceKey = "Spotlight";
 
-    /// <summary>Removes the menu's settings and exits; the uninstaller's argument.</summary>
+    /// <summary>Removes what is saved for the user and exits; the uninstaller's argument.</summary>
     private const string ForgetArgument = "--forget";
 
     [STAThread]
@@ -41,7 +41,7 @@ internal static class Program
         try
         {
             AutoStart.Set(false);
-            UserSettings.Forget();
+            UserSettings.RemoveFolder();
             return 0;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException

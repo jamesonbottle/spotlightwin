@@ -22,4 +22,7 @@ public static class Protocol
 
     /// <summary>Makes the indexer remove the tasks of every user, as the uninstaller asks.</summary>
     public const string UnregisterArgument = "--unregister";
+
+    /// <summary>Makes the indexer delete its saved index, as the uninstaller asks.</summary>
+    public const string PurgeArgument = "--purge";
 }

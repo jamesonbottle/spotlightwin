@@ -210,23 +210,28 @@ function Invoke-Statement($database, [string]$statement) {
     $null = Invoke-Com $view InvokeMethod Close @()
 }
 
-# On a real uninstall, not an upgrade, removes the menu's settings of the user who uninstalls.
-# A setup project's own actions run as SYSTEM, whose settings are not the user's, so this one is
-# written into the package: 18 (installed exe) + 1024 (deferred) + 64 (never fails the uninstall),
-# without 2048, so that it runs as the user.
-function Add-ForgetAction([string]$package) {
+# On a real uninstall, not an upgrade, removes what the program saved: as the uninstalling user, the
+# menu's settings and launch history; as SYSTEM, the index. A setup project's own actions run as
+# SYSTEM with no condition of their own, so these are written into the package.
+# Types: 18 (installed exe) + 1024 (deferred) + 64 (never fails the uninstall); 2048 runs as SYSTEM.
+function Add-CleanupActions([string]$package) {
     $installer = New-Object -ComObject WindowsInstaller.Installer
     $database = Invoke-Com $installer InvokeMethod OpenDatabase @($package, 1)
     try {
-        $program = @(Get-Rows $database 'SELECT `File`, `FileName` FROM `File`' 2 |
-            Where-Object { $_[1].Split('|')[-1] -eq 'Spotlight.App.exe' })
+        $rows = @(Get-Rows $database 'SELECT `File`, `FileName` FROM `File`' 2)
         $removal = @(Get-Rows $database "SELECT ``Sequence`` FROM ``InstallExecuteSequence`` WHERE ``Action``='RemoveFiles'" 1)
-        if ($program.Count -ne 1 -or $removal.Count -ne 1) { throw 'The package is not laid out as expected' }
+        if ($removal.Count -ne 1) { throw 'The package is not laid out as expected' }
 
-        Invoke-Statement $database ("INSERT INTO ``CustomAction`` (``Action``, ``Type``, ``Source``, ``Target``) " +
-            "VALUES ('ForgetSettings', 1106, '$($program[0][0])', '--forget')")
-        Invoke-Statement $database ("INSERT INTO ``InstallExecuteSequence`` (``Action``, ``Condition``, ``Sequence``) " +
-            "VALUES ('ForgetSettings', 'REMOVE=`"ALL`" AND NOT UPGRADINGPRODUCTCODE', $([int]$removal[0][0] - 1))")
+        foreach ($action in @(
+                @{ Name = 'ForgetUser'; Type = 1106; Program = 'Spotlight.App.exe'; Argument = '--forget'; Before = 2 }
+                @{ Name = 'PurgeIndex'; Type = 3154; Program = 'Spotlight.Indexer.exe'; Argument = '--purge'; Before = 1 })) {
+            $program = @($rows | Where-Object { $_[1].Split('|')[-1] -eq $action.Program })
+            if ($program.Count -ne 1) { throw "$($action.Program) is not in the package" }
+            Invoke-Statement $database ("INSERT INTO ``CustomAction`` (``Action``, ``Type``, ``Source``, ``Target``) " +
+                "VALUES ('$($action.Name)', $($action.Type), '$($program[0][0])', '$($action.Argument)')")
+            Invoke-Statement $database ("INSERT INTO ``InstallExecuteSequence`` (``Action``, ``Condition``, ``Sequence``) " +
+                "VALUES ('$($action.Name)', 'REMOVE=`"ALL`" AND NOT UPGRADINGPRODUCTCODE', $([int]$removal[0][0] - $action.Before))")
+        }
 
         $icon = @(Get-Rows $database 'SELECT `Icon_` FROM `Shortcut`' 1)
         if ($icon.Count -ne 1 -or -not $icon[0][0]) { throw 'The Start menu shortcut has no icon' }
@@ -260,7 +265,7 @@ try {
         throw "The setup project did not build (exit code $exit)"
     }
 
-    Add-ForgetAction $built
+    Add-CleanupActions $built
 
     New-Item -ItemType Directory -Force (Split-Path $Output) | Out-Null
     Copy-Item -LiteralPath $built -Destination $Output -Force

@@ -1,5 +1,5 @@
-# Records what the menu's two switches write, then checks that an upgrade keeps it and an uninstall
-# removes it.
+# Records what the menu's two switches write, then checks that an upgrade keeps the saved data and an
+# uninstall removes it.
 param(
     [Parameter(Mandatory)][ValidateSet('Record', 'Kept', 'Gone')][string]$Phase,
     [string]$App = "$env:ProgramFiles\Spotlight\Spotlight.App.exe",
@@ -14,7 +14,14 @@ function RunValue { (Get-ItemProperty $runKey -Name Spotlight -ErrorAction Silen
 
 if ($Phase -ne 'Record') {
     $expected = $Phase -eq 'Kept'
-    $found = @{ 'Run value' = [bool](RunValue); 'apps-only file' = Test-Path $appsOnly }
+    $found = @{
+        'Run value' = [bool](RunValue)
+        'apps-only file' = Test-Path $appsOnly
+        # Written by the earlier UI check: the launch history and the indexer's folder.
+        'launch history' = Test-Path (Join-Path $env:LOCALAPPDATA 'Spotlight\launches.bin')
+        'index folder' = Test-Path (Join-Path $env:ProgramData 'Spotlight')
+    }
+    if (-not $expected) { $found['user folder'] = Test-Path (Join-Path $env:LOCALAPPDATA 'Spotlight') }
     $wrong = @($found.Keys | Where-Object { $found[$_] -ne $expected })
     $found.GetEnumerator() | ForEach-Object { Write-Host "$($_.Key) present: $($_.Value)" }
     if ($wrong) { Write-Host "Expected ${Phase}: $($wrong -join ', ')"; exit 1 }

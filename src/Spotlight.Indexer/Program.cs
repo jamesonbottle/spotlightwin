@@ -11,6 +11,8 @@ switch (args)
         return TaskRegistration.Run();
     case [Protocol.UnregisterArgument]:
         return TaskRegistration.Remove();
+    case [Protocol.PurgeArgument]:
+        return DataRemoval.Run(SecureFolder.DefaultPath);
     case [Protocol.ServeArgument]:
         using (var identity = WindowsIdentity.GetCurrent())
         {

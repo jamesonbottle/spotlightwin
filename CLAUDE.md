@@ -158,7 +158,7 @@ dotnet run -c Release --project tests/Spotlight.Benchmarks
 - Jobs: `test`, `build` → `ui`, `msi` → `ui-msi`; `release`
 - Release: push to `main`, all pass → `v1.0.<run>` with MSI (unsigned); only job with `contents: write`
 - `*.md`, `docs/`: no run. Stability run: manual. Actions pinned to SHA
-- MSI: VS Installer Projects 3.0.0, Program Files, uninstall removes task and the uninstalling user's menu settings (not on upgrade)
+- MSI: VS Installer Projects 3.0.0, Program Files, uninstall removes task, `%ProgramData%\Spotlight`, and the uninstalling user's Run value and `%LocalAppData%\Spotlight` (not on upgrade)
 
 ### Git
 - `type(scope): imperative` ≤ 72; body: why
