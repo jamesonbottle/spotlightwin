@@ -11,14 +11,18 @@ public static class UserData
     /// <summary>Holds the new history until it replaces the old one.</summary>
     public const string HistoryTemporaryFile = HistoryFile + ".tmp";
 
-    public const string AppsOnlyFile = "apps-only";
+    /// <summary>Present while files are searched as well as apps.</summary>
+    public const string FileSearchFile = "file-search";
+
+    /// <summary>Written by versions that searched files by default; only removed now.</summary>
+    public const string RetiredAppsOnlyFile = "apps-only";
 
     /// <summary>The key, below a user's hive, of the programs started at sign-in.</summary>
     public const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
     public const string RunValue = "Spotlight";
 
-    public static IReadOnlyList<string> Files { get; } = [HistoryFile, HistoryTemporaryFile, AppsOnlyFile];
+    public static IReadOnlyList<string> Files { get; } = [HistoryFile, HistoryTemporaryFile, FileSearchFile, RetiredAppsOnlyFile];
 
     /// <summary>True when the sign-in command starts exactly this program.</summary>
     public static bool Starts(string command, string program) =>

@@ -91,6 +91,11 @@ $icons = [Ui.User32]::ExtractIconEx((Resolve-Path $App).Path, -1, [IntPtr]::Zero
 Check ($icons -ge 1) "the program file carries an icon ($icons)"
 function Start-App { Start-Process $App -PassThru }
 
+# File search is off by default; the runs below turn it on.
+$fileSearch = Join-Path $env:LOCALAPPDATA 'Spotlight\file-search'
+New-Item -ItemType Directory -Force (Split-Path $fileSearch) | Out-Null
+New-Item -ItemType File -Force $fileSearch | Out-Null
+
 foreach ($mode in 'light', 'dark') {
     Set-ItemProperty $theme AppsUseLightTheme ([int]($mode -eq 'light'))
     $process = Start-App
@@ -210,11 +215,9 @@ foreach ($mode in 'light', 'dark') {
     }
 }
 
-# Only apps: no indexer, and shortcuts are found without it.
+# Only apps, the default: no indexer, and shortcuts are found without it.
 & {
-    $setting = Join-Path $env:LOCALAPPDATA 'Spotlight\apps-only'
-    New-Item -ItemType Directory -Force (Split-Path $setting) | Out-Null
-    New-Item -ItemType File -Force $setting | Out-Null
+    Remove-Item $fileSearch -Force
     $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'spotlightshortcut.lnk'
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
     $link.TargetPath = Join-Path $env:SystemRoot 'System32\notepad.exe'
@@ -235,7 +238,7 @@ foreach ($mode in 'light', 'dark') {
     }
     finally {
         if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
-        Remove-Item $setting, $shortcut -Force -ErrorAction SilentlyContinue
+        Remove-Item $shortcut -Force -ErrorAction SilentlyContinue
     }
 }
 

@@ -17,7 +17,10 @@ public sealed class UserDataTests
     [Fact]
     public void EveryFileWrittenIsListedForRemoval()
     {
-        string[] written = [UserData.HistoryFile, UserData.HistoryTemporaryFile, UserData.AppsOnlyFile];
+        string[] written =
+        [
+            UserData.HistoryFile, UserData.HistoryTemporaryFile, UserData.FileSearchFile, UserData.RetiredAppsOnlyFile,
+        ];
 
         Assert.Equal(written, UserData.Files);
     }

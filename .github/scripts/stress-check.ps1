@@ -47,6 +47,11 @@ function Report-Idle([string]$when) {
     }
 }
 
+# The gate covers IPC, so file search, off by default, is turned on.
+$data = Join-Path $env:LOCALAPPDATA 'Spotlight'
+New-Item -ItemType Directory -Force $data | Out-Null
+New-Item -ItemType File -Force (Join-Path $data 'file-search') | Out-Null
+
 $process = Start-Process $App -PassThru
 try {
     if ((Wait-For $true 30000) -lt 0) { throw 'No window' }

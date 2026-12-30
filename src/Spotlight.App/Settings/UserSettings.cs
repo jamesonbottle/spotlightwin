@@ -8,10 +8,10 @@ internal sealed class UserSettings
     private static readonly string Folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), UserData.FolderName);
 
-    // Present while only apps are searched.
-    private readonly string _appsOnlyPath = Path.Combine(Folder, UserData.AppsOnlyFile);
+    // Absent by default: only apps are searched.
+    private readonly string _fileSearchPath = Path.Combine(Folder, UserData.FileSearchFile);
 
-    public UserSettings() => AppsOnly = File.Exists(_appsOnlyPath);
+    public UserSettings() => AppsOnly = !File.Exists(_fileSearchPath);
 
     public event EventHandler? AppsOnlyChanged;
 
@@ -22,14 +22,14 @@ internal sealed class UserSettings
     {
         AppsOnly = appsOnly;
         AppsOnlyChanged?.Invoke(this, EventArgs.Empty);
-        if (appsOnly)
+        if (!appsOnly)
         {
             Directory.CreateDirectory(Folder);
-            File.WriteAllBytes(_appsOnlyPath, []);
+            File.WriteAllBytes(_fileSearchPath, []);
         }
-        else if (File.Exists(_appsOnlyPath))
+        else if (File.Exists(_fileSearchPath))
         {
-            File.Delete(_appsOnlyPath);
+            File.Delete(_fileSearchPath);
         }
     }
 }

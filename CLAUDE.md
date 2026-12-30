@@ -80,7 +80,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - No task (other paths): UAC per start
 - UAC declined (1223): apps work; row "File search needs admin. Enter to retry."
 - Launch: `IShellDispatch2.ShellExecute` (parent `explorer.exe`); no shell: `ShellExecuteEx`
-- Apps only (default off): no indexer; AppsFolder, taskbar pins, Start menu, desktops, Quick Launch; `.exe .lnk .appref-ms`, launcher-scheme `.url`
+- Apps only (default on): no indexer; AppsFolder, taskbar pins, Start menu, desktops, Quick Launch; `.exe .lnk .appref-ms`, launcher-scheme `.url`
 
 ### IPC and security
 - Named pipe, `FirstPipeInstance` (name taken → exit), ACL = App user SID; name derived from SID

@@ -133,6 +133,8 @@
   through `SHGetKnownFolderPath`. Its subfolders hold the taskbar pins.
 - **Duplicates:** one entry per file name without extension, the Start menu first.
 - **Setting:** a marker file beside the hotkey in local app data.
+- **Default on (owner):** the marker is now `file-search`, present while files are searched too. The
+  old `apps-only` marker is ignored and removed at uninstall.
 
 ## MSI (2026-12-30)
 
