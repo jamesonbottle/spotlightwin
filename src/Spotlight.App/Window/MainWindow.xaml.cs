@@ -2,7 +2,6 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.ApplicationModel.Resources;
 using Spotlight.App.Icons;
-using Spotlight.App.Styles;
 using Spotlight.App.Tray;
 using Spotlight.App.Views;
 using Windows.Graphics;
@@ -18,6 +17,7 @@ public sealed partial class MainWindow : Window
 
     private readonly SearchView _view;
     private readonly ShellIcons _icons;
+    private readonly WindowFade _fade;
     private double _scale = 1;
     private int _height;
     private bool _shown;
@@ -33,6 +33,7 @@ public sealed partial class MainWindow : Window
         Title = new ResourceLoader().GetString("WindowTitle");
         AppWindow.SetIcon(AppIcon.FilePath);
         ConfigurePresenter();
+        _fade = new WindowFade(Handle);
         Activated += OnActivated;
         AppWindow.Closing += OnClosing;
         view.HideRequested += (_, _) => Dismiss();
@@ -91,7 +92,7 @@ public sealed partial class MainWindow : Window
     {
         _shown = true;
         Place();
-        Motion.Fade(Root, visible: true, "WindowFadeInDuration");
+        _fade.Start(visible: true, "WindowFadeInDuration");
         AppWindow.Show();
         Activate();
         PInvoke.SetForegroundWindow(Handle);
@@ -107,8 +108,7 @@ public sealed partial class MainWindow : Window
         }
 
         _shown = false;
-        var duration = _view.ViewModel.IsLaunching ? "LaunchFadeOutDuration" : "WindowFadeOutDuration";
-        Motion.Fade(Root, visible: false, duration, () =>
+        _fade.Start(visible: false, "WindowFadeOutDuration", () =>
         {
             // A new summon during the fade wins.
             if (!_shown)

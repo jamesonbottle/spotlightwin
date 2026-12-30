@@ -75,9 +75,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<ResultRow> Rows { get; } = [];
 
-    /// <summary>True while something is being opened, which may take the focus before it returns.</summary>
-    public bool IsLaunching { get; private set; }
-
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCommand), nameof(IsSearch), nameof(Placeholder))]
     public partial string Query { get; set; } = string.Empty;
@@ -148,6 +145,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     {
         if (row is null)
         {
+            await AcceptSuggestionAsync();
             if (!await SettleAsync())
             {
                 return;
@@ -163,6 +161,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     public async Task RunFirstAsAdminAsync()
     {
+        await AcceptSuggestionAsync();
         if (await SettleAsync())
         {
             await ExecuteAsync(_command ?? Rows.FirstOrDefault(row => row.IsEntry), ActionKind.RunAsAdmin);
@@ -203,6 +202,24 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         SuggestionTail = tail;
     }
 
+    // A key that runs a command runs the suggested name. Asked for here: the names may still be
+    // on their way when the key comes.
+    private async Task AcceptSuggestionAsync()
+    {
+        if (!IsCommand)
+        {
+            return;
+        }
+
+        var typed = _typed;
+        var names = await _commands.GetAsync();
+        if (_typed == typed && IsCommand
+            && CommandCompletion.Find(typed, names, _commands.Preferred) is { } name)
+        {
+            Query = CommandLine.Prefix + name;
+        }
+    }
+
     // Rows left from an earlier query must not be what a key opens.
     private async Task<bool> SettleAsync()
     {
@@ -228,14 +245,12 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var item = row.Result.Item;
         var query = Query;
         row.IsLaunching = true;
-        IsLaunching = true;
         try
         {
             await action.ExecuteAsync(item, CancellationToken.None);
         }
         catch (Win32Exception)
         {
-            IsLaunching = false;
             row.IsLaunching = false;
             SetMessage(_text.GetString("OpenFailed"));
             return;
@@ -243,14 +258,12 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
         if (!action.DismissesWindow)
         {
-            IsLaunching = false;
             row.IsLaunching = false;
             await (_latest = RunAsync(query, refresh: true));
             return;
         }
 
         HideRequested?.Invoke(this, EventArgs.Empty);
-        IsLaunching = false;
         // Commands are not listed again, so nothing is kept of them.
         if (item.IsCommand)
         {

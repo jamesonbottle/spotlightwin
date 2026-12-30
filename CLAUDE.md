@@ -105,7 +105,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ### Ranking (§7)
 - AppsFolder refresh on show if older than 60 s
 - Empty query: apps only (AppsFolder, or user apps), A–Z, letter headers for used letters; `#` (all other names) on top; accented letter = base letter
-- `>` prefix: enters command mode (the `>` leaves the box; Backspace at the start returns to search); the rest is run as typed (quotes around a program with spaces, variables expanded, start in the user folder); no result rows (Enter runs, Shift+Enter as administrator); not recorded in history; the program name is suggested behind the text in the placeholder color, Tab completes it (programs on `PATH` and in `App Paths`; preferred names first, then shortest)
+- `>` prefix: enters command mode (the `>` leaves the box; Backspace at the start returns to search); the rest is run as typed (quotes around a program with spaces, variables expanded, start in the user folder); no result rows (Enter runs, Shift+Enter as administrator); not recorded in history; the program name is suggested behind the text in the placeholder color, Tab completes it, Enter and Shift+Enter run the suggested name (programs on `PATH` and in `App Paths`; preferred names first, then shortest)
 - Indexer: non-empty query only
 - `OrdinalIgnoreCase`, `Span` search; path match only if query has `\`
 - Query: outer and repeated spaces dropped (`d ` = `d`, no new search); spaces in a name query mean all words, any order; in order, a space stands for any run of `` ._-+,()[]``; path queries are literal
@@ -115,7 +115,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 
 ### UI
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
-- 680 DIP wide; max 8 rows (longer app list scrolls; header 32, letter centered over the type glyphs); query alone = 8+48+8 = 64; full = 8+48+8+8×48+8 = 456; query centered in the space above the results; client area = window
+- 680 DIP wide; max 8 rows (longer app list scrolls; header 32, letter in the middle of its row, 2 left of the type glyphs' center); query alone = 8+48+8 = 64; full = 8+48+8+8×48+8 = 456; query centered in the space above the results; client area = window
 - `MicaBackdrop` (blurred wallpaper, as in Settings), system theme
 - Keys: Alt+Space toggle; Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
@@ -131,8 +131,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ### Animation
 | Case | ms |
 |---|---|
-| Show / hide: fade | 130 / 86 |
-| Hide after a launch: fade | 130 |
+| Show / hide (also after a launch): whole-window fade | 120 / 120 |
 | Empty/error row: fade in | 130 |
 | Selection cross-fade | 80 |
 

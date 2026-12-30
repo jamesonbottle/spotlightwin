@@ -194,6 +194,7 @@ foreach ($mode in 'light', 'dark') {
         foreach ($run in @(
                 @{ Text = '>notepad'; Key = '{ENTER}'; What = 'a command runs' },
                 @{ Text = '>notep{TAB}'; Key = '{ENTER}'; What = 'Tab completes a command' },
+                @{ Text = '>notep'; Key = '{ENTER}'; What = 'Enter runs the suggested command' },
                 @{ Text = 'notepad'; Key = '+{ENTER}'; What = 'Shift+Enter runs the first result' })) {
             Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
             Start-Sleep -Seconds 1

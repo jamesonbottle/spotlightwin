@@ -35,6 +35,10 @@ DWM_WINDOW_CORNER_PREFERENCE
 SetWindowPos
 WM_NCCALCSIZE
 WM_NCDESTROY
+GetWindowLongPtr
+SetWindowLongPtr
+SetLayeredWindowAttributes
+WINDOW_EX_STYLE
 BITMAP
 BITMAPINFO
 DeleteObject

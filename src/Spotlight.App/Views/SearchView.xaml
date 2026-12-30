@@ -160,6 +160,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock
                                     HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
                                     Text="{x:Bind Title}"
                                     Style="{StaticResource BodyStrongTextBlockStyle}"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

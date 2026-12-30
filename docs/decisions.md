@@ -257,3 +257,11 @@
 - **Names (custom code):** programs on the search path and in `App Paths`. `SHAutoComplete` and
   `IAutoComplete2` were rejected: they attach to Win32 edit controls, not a XAML `TextBox`.
   `AutoSuggestBox` was rejected: it lists choices below the box and draws nothing behind the text.
+
+## Window fade (2026-12-30)
+
+- **Whole window (custom code):** the alpha of a layered window, stepped on each rendered frame.
+  A composition animation on the root element was replaced: it left the backdrop to appear and
+  vanish at once. `AnimateWindow` was rejected: its blend paints the window itself and does not
+  suit XAML content.
+- **System transitions off:** they would run on top of the fade.

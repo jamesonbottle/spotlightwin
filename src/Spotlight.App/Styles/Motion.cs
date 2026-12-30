@@ -25,45 +25,24 @@ internal static class Motion
     public static TimeSpan Duration(string metric) =>
         TimeSpan.FromMilliseconds((double)Application.Current.Resources[metric]);
 
-    public static void Fade(UIElement element, bool visible, string metric, Action? completed = null)
+    /// <summary>Fades in an element that was not on screen.</summary>
+    public static void FadeIn(UIElement element, string metric)
     {
         var visual = ElementCompositionPreview.GetElementVisual(element);
-        var target = visible ? 1f : 0f;
         visual.StopAnimation(nameof(Visual.Opacity));
         if (!Enabled)
         {
-            visual.Opacity = target;
-            completed?.Invoke();
+            visual.Opacity = 1;
             return;
         }
 
         var compositor = visual.Compositor;
-        var batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
-        visual.StartAnimation(nameof(Visual.Opacity), OpacityAnimation(compositor, visible, Duration(metric)));
-        batch.Completed += (_, _) => completed?.Invoke();
-        batch.End();
-    }
-
-    /// <summary>Fades in an element that was not on screen.</summary>
-    public static void FadeIn(UIElement element, string metric)
-    {
-        ElementCompositionPreview.GetElementVisual(element).Opacity = 0;
-        Fade(element, visible: true, metric);
-    }
-
-    private static ScalarKeyFrameAnimation OpacityAnimation(Compositor compositor, bool visible, TimeSpan duration)
-    {
         var animation = compositor.CreateScalarKeyFrameAnimation();
-        animation.Target = nameof(Visual.Opacity);
+        animation.InsertKeyFrame(0f, 0f);
+        // Decelerate in.
         animation.InsertKeyFrame(
-            1f, visible ? 1f : 0f, visible ? Decelerate(compositor) : Accelerate(compositor));
-        animation.Duration = duration;
-        return animation;
+            1f, 1f, compositor.CreateCubicBezierEasingFunction(new Vector2(0f, 0f), new Vector2(0f, 1f)));
+        animation.Duration = Duration(metric);
+        visual.StartAnimation(nameof(Visual.Opacity), animation);
     }
-
-    private static CubicBezierEasingFunction Decelerate(Compositor compositor) =>
-        compositor.CreateCubicBezierEasingFunction(new Vector2(0f, 0f), new Vector2(0f, 1f));
-
-    private static CubicBezierEasingFunction Accelerate(Compositor compositor) =>
-        compositor.CreateCubicBezierEasingFunction(new Vector2(1f, 0f), new Vector2(1f, 1f));
 }
