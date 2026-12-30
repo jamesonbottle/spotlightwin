@@ -204,7 +204,7 @@ tests/
 - Win32 names: `NativeMethods.txt` of the calling project
 
 ## Todo cross out these after done
-- Remove msix and its related functionality publish msi only  - do first
+- Remove msix and its related functionality and mentions publish msi only  - do first
 - Add the missing black/white .ico files	Do first - check if done 
 - Recolour package PNGs from blue	Black/white by theme where Windows allows it - Fix shell icon fringing and aliasing	Cause still to be confirmed - check if done - do third
 - WinUI 3 tray menu, Quit only Keeps Shell_NotifyIcon, no new package - check if done 
