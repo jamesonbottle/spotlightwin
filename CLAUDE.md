@@ -186,6 +186,7 @@ dotnet run -c Release --project tests/Spotlight.Benchmarks
 | Themed icons missing; App build failed | `7979e6c` |
 | Apps-only build errors | `8ba90fd`, `5133989` |
 | MSI uninstall action broke setup build | `dae6971` |
+| Right click on a result opened the settings menu | `4db7fa0` |
 
 ## Structure
 ```
