@@ -139,7 +139,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         {
             await _history.SaveAsync(CancellationToken.None);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or Win32Exception)
         {
             // The program is open; losing one history entry is harmless.
         }

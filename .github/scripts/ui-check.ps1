@@ -159,6 +159,11 @@ foreach ($mode in 'light', 'dark') {
         Keys '{ENTER}'
         Check (Wait-Until { @(Get-Process notepad -ErrorAction SilentlyContinue).Count -gt $before }) "$mode Enter opens Notepad"
         Check (Wait-Until { -not (Visible) }) "$mode launch hides the window"
+        $history = Join-Path $env:LOCALAPPDATA 'Spotlight\launches.tsv'
+        Check (Wait-Until { Test-Path $history }) "$mode launch history is saved"
+        if (Test-Path $history) {
+            Check (-not (Select-String -Path $history -Pattern 'notepad' -Quiet)) "$mode launch history is encrypted"
+        }
         $parents = @(Get-CimInstance Win32_Process -Filter "Name='notepad.exe'" | ForEach-Object {
             (Get-Process -Id $_.ParentProcessId -ErrorAction SilentlyContinue).ProcessName
         })
