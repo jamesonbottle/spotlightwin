@@ -298,3 +298,10 @@
   advanced system properties and environment variables.
 - **No `.url` or `.lnk` files:** writing shortcuts for the app to find was rejected: files to create,
   update and remove at uninstall.
+
+## Scroll indicator (2026-12-31)
+
+- **Templates (owner asked):** the list's scroller keeps its behavior and is given a `ScrollBar`
+  that is not one of its named parts, bound to its offset. The stock bar was rejected: it lies over
+  the rows and widens under the pointer. Drawing the position from code was rejected: it has to
+  find the scroller, and the earlier attempt was removed.

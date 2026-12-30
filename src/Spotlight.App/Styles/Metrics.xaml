@@ -10,7 +10,14 @@
     <!-- Between the query row and what is under it: with the padding, equal space around the query. -->
     <x:Double x:Key="ContentGap">8</x:Double>
     <Thickness x:Key="ContentMargin">0,8,0,0</Thickness>
-    <Thickness x:Key="WindowPadding">8</Thickness>
+    <!-- No padding on the right: that strip is the gutter the list's position is drawn in. -->
+    <Thickness x:Key="WindowPadding">8,8,0,8</Thickness>
+    <!-- Keeps everything but the list clear of the gutter. -->
+    <Thickness x:Key="GutterMargin">0,0,8,0</Thickness>
+    <GridLength x:Key="GutterWidth">8</GridLength>
+    <x:Double x:Key="ScrollIndicatorWidth">2</x:Double>
+    <x:Double x:Key="ScrollIndicatorRadius">1</x:Double>
+    <x:Double x:Key="ScrollIndicatorMinHeight">24</x:Double>
     <x:Double x:Key="ResultRowHeight">48</x:Double>
     <x:Double x:Key="GlyphSize">20</x:Double>
     <!-- Pixels asked of the shell, then averaged down: most icons carry a sharp image this large. -->

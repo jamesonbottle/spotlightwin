@@ -25,6 +25,89 @@
                     IsHitTestVisible="False" />
             </Grid>
         </ControlTemplate>
+
+        <!-- A part of the indicator that only takes up its length. -->
+        <ControlTemplate x:Key="ScrollSpaceTemplate" TargetType="RepeatButton">
+            <Grid />
+        </ControlTemplate>
+
+        <!--
+            The list's position: the parts a scroll bar sizes and places, and nothing that reacts to
+            the pointer. It has one form.
+        -->
+        <ControlTemplate x:Key="ScrollIndicatorTemplate" TargetType="ScrollBar">
+            <Grid x:Name="VerticalRoot">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <RepeatButton x:Name="VerticalLargeDecrease" MinHeight="0" MinWidth="0" IsTabStop="False" Template="{StaticResource ScrollSpaceTemplate}" />
+                <Thumb
+                    x:Name="VerticalThumb"
+                    Grid.Row="1"
+                    Width="{StaticResource ScrollIndicatorWidth}"
+                    MinWidth="0"
+                    MinHeight="{StaticResource ScrollIndicatorMinHeight}"
+                    IsTabStop="False">
+                    <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb">
+                            <Rectangle
+                                Fill="{ThemeResource ControlStrongFillColorDefaultBrush}"
+                                RadiusX="{StaticResource ScrollIndicatorRadius}"
+                                RadiusY="{StaticResource ScrollIndicatorRadius}" />
+                        </ControlTemplate>
+                    </Thumb.Template>
+                </Thumb>
+                <RepeatButton x:Name="VerticalLargeIncrease" Grid.Row="2" MinHeight="0" MinWidth="0" IsTabStop="False" Template="{StaticResource ScrollSpaceTemplate}" />
+            </Grid>
+        </ControlTemplate>
+
+        <!--
+            The stock scroller without its scroll bars. The indicator is not named as one of its
+            parts, so the scroller never widens, fades or hides it.
+        -->
+        <ControlTemplate x:Key="ListScrollerTemplate" TargetType="ScrollViewer">
+            <Grid Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="{StaticResource GutterWidth}" />
+                </Grid.ColumnDefinitions>
+                <ScrollContentPresenter
+                    x:Name="ScrollContentPresenter"
+                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                    Margin="{TemplateBinding Padding}" />
+                <ScrollBar
+                    Grid.Column="1"
+                    Width="{StaticResource ScrollIndicatorWidth}"
+                    MinWidth="0"
+                    HorizontalAlignment="Center"
+                    Orientation="Vertical"
+                    Maximum="{TemplateBinding ScrollableHeight}"
+                    Value="{TemplateBinding VerticalOffset}"
+                    ViewportSize="{TemplateBinding ViewportHeight}"
+                    Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                    IsHitTestVisible="False"
+                    IsTabStop="False"
+                    AutomationProperties.AccessibilityView="Raw"
+                    Template="{StaticResource ScrollIndicatorTemplate}" />
+            </Grid>
+        </ControlTemplate>
+
+        <ControlTemplate x:Key="ResultListTemplate" TargetType="ListView">
+            <ScrollViewer
+                x:Name="ScrollViewer"
+                Template="{StaticResource ListScrollerTemplate}"
+                HorizontalScrollMode="Disabled"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollMode="Auto"
+                VerticalScrollBarVisibility="Auto"
+                ZoomMode="Disabled"
+                IsTabStop="False"
+                AutomationProperties.AccessibilityView="Raw">
+                <ItemsPresenter />
+            </ScrollViewer>
+        </ControlTemplate>
     </UserControl.Resources>
 
     <Grid
@@ -81,7 +164,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid Height="{StaticResource QueryRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}">
+        <Grid Height="{StaticResource QueryRowHeight}" Margin="{StaticResource GutterMargin}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
                 <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
@@ -124,7 +207,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <Grid x:Name="MessageRow" Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="Collapsed">
+            <Grid x:Name="MessageRow" Margin="{StaticResource GutterMargin}" Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
                     <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
@@ -141,8 +224,7 @@
                 SelectionMode="Single"
                 ItemClick="OnItemClick"
                 ItemsSource="{x:Bind ViewModel.Rows}"
-                ScrollViewer.VerticalScrollMode="Auto"
-                ScrollViewer.VerticalScrollBarVisibility="Auto">
+                Template="{StaticResource ResultListTemplate}">
                 <ListView.Resources>
                     <!-- The row's background alone marks the selection: no accent bar on its left. -->
                     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
@@ -195,6 +277,7 @@
             <TextBlock
                 x:Name="CenterMessage"
                 Grid.RowSpan="2"
+                Margin="{StaticResource GutterMargin}"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 TextTrimming="CharacterEllipsis"
