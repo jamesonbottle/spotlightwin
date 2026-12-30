@@ -59,17 +59,13 @@ internal static class ShortcutFolders
         }
     }
 
-    private static unsafe string QuickLaunch()
+    private static string QuickLaunch()
     {
         var found = PInvoke.SHGetKnownFolderPath(
             PInvoke.FOLDERID_QuickLaunch, KNOWN_FOLDER_FLAG.KF_FLAG_DEFAULT, default, out var path);
-        try
+        using (path)
         {
-            return found.Succeeded ? path.ToString() : string.Empty;
-        }
-        finally
-        {
-            Marshal.FreeCoTaskMem((nint)path.Value);
+            return found.Succeeded ? Marshal.PtrToStringUni(path.DangerousGetHandle()) ?? string.Empty : string.Empty;
         }
     }
 }
