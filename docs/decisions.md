@@ -182,3 +182,12 @@ Rejected:
 - The indexer's `--unregister` deleting from every profile: an elevated process deleting in folders
   users control.
 - The setup project's registry editor: removes only values the package wrote itself.
+
+## Encrypting launch history
+
+DPAPI through CsWin32: Windows holds the key, and only the same user can decrypt. It does not stop a
+program already running as that user.
+
+Rejected:
+- Hashing the IDs: without a secret, anyone can hash known paths and compare.
+- `System.Security.Cryptography.ProtectedData` package: the platform API is enough.

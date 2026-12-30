@@ -205,6 +205,20 @@ foreach ($mode in 'light', 'dark') {
     }
 }
 
+# The history of those launches is on disk only encrypted, and this user can decrypt it.
+& {
+    $history = Join-Path $env:LOCALAPPDATA 'Spotlight\launches.bin'
+    Add-Type -AssemblyName System.Security
+    $text = ''
+    if (Test-Path $history) {
+        $bytes = [IO.File]::ReadAllBytes($history)
+        Check (-not ([Text.Encoding]::UTF8.GetString($bytes) -match 'notepad')) 'launch history is not readable as text'
+        $plain = [Security.Cryptography.ProtectedData]::Unprotect($bytes, $null, 'CurrentUser')
+        $text = [Text.Encoding]::UTF8.GetString($plain)
+    }
+    Check ($text -match 'notepad') 'launch history decrypts for this user'
+}
+
 # Only apps: no indexer, and shortcuts are found without it.
 & {
     $setting = Join-Path $env:LOCALAPPDATA 'Spotlight\apps-only'

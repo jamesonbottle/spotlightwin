@@ -89,6 +89,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - `[JsonRpcContract]`, PolyType shapes, source-generated server target, `EnableStreamJsonRpcInterceptors`
 - Indexer binaries: admin-writable dir. Snapshot: `%ProgramData%\Spotlight`, admins only
 - No queries or paths logged at default level
+- Launch history: DPAPI (current user), `launches.bin`
 - Known risk: same-user process passing the filter reads file names, starts task without prompt
 
 ### Indexing
