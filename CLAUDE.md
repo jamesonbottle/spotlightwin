@@ -157,7 +157,7 @@ dotnet run -c Release --project tests/Spotlight.Benchmarks
 - Jobs: `test`, `build` → `ui`, `msi` → `ui-msi`; `release`
 - Release: push to `main`, all pass → `v1.0.<run>` with MSI (unsigned); only job with `contents: write`
 - `*.md`, `docs/`: no run. Stability run: manual. Actions pinned to SHA
-- MSI: VS Installer Projects 3.0.0, Program Files, uninstall removes task
+- MSI: VS Installer Projects 3.0.0, Program Files, uninstall removes task and the uninstalling user's menu settings (not on upgrade)
 
 ### Git
 - `type(scope): imperative` ≤ 72; body: why
@@ -184,7 +184,7 @@ dotnet run -c Release --project tests/Spotlight.Benchmarks
 ## Structure
 ```
 Spotlight.slnx  global.json  Directory.{Build.props,Build.targets,Packages.props}
-.github/            workflows/ci.yml; scripts/{ui,stress}-check.ps1
+.github/            workflows/ci.yml; scripts/{ui,settings,stress}-check.ps1
 docs/decisions.md
 packaging/          pack-msi.ps1
 src/

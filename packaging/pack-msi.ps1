@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $upgradeCode = '{6C0B7C1E-2B8E-4E39-9C57-3F1A8D2E5B41}'
 
 $root = (Resolve-Path -LiteralPath $Source).ProviderPath
-foreach ($required in 'Spotlight.App.exe', 'Spotlight.Indexer.exe') {
+foreach ($required in 'Spotlight.App.exe', 'Spotlight.Indexer.exe', 'Assets\Spotlight.ico') {
     if (-not (Test-Path (Join-Path $root $required))) { throw "$required is not in $Source" }
 }
 
@@ -96,7 +96,7 @@ $shortcut = Block "`"{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:$(Key)`"" @(
     "`"Target`" = `"8:$($keys['Spotlight.App.exe'])`""
     "`"Folder`" = `"8:$menu`""
     "`"WorkingFolder`" = `"8:$target`""
-    '"Icon" = "8:"'
+    "`"Icon`" = `"8:$($keys['Assets\Spotlight.ico'])`""
     '"Feature" = "8:"')
 
 # Removes the indexer's scheduled tasks before the indexer itself goes.
@@ -136,7 +136,7 @@ $product = @(
     '"Keywords" = "8:"'
     '"ARPCOMMENTS" = "8:"'
     '"ARPURLINFOABOUT" = "8:"'
-    '"ARPPRODUCTICON" = "8:"'
+    "`"ARPPRODUCTICON`" = `"8:$($keys['Assets\Spotlight.ico'])`""
     '"ARPIconIndex" = "3:0"'
     '"SearchPath" = "8:"'
     '"UseSystemSearchPath" = "11:TRUE"'
@@ -190,6 +190,57 @@ $project = Block '"DeployProject"' (@(
     '"SccProvider" = "8:"'
 ) + (Block '"Hierarchy"' @()) + (Block '"Configurations"' $configuration) + (Block '"Deployable"' $deployable))
 
+function Invoke-Com($object, [string]$kind, [string]$name, [object[]]$arguments) {
+    $object.GetType().InvokeMember($name, $kind, $null, $object, $arguments)
+}
+
+# The rows of a query, each as the strings of its columns.
+function Get-Rows($database, [string]$query, [int]$columns) {
+    $view = Invoke-Com $database InvokeMethod OpenView @($query)
+    $null = Invoke-Com $view InvokeMethod Execute @()
+    while ($record = Invoke-Com $view InvokeMethod Fetch @()) {
+        , @(1..$columns | ForEach-Object { Invoke-Com $record GetProperty StringData @($_) })
+    }
+    $null = Invoke-Com $view InvokeMethod Close @()
+}
+
+function Invoke-Statement($database, [string]$statement) {
+    $view = Invoke-Com $database InvokeMethod OpenView @($statement)
+    $null = Invoke-Com $view InvokeMethod Execute @()
+    $null = Invoke-Com $view InvokeMethod Close @()
+}
+
+# On a real uninstall, not an upgrade, removes the menu's settings of the user who uninstalls.
+# A setup project's own actions run as SYSTEM, whose settings are not the user's, so this one is
+# written into the package: 18 (installed exe) + 1024 (deferred) + 64 (never fails the uninstall),
+# without 2048, so that it runs as the user.
+function Add-ForgetAction([string]$package) {
+    $installer = New-Object -ComObject WindowsInstaller.Installer
+    $database = Invoke-Com $installer InvokeMethod OpenDatabase @($package, 1)
+    try {
+        $program = @(Get-Rows $database 'SELECT `File`, `FileName` FROM `File`' 2 |
+            Where-Object { $_[1].Split('|')[-1] -eq 'Spotlight.App.exe' })
+        $removal = @(Get-Rows $database "SELECT ``Sequence`` FROM ``InstallExecuteSequence`` WHERE ``Action``='RemoveFiles'" 1)
+        if ($program.Count -ne 1 -or $removal.Count -ne 1) { throw 'The package is not laid out as expected' }
+
+        Invoke-Statement $database ("INSERT INTO ``CustomAction`` (``Action``, ``Type``, ``Source``, ``Target``) " +
+            "VALUES ('ForgetSettings', 1106, '$($program[0][0])', '--forget')")
+        Invoke-Statement $database ("INSERT INTO ``InstallExecuteSequence`` (``Action``, ``Condition``, ``Sequence``) " +
+            "VALUES ('ForgetSettings', 'REMOVE=`"ALL`" AND NOT UPGRADINGPRODUCTCODE', $([int]$removal[0][0] - 1))")
+
+        $icon = @(Get-Rows $database 'SELECT `Icon_` FROM `Shortcut`' 1)
+        if ($icon.Count -ne 1 -or -not $icon[0][0]) { throw 'The Start menu shortcut has no icon' }
+        $null = Invoke-Com $database InvokeMethod Commit @()
+    }
+    finally {
+        # The file stays locked while these live.
+        $null = [Runtime.InteropServices.Marshal]::FinalReleaseComObject($database)
+        $null = [Runtime.InteropServices.Marshal]::FinalReleaseComObject($installer)
+        [GC]::Collect()
+        [GC]::WaitForPendingFinalizers()
+    }
+}
+
 $work = Join-Path ([IO.Path]::GetTempPath()) "spotlight-msi-$PID"
 try {
     New-Item -ItemType Directory -Force $work | Out-Null
@@ -208,6 +259,8 @@ try {
         if (Test-Path $log) { Get-Content $log | Out-Host }
         throw "The setup project did not build (exit code $exit)"
     }
+
+    Add-ForgetAction $built
 
     New-Item -ItemType Directory -Force (Split-Path $Output) | Out-Null
     Copy-Item -LiteralPath $built -Destination $Output -Force

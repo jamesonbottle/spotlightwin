@@ -171,3 +171,14 @@
 - **Rejected:** treating a space as exactly one separator, which misses `mydoc` and reordered words;
   a fuzzy-score package, for the reason under Stage 1. The sort order is unchanged.
 - **Paths:** a query with `\` stays literal, because the streaming folder match compares characters.
+
+## Removing the menu's settings on uninstall
+
+`pack-msi.ps1` adds one custom action to the built package: `Spotlight.App.exe --forget`, run as the
+uninstalling user, skipped on upgrade. Other users of the machine keep their settings.
+
+Rejected:
+- A setup project custom action: runs as SYSTEM, which does not see the user's registry or app data.
+- The indexer's `--unregister` deleting from every profile: an elevated process deleting in folders
+  users control.
+- The setup project's registry editor: removes only values the package wrote itself.

@@ -169,6 +169,15 @@ jobs:
           name: spotlight-msi
           path: out/msi/Spotlight.msi
           if-no-files-found: error
+      # A newer package, only to check that an upgrade keeps the settings.
+      - name: Build the upgrade MSI
+        shell: pwsh
+        run: packaging/pack-msi.ps1 -Version "1.1.$env:GITHUB_RUN_NUMBER" -Output out/upgrade/Spotlight.msi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: spotlight-msi-upgrade
+          path: out/upgrade/Spotlight.msi
+          if-no-files-found: error
 
   ui-msi:
     needs: msi
@@ -181,7 +190,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh run download $env:GITHUB_RUN_ID --name spotlight-msi --dir out/msi
+        run: |
+          gh run download $env:GITHUB_RUN_ID --name spotlight-msi --dir out/msi
+          gh run download $env:GITHUB_RUN_ID --name spotlight-msi-upgrade --dir out/upgrade
       - name: Install the MSI
         shell: pwsh
         run: |
@@ -192,14 +203,31 @@ jobs:
       - name: Drive the installed program
         shell: pwsh
         run: .github/scripts/ui-check.ps1 -App "$env:ProgramFiles\Spotlight\Spotlight.App.exe" -Shots out/shots-msi
+      - name: Record where the menu's settings are written
+        shell: pwsh
+        run: .github/scripts/settings-check.ps1 -Phase Record
+      - name: Upgrade, which keeps the settings
+        shell: pwsh
+        run: |
+          $msi = (Resolve-Path out/upgrade/Spotlight.msi).Path
+          $upgrade = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/l*v', 'out\msi\upgrade.log' -Wait -PassThru
+          if ($upgrade.ExitCode -ne 0) { Get-Content out/msi/upgrade.log -Tail 80; exit 1 }
+          .github/scripts/settings-check.ps1 -Phase Kept
       - name: Uninstall the MSI
         shell: pwsh
         run: |
-          $msi = (Resolve-Path out/msi/Spotlight.msi).Path
+          $msi = (Resolve-Path out/upgrade/Spotlight.msi).Path
           $remove = Start-Process msiexec -ArgumentList '/x', "`"$msi`"", '/qn', '/l*v', 'out\msi\uninstall.log' -Wait -PassThru
           if ($remove.ExitCode -ne 0) { Get-Content out/msi/uninstall.log -Tail 80; exit 1 }
           if (Test-Path "$env:ProgramFiles\Spotlight\Spotlight.App.exe") { Write-Host 'Files left behind'; exit 1 }
           if (Get-ScheduledTask -TaskName 'Spotlight Indexer *' -ErrorAction SilentlyContinue) { Write-Host 'Task left behind'; exit 1 }
+          .github/scripts/settings-check.ps1 -Phase Gone
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: success() || failure()
+        with:
+          name: settings-changes
+          path: out/settings
+          if-no-files-found: warn
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: success() || failure()
         with:
