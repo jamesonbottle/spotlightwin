@@ -216,6 +216,12 @@ tests/
 - ~~Animations look too abrupt.~~
 - ~~Remove hotkey keybind field from context menu and its functionality and change context menu to flow down below instead of up and make it slimmer.~~
 - ~~make it strip out pdb and other not needed files publish debug off release stripped builds only~~
+- Command mode: `>` query prefix runs the remainder as a command (`>cmd`)
+- Shift+Enter: run first result as administrator
+- Result row right-click menu: "Run as administrator", `GlyphAdmin` icon, same action; style as the query box settings menu
+- Result list: remove item animations (add, remove, reorder)
+- Empty query: apps only, A–Z, letter headers for populated letters only; `#` group (all other names) on top
+- Indexer results: non-empty query only
 
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).
