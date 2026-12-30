@@ -30,7 +30,7 @@ Rules
 - Window - one, top-center
 - Tray icon - click opens; menu: Quit only
 - Context menu (right-click) - start at sign-in, apps only, hotkey
-- Releases - MSIX
+- Releases - MSI and MSIX
 
 **Out of scope (do not add)**
 - Network - web search, network drives, cloud queries, telemetry
@@ -66,6 +66,7 @@ Rules
 
 - TFM - `net11.0-windows10.0.26100.0`; minimum OS `10.0.22000.0`
 - Platforms - x64 only (arm64 dropped by the owner, 2026-12-29)
+- Distribution - MSI from a Visual Studio setup project (Microsoft Visual Studio Installer Projects 3.0.0), installs to Program Files; chosen by the owner 2026-12-30
 - Distribution - self-contained MSIX, unsigned (`Add-AppxPackage -AllowUnsigned`), chosen by the owner 2026-12-29; unpackaged build stays for development and CI
 - Packages - central management, exact pins, no preview or experimental
 - At scaffold - verify versions on nuget.org and WinUI build on .NET 11; if blocked: .NET 10, record reason
@@ -473,10 +474,12 @@ File - `.github/workflows/ci.yml`; jobs run in parallel unless one needs another
 | `ui` | `build` | smoke run, UI script, stability run (manual runs only) |
 | `package` | - | publish indexer, pack MSIX |
 | `ui-msix` | `package` | install unsigned, UI script on the installed app |
-| `release` | `test`, `ui`, `ui-msix` | GitHub release (push to `main` only) |
+| `msi` | `build` | build the MSI from the published files |
+| `ui-msi` | `msi` | install, UI script, uninstall |
+| `release` | `test`, `ui`, `ui-msix`, `ui-msi` | GitHub release (push to `main` only) |
 
 - Changes to `*.md` and `docs/` only - no run
-- Release - push to `main`, after every job passes: GitHub release `v1.0.<run number>`, one asset `Spotlight.msix`; only this job has `contents: write`
+- Release - push to `main`, after every job passes: GitHub release `v1.0.<run number>`, assets `Spotlight.msi` and `Spotlight.msix`; only this job has `contents: write`
 - Warnings - errors (`Directory.Build.props`)
 - UI script - `.github/scripts/ui-check.ps1` drives hotkey, search, launch, quit; screenshots in the artifact
 - UAC prompts, visuals at 150%/200% and high contrast - manual check

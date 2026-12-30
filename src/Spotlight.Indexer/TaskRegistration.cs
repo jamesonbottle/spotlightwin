@@ -8,7 +8,7 @@ using Spotlight.Core;
 
 namespace Spotlight.Indexer;
 
-/// <summary>Registers the task that later starts this program without a prompt.</summary>
+/// <summary>Registers, and removes, the task that starts this program without a prompt.</summary>
 internal static class TaskRegistration
 {
     public static int Run()
@@ -56,20 +56,50 @@ internal static class TaskRegistration
         }
     }
 
-    private static int Create(string name, string definition)
+    /// <returns>Zero even when a task stays, so that it never stops an uninstall.</returns>
+    public static int Remove()
+    {
+        try
+        {
+            var (_, list) = Schedule("/query", "/fo", "csv", "/nh");
+            foreach (var line in list.Split('\n'))
+            {
+                // Each line starts with the quoted task path.
+                var fields = line.Split('"');
+                if (fields.Length > 1
+                    && fields[1].StartsWith(@"\" + Protocol.TaskNamePrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    Schedule("/delete", "/tn", fields[1], "/f");
+                }
+            }
+        }
+        catch (Exception exception) when (exception is IOException or Win32Exception or InvalidOperationException)
+        {
+            // The files still have to go.
+        }
+
+        return 0;
+    }
+
+    private static int Create(string name, string definition) =>
+        Schedule("/create", "/tn", name, "/xml", definition, "/f").ExitCode;
+
+    private static (int ExitCode, string Output) Schedule(params string[] arguments)
     {
         var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"))
         {
             CreateNoWindow = true,
             UseShellExecute = false,
+            RedirectStandardOutput = true,
         };
-        foreach (var argument in (string[])["/create", "/tn", name, "/xml", definition, "/f"])
+        foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);
         }
 
         using var process = Process.Start(start)!;
+        var output = process.StandardOutput.ReadToEnd();
         process.WaitForExit();
-        return process.ExitCode;
+        return (process.ExitCode, output);
     }
 }

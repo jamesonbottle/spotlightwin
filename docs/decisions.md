@@ -149,3 +149,11 @@
   through `SHGetKnownFolderPath`. Its subfolders hold the taskbar pins.
 - **Duplicates:** one entry per file name without extension, the Start menu first.
 - **Setting:** a marker file beside the hotkey in local app data.
+
+## MSI (2026-12-30)
+
+- **Visual Studio setup project:** the owner asked for the native Microsoft installer. It installs
+  under Program Files, where the indexer's scheduled task can start it.
+- **Generated project (custom code):** a `.vdproj` names each file and takes no wildcard, so
+  `packaging/pack-msi.ps1` writes it from the publish output; the file is never committed.
+- **Task removal:** an uninstall action runs `Spotlight.Indexer.exe --unregister`.

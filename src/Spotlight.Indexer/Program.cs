@@ -9,6 +9,8 @@ switch (args)
         return ScanReport.Run(Console.Out, CancellationToken.None);
     case [Protocol.RegisterArgument]:
         return TaskRegistration.Run();
+    case [Protocol.UnregisterArgument]:
+        return TaskRegistration.Remove();
     case [Protocol.ServeArgument]:
         using (var identity = WindowsIdentity.GetCurrent())
         {
