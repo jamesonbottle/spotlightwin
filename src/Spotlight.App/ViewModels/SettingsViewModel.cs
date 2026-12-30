@@ -4,7 +4,7 @@ using Spotlight.App.Settings;
 
 namespace Spotlight.App.ViewModels;
 
-/// <summary>The right-click menu: start at sign-in, apps only and user apps only.</summary>
+/// <summary>The right-click menu: start at sign-in, the Windows key, apps only and user apps only.</summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly UserSettings _settings;
@@ -14,6 +14,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool StartsAtSignIn { get; set; }
+
+    [ObservableProperty]
+    public partial bool OpensWithWinKey { get; set; }
 
     [ObservableProperty]
     public partial bool AppsOnly { get; set; }
@@ -29,6 +32,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public void Refresh()
     {
+        OpensWithWinKey = _settings.OpensWithWinKey;
         AppsOnly = _settings.AppsOnly;
         UserAppsOnly = _settings.UserAppsOnly;
         StartsAtSignIn = AutoStart.IsEnabled;
@@ -43,6 +47,17 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         StartsAtSignIn = enabled;
         AutoStart.Set(enabled);
+    }
+
+    public async Task SetOpensWithWinKeyAsync(bool opensWithWinKey)
+    {
+        if (opensWithWinKey == OpensWithWinKey)
+        {
+            return;
+        }
+
+        OpensWithWinKey = opensWithWinKey;
+        await SaveAsync(_settings.SetOpensWithWinKeyAsync(opensWithWinKey, CancellationToken.None));
     }
 
     public async Task SetAppsOnlyAsync(bool appsOnly)

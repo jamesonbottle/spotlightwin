@@ -27,9 +27,13 @@ internal sealed partial class UserSettings : IDisposable
 
     public event EventHandler? UserAppsOnlyChanged;
 
+    public event EventHandler? OpensWithWinKeyChanged;
+
     public bool AppsOnly => _settings.AppsOnly;
 
     public bool UserAppsOnly => _settings.UserAppsOnly;
+
+    public bool OpensWithWinKey => _settings.OpensWithWinKey;
 
     /// <summary>Takes effect at once, even when it cannot be saved.</summary>
     public Task SetAppsOnlyAsync(bool appsOnly, CancellationToken cancellationToken)
@@ -44,6 +48,14 @@ internal sealed partial class UserSettings : IDisposable
     {
         _settings.UserAppsOnly = userAppsOnly;
         UserAppsOnlyChanged?.Invoke(this, EventArgs.Empty);
+        return SaveAsync(cancellationToken);
+    }
+
+    /// <inheritdoc cref="SetAppsOnlyAsync"/>
+    public Task SetOpensWithWinKeyAsync(bool opensWithWinKey, CancellationToken cancellationToken)
+    {
+        _settings.OpensWithWinKey = opensWithWinKey;
+        OpensWithWinKeyChanged?.Invoke(this, EventArgs.Empty);
         return SaveAsync(cancellationToken);
     }
 

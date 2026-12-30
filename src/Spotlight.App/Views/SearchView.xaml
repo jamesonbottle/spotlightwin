@@ -42,6 +42,11 @@
                     IsChecked="{x:Bind Settings.StartsAtSignIn, Mode=OneWay}"
                     Click="OnStartupClicked" />
                 <ToggleMenuFlyoutItem
+                    x:Name="WinKeyItem"
+                    x:Uid="WinKeyItem"
+                    IsChecked="{x:Bind Settings.OpensWithWinKey, Mode=OneWay}"
+                    Click="OnWinKeyClicked" />
+                <ToggleMenuFlyoutItem
                     x:Name="AppsOnlyItem"
                     x:Uid="AppsOnlyItem"
                     IsChecked="{x:Bind Settings.AppsOnly, Mode=OneWay}"

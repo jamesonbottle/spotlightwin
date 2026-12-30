@@ -6,7 +6,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ## Rules
 
 ### Scope
-- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, apps only, user apps only; result: run as administrator; native menu; opens downward, clear of the pointer); MSI
+- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, open with Windows key, apps only, user apps only; result: run as administrator; native menu; opens downward, clear of the pointer); MSI
 - Out: web, network drives, cloud, telemetry, content search, calculator, conversions, dictionary, clipboard history, plugins, settings UI, custom themes, previews, auto-update, service, driver
 - Out (verification): 150%/200% scale, high contrast
 - Scheduled tasks: indexer task only
@@ -118,6 +118,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - 680 DIP wide; max 8 rows (longer app list scrolls; header 32, letter in the middle of its row, 6 left of the type glyphs' center); query alone = 8+48+8 = 64; full = 8+48+8+8×48+8 = 456; query centered in the space above the results; client area = window
 - `MicaBackdrop` (blurred wallpaper, as in Settings), system theme
 - Scrolling: stock `ListView` scroller; Up/Down scroll with the platform's bring-into-view animation
+- Open with Windows key (default off): a lone tap of either Win key toggles instead of opening Start; combinations, Win+click and Win+wheel stay the system's; low-level hooks on their own thread, mouse hook only while Win is held
 - Keys: Alt+Space toggle; Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
@@ -238,4 +239,6 @@ tests/
 - The elevation part of the Native AOT gate is unverified.
 - The idle exit, theme icons, right-click menu items and indexing dots have no UI test.
 - Run as administrator with a real UAC prompt, and for Store apps, is unverified.
+- The Windows key does not reach the app while an elevated window is in front (UIPI): Start opens there.
+- Win+click, Win+wheel and a physical Win key are unverified; CI sends injected keys.
 - The single-source-of-values rule hasn't been audited.

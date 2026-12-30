@@ -250,6 +250,9 @@ public sealed partial class SearchView : UserControl
 
     private void OnStartupClicked(object sender, RoutedEventArgs e) => Settings.SetStartsAtSignIn(StartupItem.IsChecked);
 
+    private async void OnWinKeyClicked(object sender, RoutedEventArgs e) =>
+        await Settings.SetOpensWithWinKeyAsync(WinKeyItem.IsChecked);
+
     private async void OnAppsOnlyClicked(object sender, RoutedEventArgs e) =>
         await Settings.SetAppsOnlyAsync(AppsOnlyItem.IsChecked);
 

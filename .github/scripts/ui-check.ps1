@@ -15,6 +15,7 @@ public static extern uint ExtractIconEx(string file, int index, IntPtr large, In
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
+[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
 public struct Rect { public int Left, Top, Right, Bottom; }
 [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 public struct IconId { public int Size; public IntPtr Window; public uint Id; public Guid Item; }
@@ -55,6 +56,9 @@ function Wait-Until([scriptblock]$Condition, [int]$Seconds = 15) {
     $true
 }
 function Keys([string]$keys) { [System.Windows.Forms.SendKeys]::SendWait($keys); Start-Sleep -Milliseconds 900 }
+# A key down or up; 1 marks the Windows key as extended, 2 releases.
+function Key([byte]$key, [uint32]$flags) { [Ui.User32]::keybd_event($key, 0, $flags, [UIntPtr]::Zero); Start-Sleep -Milliseconds 100 }
+function Tap-Win { Key 0x5B 1; Key 0x5B 3; Start-Sleep -Milliseconds 900 }
 function Check([bool]$ok, [string]$what) {
     Write-Host ($(if ($ok) { 'PASS ' } else { 'FAIL ' }) + $what)
     if (-not $ok) { $script:failures += $what }
@@ -333,6 +337,28 @@ foreach ($mode in 'light', 'dark') {
     finally {
         if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
         Remove-Item $shortcut -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# The Windows key opens the window only when chosen, and only when tapped on its own.
+& {
+    Set-Content $settings '{ "opensWithWinKey": true }'
+    $process = Start-Process $App -ArgumentList '--background' -PassThru
+    try {
+        Start-Sleep -Seconds 5
+        Tap-Win
+        Check (Wait-Until { Visible }) "a Windows key tap shows the window"
+        Shot 'win-key'
+        Tap-Win
+        Check (Wait-Until { -not (Visible) }) "a second tap hides it"
+        # Win with F24, which nothing is bound to.
+        Key 0x5B 1; Key 0x87 0; Key 0x87 2; Key 0x5B 3
+        Start-Sleep -Seconds 2
+        Check (-not (Visible)) "a Windows key combination leaves the window hidden"
+    }
+    finally {
+        if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+        Remove-Item $settings -Force -ErrorAction SilentlyContinue
     }
 }
 

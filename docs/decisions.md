@@ -265,3 +265,12 @@
   vanish at once. `AnimateWindow` was rejected: its blend paints the window itself and does not
   suit XAML content.
 - **System transitions off:** they would run on top of the fade.
+
+## Windows key (2026-12-30)
+
+- **Low-level keyboard hook (custom code, owner asked):** `RegisterHotKey` cannot take a lone Windows
+  key. Raw input was rejected: it observes keys and cannot keep Start closed. A keyboard-hook package
+  was rejected: a dependency for two Win32 calls the platform already offers.
+- **Start menu:** the release is swallowed and sent again after the unassigned key `0xE8`.
+- **Own thread:** a hook on a busy UI thread would delay all typing and be removed by Windows.
+- **Limit:** elevated windows in front keep their keys from the hook; raising the app was rejected.

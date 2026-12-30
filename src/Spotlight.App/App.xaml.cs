@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Spotlight.App.Apps;
 using Spotlight.App.Hotkeys;
@@ -18,6 +19,7 @@ public partial class App : Application, IDisposable
 {
     private IHost? _host;
     private GlobalHotkey? _hotkey;
+    private WinKeyHook? _winKey;
     private TrayIcon? _tray;
 
     public App() => InitializeComponent();
@@ -61,6 +63,11 @@ public partial class App : Application, IDisposable
 
         _hotkey = new GlobalHotkey(window.Handle, services.GetRequiredService<HotkeyOptions>());
         _hotkey.Pressed += (_, _) => Show(window.Toggle);
+        _winKey = new WinKeyHook(services.GetRequiredService<ILogger<WinKeyHook>>());
+        var dispatcher = window.DispatcherQueue;
+        _winKey.Tapped += (_, _) => dispatcher.TryEnqueue(() => Show(window.Toggle));
+        settings.OpensWithWinKeyChanged += (_, _) => _winKey.Enable(settings.OpensWithWinKey);
+        _winKey.Enable(settings.OpensWithWinKey);
         services.GetRequiredService<SearchView>().QuitRequested += (_, _) => Quit(window);
 
         _tray = new TrayIcon(window.Handle);
@@ -88,6 +95,7 @@ public partial class App : Application, IDisposable
     {
         _tray?.Dispose();
         _hotkey?.Dispose();
+        _winKey?.Dispose();
         _host?.Dispose();
         GC.SuppressFinalize(this);
     }

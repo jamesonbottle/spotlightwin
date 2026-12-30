@@ -37,6 +37,17 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.True(store.Load(out _).UserAppsOnly);
     }
 
+    [Fact]
+    public async Task TheWindowsKeyIsLeftToTheSystemUntilChosenAndIsKept()
+    {
+        var store = new SettingsStore(_folder);
+        Assert.False(store.Load(out _).OpensWithWinKey);
+
+        await store.SaveAsync(new AppSettings { OpensWithWinKey = true }, TestContext.Current.CancellationToken);
+
+        Assert.True(store.Load(out _).OpensWithWinKey);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
