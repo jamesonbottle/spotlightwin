@@ -140,13 +140,17 @@
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:ResultRow">
                     <Grid>
-                        <TextBlock
-                            Height="{StaticResource HeaderRowHeight}"
-                            Padding="{StaticResource HeaderPadding}"
-                            Text="{x:Bind Title}"
-                            Visibility="{x:Bind IsHeader}"
-                            Style="{StaticResource BodyStrongTextBlockStyle}"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Grid Height="{StaticResource HeaderRowHeight}" Padding="{StaticResource HeaderPadding}" Visibility="{x:Bind IsHeader}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                Text="{x:Bind Title}"
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
                         <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="{x:Bind IsEntry}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />

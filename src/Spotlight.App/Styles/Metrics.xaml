@@ -9,7 +9,7 @@
     <x:Double x:Key="QueryRowHeight">56</x:Double>
     <Thickness x:Key="WindowPadding">8</Thickness>
     <x:Double x:Key="ResultRowHeight">48</x:Double>
-    <!-- A letter above its apps; the text starts where the type glyphs do. -->
+    <!-- A letter above its apps, centered over the type glyphs. -->
     <x:Double x:Key="HeaderRowHeight">32</x:Double>
     <Thickness x:Key="HeaderPadding">12,8,12,0</Thickness>
     <x:Double x:Key="GlyphSize">20</x:Double>
