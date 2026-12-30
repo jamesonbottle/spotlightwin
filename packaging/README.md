@@ -2,13 +2,13 @@
 
 The package is unsigned. Windows 11 installs it only from an administrator PowerShell.
 
-Get `msix/Spotlight.msix` from the `spotlight-x64` artifact of a CI run, then:
+Get `Spotlight.msix` from the latest GitHub release, then:
 
 ```powershell
 Add-AppxPackage -Path .\Spotlight.msix -AllowUnsigned
 ```
 
-Start **Spotlight** from the Start menu. A newer CI build installs over an older one with the same
+Start **Spotlight** from the Start menu. A newer release installs over an older one with the same
 command. To remove it:
 
 ```powershell

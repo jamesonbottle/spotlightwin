@@ -116,3 +116,25 @@ jobs:
           name: spotlight-x64
           path: out/
           if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish the package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download $env:GITHUB_RUN_ID --name spotlight-x64 --dir out
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $tag = "v1.0.$env:GITHUB_RUN_NUMBER"
+          gh release create $tag out/msix/Spotlight.msix --target $env:GITHUB_SHA --title $tag `
+            --notes 'Unsigned package. From an administrator PowerShell: Add-AppxPackage -Path .\Spotlight.msix -AllowUnsigned'
+          if ($LASTEXITCODE -ne 0) { exit 1 }
