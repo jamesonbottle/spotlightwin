@@ -208,14 +208,20 @@
 
 ## Installer icon (2026-12-30)
 
-- **Shortcut and installed apps:** a setup project uses neither the target's icon by default, so both
-  name the packaged `Spotlight.ico`.
+- **Installed apps:** a setup project does not use the program's icon by default, so the entry names
+  the packaged `Spotlight.ico`.
 
 ## Icon format (2026-12-30)
 
 - **Bitmap images in `Spotlight.ico`:** a setup project rewrites each icon directory entry from the
-  image's bitmap header. PNG images came out as 13x256 with a meaningless color depth, so the Start
-  menu entry showed the blank Windows icon. It also writes `biSizeImage` as zero, so the file does too,
-  and CI can compare the installed copies byte for byte. The file grows from 32 KB to 313 KB.
-- **Rejected:** putting the icon back into the built MSI with a script (custom code);
-  `DISABLEADVTSHORTCUTS`, which leaves the installed-apps icon damaged.
+  image's bitmap header. PNG images came out as 13x256 with a meaningless color depth, and Windows
+  drew its blank icon. It also writes `biSizeImage` as zero, so the file does too, and CI compares the
+  installed-apps copy byte for byte. The file grows from 32 KB to 313 KB.
+
+## Start menu shortcut (2026-12-30)
+
+- **Regular shortcut (custom code):** a setup project only makes advertised shortcuts, whose icons the
+  Windows Installer Icon table documentation requires in EXE format. `pack-msi.ps1` adds
+  `DISABLEADVTSHORTCUTS` to the built package through `msi.dll`, so the shortcut points at the program
+  and shows its icon.
+- **Rejected:** an icon-only executable for an advertised shortcut (one more binary to build and ship).
