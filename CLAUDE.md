@@ -203,12 +203,22 @@ tests/
 - App → Core, Contracts; Indexer → Core, Contracts; Contracts → Core; Core → none
 - Win32 names: `NativeMethods.txt` of the calling project
 
+##
+To-Do First
+- Add the missing black/white .ico files	Do first - check if done 
+- Recolour package PNGs from blue	Black/white by theme where Windows allows it - fix fringing and aliasing - check if done 
+- WinUI 3 tray menu, Quit only Keeps Shell_NotifyIcon, no new package - check if done 
+- Fix the tray "Open" step in ui-check.ps1	- check if done 
+- Move query text next to the magnifier  icon
+- Fix shell icon fringing and aliasing	Cause still to be confirmed - check if done 
+- Sync CLAUDE.md with the dots and context menu - check if done 
+- Animations look too abrupt. - check if done 
+- Remove hotkey keybind field from context menu and its functionality and change context menu to flow down below instead of up and make it slimmer.
 
 ## Open
-Animations look goofy.
-The 30 ms keystroke target is missed (it's still listed as a target).
-Alignment at 100% scale is unchecked.
-The elevation part of the Native AOT gate is unverified.
-The MSIX hasn't been installed on Windows 11.
-The idle exit, theme icons, right-click menu and indexing dots have no UI test.
-The single-source-of-values rule hasn't been audited.
+- The 30 ms keystroke target is missed (it's still listed as a target).
+- Alignment at 100% scale is unchecked.
+- The elevation part of the Native AOT gate is unverified.
+- The MSIX hasn't been installed on Windows 11.
+- The idle exit, theme icons, right-click menu and indexing dots have no UI test.
+- The single-source-of-values rule hasn't been audited.
