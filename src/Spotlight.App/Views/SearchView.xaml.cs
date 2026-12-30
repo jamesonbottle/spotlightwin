@@ -42,8 +42,6 @@ public sealed partial class SearchView : UserControl
             ShowMessage();
             ShowSelection();
         };
-        // Raised after every layout, so neither a late template nor a new list length is missed.
-        ResultList.LayoutUpdated += (_, _) => ShowPosition();
     }
 
     public event EventHandler? QuitRequested;

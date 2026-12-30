@@ -80,11 +80,6 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <!-- The second column is the window's right padding, where the list's position is drawn. -->
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="{StaticResource ScrollColumnWidth}" />
-        </Grid.ColumnDefinitions>
 
         <Grid Height="{StaticResource QueryRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}">
             <Grid.ColumnDefinitions>
@@ -147,7 +142,7 @@
                 ItemClick="OnItemClick"
                 ItemsSource="{x:Bind ViewModel.Rows}"
                 ScrollViewer.VerticalScrollMode="Auto"
-                ScrollViewer.VerticalScrollBarVisibility="Hidden">
+                ScrollViewer.VerticalScrollBarVisibility="Auto">
                 <ListView.Resources>
                     <!-- The row's background alone marks the selection: no accent bar on its left. -->
                     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
@@ -205,24 +200,5 @@
                 TextTrimming="CharacterEllipsis"
                 Visibility="Collapsed" />
         </Grid>
-
-        <!-- The list's position, beside it. Looks only: input passes through. -->
-        <Rectangle
-            x:Name="ScrollThumb"
-            Grid.Row="1"
-            Grid.Column="1"
-            Width="{StaticResource ScrollThumbWidth}"
-            RadiusX="{StaticResource ScrollThumbRadius}"
-            RadiusY="{StaticResource ScrollThumbRadius}"
-            Margin="{StaticResource ScrollThumbMargin}"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Top"
-            Fill="{ThemeResource ControlStrongFillColorDefaultBrush}"
-            IsHitTestVisible="False"
-            Visibility="Collapsed">
-            <Rectangle.RenderTransform>
-                <TranslateTransform x:Name="ScrollThumbOffset" />
-            </Rectangle.RenderTransform>
-        </Rectangle>
     </Grid>
 </UserControl>

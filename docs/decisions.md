@@ -275,11 +275,10 @@
 - **Own thread:** a hook on a busy UI thread would delay all typing and be removed by Windows.
 - **Limit:** elevated windows in front keep their keys from the hook; raising the app was rejected.
 
-## Fixed window and scroll position (2026-12-30)
+## Fixed window and scrolling (2026-12-30)
 
-- **Scroll position (custom code, owner asked):** a rectangle in the window padding, following the
-  list's `ScrollViewer`. The stock bar draws over the rows and takes input.
-- **No snapping (owner):** the list stops where the wheel or a finger leaves it.
+- **Stock scrolling (owner):** the `ListView`'s own scroller and bar. A drawn position outside the
+  list and rounding to whole rows were removed: the position never appeared in CI.
 
 ## Library folders (2026-12-30)
 

@@ -118,7 +118,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
 - 680 DIP wide; one height: 8+48+8+8×48+8 = 456, whatever is listed (empty space below few matches); max 8 rows, the app list scrolls; no matches and errors with no rows: message centered below the query row; client area = window
 - `MicaBackdrop` (blurred wallpaper, as in Settings), system theme
-- Scrolling: stock `ListView` scroller, its bar hidden; wheel and touch scroll freely, no snapping to rows; position drawn 4 wide in the right padding, taking no input; Up/Down scroll with the platform's bring-into-view animation
+- Scrolling: stock `ListView` scroller and scroll bar; Up/Down scroll with the platform's bring-into-view animation
 - Open with Windows key (default off): a lone tap of either Win key toggles instead of opening Start; combinations, Win+click and Win+wheel stay the system's; low-level hooks on their own thread, mouse hook only while Win is held
 - Keys: Alt+Space toggle (not registered while the Windows key opens the window); Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
@@ -234,7 +234,7 @@ tests/
 - ~~`>` query: chevron glyph replaces the magnifier, no result row~~
 - ~~`>` enters command mode instead of showing in the box~~
 - ~~Open with Windows key turns Alt+Space off~~
-- ~~No letter headers; app list and results the same fixed size; scroll position outside the list~~
+- ~~No letter headers; app list and results the same fixed size; stock scroll bar~~
 - ~~Fade 100 ms~~
 - ~~Library folders rank higher~~
 - ~~Result menu: "Open file location" for files~~
