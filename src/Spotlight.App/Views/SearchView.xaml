@@ -83,7 +83,7 @@
             <!-- Behind the box, so the rest of a command's name follows what is typed. No space between the runs. -->
             <TextBlock Grid.Column="2" VerticalAlignment="Center" IsHitTestVisible="False"><Run
                 Text="{x:Bind ViewModel.SuggestionHead, Mode=OneWay}"
-                Foreground="Transparent" /><Run
+                Foreground="{ThemeResource SubtleFillColorTransparentBrush}" /><Run
                 Text="{x:Bind ViewModel.SuggestionTail, Mode=OneWay}"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" /></TextBlock>
             <TextBox
