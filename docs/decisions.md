@@ -171,6 +171,8 @@
 ## Query row (2026-12-30)
 
 - **Owner:** the magnifier sits beside the query text, in the shell icon column; rows are unchanged.
+- **Centering (owner):** the query is in the middle of the space above the results. The row is 48 with
+  8 under it; a 56 row plus padding above only put it 4 low. The window with results keeps its height.
 - **Tray (owner):** the Win32 menu stays; a WinUI menu would need a second window.
 
 ## Spaces in a query (2026-12-30)

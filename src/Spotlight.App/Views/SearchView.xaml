@@ -68,7 +68,6 @@
         </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -102,85 +101,93 @@
             </StackPanel>
         </Grid>
 
-        <Grid x:Name="MessageRow" Grid.Row="1" Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="Collapsed">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
-                <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <TextBlock x:Name="MessageText" Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        </Grid>
+        <!-- Its margin takes no room in a window that is only the query row high. -->
+        <Grid Grid.Row="1" Margin="{StaticResource ContentMargin}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <ListView
-            x:Name="ResultList"
-            Grid.Row="2"
-            IsItemClickEnabled="True"
-            IsTabStop="False"
-            SelectionMode="Single"
-            ItemClick="OnItemClick"
-            ItemsSource="{x:Bind ViewModel.Rows}"
-            ScrollViewer.VerticalScrollMode="Auto"
-            ScrollViewer.VerticalScrollBarVisibility="Auto">
-            <ListView.Resources>
-                <!-- The row's background alone marks the selection: no accent bar on its left. -->
-                <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
-            </ListView.Resources>
-            <ListView.ItemContainerTransitions>
-                <TransitionCollection />
-            </ListView.ItemContainerTransitions>
-            <ListView.ItemContainerStyle>
-                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
-                    <Setter Property="Padding" Value="0" />
-                    <Setter Property="Margin" Value="0" />
-                    <Setter Property="MinHeight" Value="{StaticResource ResultRowHeight}" />
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                    <Setter Property="IsTabStop" Value="False" />
-                </Style>
-            </ListView.ItemContainerStyle>
-            <ListView.ItemTemplate>
-                <DataTemplate x:DataType="models:ResultRow">
-                    <Grid>
-                        <Grid Height="{StaticResource HeaderRowHeight}" Padding="{StaticResource HeaderPadding}" Visibility="{x:Bind IsHeader}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Text="{x:Bind Title}"
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </Grid>
-                        <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="{x:Bind IsEntry}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
-                                <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon
-                                Glyph="{x:Bind Glyph}"
-                                FontSize="{StaticResource GlyphSize}"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <Image
-                                Grid.Column="1"
-                                Source="{x:Bind Icon, Mode=OneWay}"
-                                Width="{StaticResource GlyphSize}"
-                                Height="{StaticResource GlyphSize}" />
-                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+            <Grid x:Name="MessageRow" Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                    <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="MessageText" Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </Grid>
+
+            <ListView
+                x:Name="ResultList"
+                Grid.Row="1"
+                IsItemClickEnabled="True"
+                IsTabStop="False"
+                SelectionMode="Single"
+                ItemClick="OnItemClick"
+                ItemsSource="{x:Bind ViewModel.Rows}"
+                ScrollViewer.VerticalScrollMode="Auto"
+                ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListView.Resources>
+                    <!-- The row's background alone marks the selection: no accent bar on its left. -->
+                    <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+                </ListView.Resources>
+                <ListView.ItemContainerTransitions>
+                    <TransitionCollection />
+                </ListView.ItemContainerTransitions>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0" />
+                        <Setter Property="MinHeight" Value="{StaticResource ResultRowHeight}" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="IsTabStop" Value="False" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ResultRow">
+                        <Grid>
+                            <Grid Height="{StaticResource HeaderRowHeight}" Padding="{StaticResource HeaderPadding}" Visibility="{x:Bind IsHeader}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <TextBlock
-                                    Text="{x:Bind Subtitle}"
-                                    Visibility="{x:Bind HasSubtitle}"
-                                    MaxLines="1"
-                                    TextTrimming="CharacterEllipsis"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    HorizontalAlignment="Center"
+                                    Text="{x:Bind Title}"
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </StackPanel>
+                            </Grid>
+                            <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="{x:Bind IsEntry}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                                    <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon
+                                    Glyph="{x:Bind Glyph}"
+                                    FontSize="{StaticResource GlyphSize}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <Image
+                                    Grid.Column="1"
+                                    Source="{x:Bind Icon, Mode=OneWay}"
+                                    Width="{StaticResource GlyphSize}"
+                                    Height="{StaticResource GlyphSize}" />
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Text="{x:Bind Subtitle}"
+                                        Visibility="{x:Bind HasSubtitle}"
+                                        MaxLines="1"
+                                        TextTrimming="CharacterEllipsis"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </Grid>
                         </Grid>
-                    </Grid>
-                </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
     </Grid>
 </UserControl>

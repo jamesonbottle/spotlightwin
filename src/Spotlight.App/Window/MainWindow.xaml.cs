@@ -162,7 +162,8 @@ public sealed partial class MainWindow : Window
         var header = Metric("HeaderRowHeight");
         // A list longer than this scrolls.
         var list = Math.Min(model.Rows.Sum(entry => entry.IsHeader ? header : row), model.MaxVisibleRows * row);
-        return Metric("CollapsedHeight") + list + (model.Message.Length > 0 ? row : 0);
+        var content = list + (model.Message.Length > 0 ? row : 0);
+        return Metric("CollapsedHeight") + (content > 0 ? Metric("ContentGap") + content : 0);
     }
 
     private void Resize()

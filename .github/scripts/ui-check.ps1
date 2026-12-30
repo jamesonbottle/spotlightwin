@@ -203,7 +203,7 @@ foreach ($mode in 'light', 'dark') {
             Shot "$mode-$(if ($run.Key -eq '{ENTER}') { 'command' } else { 'admin' })"
             if ($run.Text.StartsWith('>')) {
                 # The glyph in the query row stands for the command: nothing is listed under it.
-                Check ([Math]::Abs((Height) - 72) -le 1) "$mode a command lists no result (client height $(Height))"
+                Check ([Math]::Abs((Height) - 64) -le 1) "$mode a command lists no result (client height $(Height))"
             }
             Keys $run.Key
             Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "$mode $($run.What)"
@@ -213,15 +213,15 @@ foreach ($mode in 'light', 'dark') {
         Keys '% '
         Check (Wait-Until { Visible }) "$mode window shows for command mode"
         Keys '>notepad'
-        Check ([Math]::Abs((Height) - 72) -le 1) "$mode the prefix enters command mode (client height $(Height))"
+        Check ([Math]::Abs((Height) - 64) -le 1) "$mode the prefix enters command mode (client height $(Height))"
         Keys '{HOME}{BACKSPACE}'
         Start-Sleep -Seconds 2
-        Check ((Height) -gt 73) "$mode Backspace leaves command mode (client height $(Height))"
+        Check ((Height) -gt 65) "$mode Backspace leaves command mode (client height $(Height))"
         Keys '{ESC}'
         Keys '% '
         Keys 'notepad'
         Keys '{HOME}>'
-        Check ([Math]::Abs((Height) - 72) -le 1) "$mode a prefix before typed text enters command mode (client height $(Height))"
+        Check ([Math]::Abs((Height) - 64) -le 1) "$mode a prefix before typed text enters command mode (client height $(Height))"
         Keys '{ESC}'
         Keys '% '
         Keys '>'
