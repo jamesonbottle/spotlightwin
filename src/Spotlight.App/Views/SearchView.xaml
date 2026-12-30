@@ -79,7 +79,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" MinWidth="{StaticResource RightColumnMinWidth}" />
             </Grid.ColumnDefinitions>
-            <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphSearch}" FontSize="{StaticResource IconSize}" />
+            <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphSearch}" FontSize="{StaticResource GlyphSize}" />
             <TextBox
                 x:Name="QueryBox"
                 x:Uid="QueryBox"
@@ -87,7 +87,6 @@
                 VerticalAlignment="Center"
                 MinHeight="0"
                 Padding="0"
-                FontSize="{StaticResource TextSize}"
                 IsSpellCheckEnabled="False"
                 Template="{StaticResource QueryBoxTemplate}"
                 TextChanged="OnTextChanged" />
@@ -107,14 +106,12 @@
                 <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="MessageText" Grid.Column="2" VerticalAlignment="Center" FontSize="{StaticResource TextSize}" LineHeight="{StaticResource TextLineHeight}" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="MessageText" Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </Grid>
 
         <ListView
             x:Name="ResultList"
             Grid.Row="2"
-            Margin="{StaticResource ListMargin}"
-            Padding="{StaticResource ListPadding}"
             IsItemClickEnabled="True"
             IsTabStop="False"
             SelectionMode="Single"
@@ -125,34 +122,6 @@
             <ListView.Resources>
                 <!-- The row's background alone marks the selection: no accent bar on its left. -->
                 <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
-                <Thickness x:Key="ScrollViewerScrollBarMargin">0</Thickness>
-                <!-- The stock bar is wider than the gutter and lies over the rows. -->
-                <Style TargetType="primitives:ScrollBar">
-                    <Setter Property="Width" Value="{StaticResource ScrollBarWidth}" />
-                    <Setter Property="MinWidth" Value="{StaticResource ScrollBarWidth}" />
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="primitives:ScrollBar">
-                                <Grid x:Name="VerticalRoot" Background="Transparent">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <RepeatButton x:Name="VerticalLargeDecrease" Opacity="0" MinHeight="0" IsTabStop="False" HorizontalAlignment="Stretch" />
-                                    <primitives:Thumb x:Name="VerticalThumb" Grid.Row="1" Width="{StaticResource ScrollThumbWidth}" MinHeight="{StaticResource ScrollThumbMinHeight}">
-                                        <primitives:Thumb.Template>
-                                            <ControlTemplate TargetType="primitives:Thumb">
-                                                <Border Background="{ThemeResource ControlStrongFillColorDefaultBrush}" CornerRadius="{StaticResource ScrollThumbRadius}" />
-                                            </ControlTemplate>
-                                        </primitives:Thumb.Template>
-                                    </primitives:Thumb>
-                                    <RepeatButton x:Name="VerticalLargeIncrease" Grid.Row="2" Opacity="0" MinHeight="0" IsTabStop="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                                </Grid>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
             </ListView.Resources>
             <ListView.ItemContainerTransitions>
                 <TransitionCollection />
@@ -169,21 +138,13 @@
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:ResultRow">
                     <Grid>
-                        <!-- A letter stands in the type glyph column, right above the glyphs of its apps. -->
-                        <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" Visibility="{x:Bind IsHeader}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock
-                                Text="{x:Bind Title}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Bottom"
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                FontSize="{StaticResource TextSize}"
-                                LineHeight="{StaticResource TextLineHeight}"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </Grid>
+                        <TextBlock
+                            Height="{StaticResource HeaderRowHeight}"
+                            Padding="{StaticResource HeaderPadding}"
+                            Text="{x:Bind Title}"
+                            Visibility="{x:Bind IsHeader}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="{x:Bind IsEntry}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
@@ -193,30 +154,21 @@
                             </Grid.ColumnDefinitions>
                             <FontIcon
                                 Glyph="{x:Bind Glyph}"
-                                FontSize="{StaticResource IconSize}"
+                                FontSize="{StaticResource GlyphSize}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <Image
                                 Grid.Column="1"
                                 Source="{x:Bind Icon, Mode=OneWay}"
-                                Width="{StaticResource IconSize}"
-                                Height="{StaticResource IconSize}" />
+                                Width="{StaticResource GlyphSize}"
+                                Height="{StaticResource GlyphSize}" />
                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                <TextBlock
-                                    Text="{x:Bind Title}"
-                                    MaxLines="1"
-                                    TextTrimming="CharacterEllipsis"
-                                    FontSize="{StaticResource TextSize}"
-                                    LineHeight="{StaticResource TextLineHeight}"
-                                    LineStackingStrategy="BlockLineHeight" />
+                                <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
                                 <TextBlock
                                     Text="{x:Bind Subtitle}"
                                     Visibility="{x:Bind HasSubtitle}"
                                     MaxLines="1"
                                     TextTrimming="CharacterEllipsis"
                                     Style="{StaticResource CaptionTextBlockStyle}"
-                                    FontSize="{StaticResource SubtitleSize}"
-                                    LineHeight="{StaticResource SubtitleLineHeight}"
-                                    LineStackingStrategy="BlockLineHeight"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
                         </Grid>

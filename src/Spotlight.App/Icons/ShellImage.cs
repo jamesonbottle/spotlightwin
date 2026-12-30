@@ -12,15 +12,15 @@ internal sealed record ShellImage(int Width, int Height, byte[] Pixels)
 {
     private const int BytesPerPixel = 4;
 
-    /// <summary>
-    /// Premultiplied, cut to what is visible and scaled to exactly the drawn size, so that every icon
-    /// looks as large as the next; scaling on screen would jag the edges.
-    /// </summary>
+    /// <summary>Premultiplied, and no larger than it is drawn: scaling on screen would jag the edges.</summary>
     public ShellImage Fit(int size)
     {
         IconPixels.Premultiply(Pixels);
-        var (content, side) = IconPixels.CropToContent(Pixels, Width, Height);
-        return new ShellImage(size, size, IconPixels.Resize(content, side, side, size, size));
+        var width = Math.Min(Width, size);
+        var height = Math.Min(Height, size);
+        return width == Width && height == Height
+            ? this
+            : new ShellImage(width, height, IconPixels.Shrink(Pixels, Width, Height, width, height));
     }
 
     public static unsafe ShellImage? Read(string parsingName, int size)

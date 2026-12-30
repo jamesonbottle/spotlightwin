@@ -9,26 +9,12 @@
     <x:Double x:Key="QueryRowHeight">56</x:Double>
     <Thickness x:Key="WindowPadding">8</Thickness>
     <x:Double x:Key="ResultRowHeight">48</x:Double>
-    <!-- One box for the magnifier, type glyphs and shell icons. -->
-    <x:Double x:Key="IconSize">24</x:Double>
-    <!-- Query, titles and letters; then subtitles. Line heights keep to the 4 DIP grid. -->
-    <x:Double x:Key="TextSize">16</x:Double>
-    <x:Double x:Key="TextLineHeight">24</x:Double>
-    <x:Double x:Key="SubtitleSize">14</x:Double>
-    <x:Double x:Key="SubtitleLineHeight">20</x:Double>
-    <!-- Takes the list into the window padding, so the scrollbar stands beside the rows. -->
-    <Thickness x:Key="ListMargin">0,0,-8,0</Thickness>
-    <Thickness x:Key="ListPadding">0,0,8,0</Thickness>
-    <x:Double x:Key="ScrollBarWidth">8</x:Double>
-    <x:Double x:Key="ScrollThumbWidth">4</x:Double>
-    <CornerRadius x:Key="ScrollThumbRadius">2</CornerRadius>
-    <x:Double x:Key="ScrollThumbMinHeight">32</x:Double>
-    <!-- Distance of one wheel notch: two rows. -->
-    <x:Double x:Key="WheelStep">96</x:Double>
-    <!-- Per second: how quickly a scroll gathers speed and settles. -->
-    <x:Double x:Key="ScrollStiffness">16</x:Double>
-    <!-- Pixels asked of the shell: enough that a small icon on a wide margin stays sharp once cut out. -->
-    <x:Double x:Key="IconSourceSize">96</x:Double>
+    <!-- A letter above its apps; the text starts where the type glyphs do. -->
+    <x:Double x:Key="HeaderRowHeight">32</x:Double>
+    <Thickness x:Key="HeaderPadding">12,8,12,0</Thickness>
+    <x:Double x:Key="GlyphSize">20</x:Double>
+    <!-- Pixels asked of the shell, then averaged down: most icons carry a sharp image this large. -->
+    <x:Double x:Key="IconSourceSize">48</x:Double>
     <!-- Half the side of the square around the pointer that the menu stays out of. -->
     <x:Double x:Key="MenuPointerClearance">8</x:Double>
     <x:Double x:Key="RightColumnMinWidth">32</x:Double>
