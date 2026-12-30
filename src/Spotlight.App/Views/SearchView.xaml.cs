@@ -68,10 +68,10 @@ public sealed partial class SearchView : UserControl
         }
     }
 
-    private async void OnMenuOpening(object? sender, object e)
+    private void OnMenuOpening(object? sender, object e)
     {
         MenuChanged?.Invoke(this, true);
-        await Settings.RefreshAsync();
+        Settings.Refresh();
     }
 
     private void OnMenuClosed(object? sender, object e)
@@ -81,8 +81,7 @@ public sealed partial class SearchView : UserControl
         FocusQuery();
     }
 
-    private async void OnStartupToggled(object sender, RoutedEventArgs e) =>
-        await Settings.SetStartsAtSignInAsync(StartupSwitch.IsOn);
+    private void OnStartupToggled(object sender, RoutedEventArgs e) => Settings.SetStartsAtSignIn(StartupSwitch.IsOn);
 
     private void OnAppsOnlyToggled(object sender, RoutedEventArgs e) => Settings.SetAppsOnly(AppsOnlySwitch.IsOn);
 

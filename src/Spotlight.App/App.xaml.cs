@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.UI.Xaml;
-using Microsoft.Windows.AppLifecycle;
 using Spotlight.App.Apps;
 using Spotlight.App.Hotkeys;
 using Spotlight.App.Launching;
@@ -72,8 +71,7 @@ public partial class App : Application, IDisposable
     }
 
     private static bool StartedAtSignIn() =>
-        Environment.GetCommandLineArgs().Contains(AutoStart.BackgroundArgument)
-        || AppInstance.GetCurrent().GetActivatedEventArgs().Kind == ExtendedActivationKind.StartupTask;
+        Environment.GetCommandLineArgs().Contains(AutoStart.BackgroundArgument);
 
     private async void Quit(MainWindow window)
     {

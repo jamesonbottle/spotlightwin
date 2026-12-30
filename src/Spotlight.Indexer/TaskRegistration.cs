@@ -14,7 +14,7 @@ internal static class TaskRegistration
     public static int Run()
     {
         var program = Environment.ProcessPath!;
-        if (!IndexerTask.CanRun(program, Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)))
+        if (!IndexerTask.IsProtected(program, Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)))
         {
             return 1;
         }

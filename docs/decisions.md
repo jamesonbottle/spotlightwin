@@ -116,19 +116,6 @@
 - **Check (CI, windows-2025, commit 80dac12):** the tray icon returns after an Explorer restart, in the
   published and in the installed app.
 
-## MSIX (2026-12-29)
-
-- **Unsigned MSIX:** chosen by the owner. Needs Windows 11, the unsigned-publisher OID and an
-  administrator PowerShell. Windows installs it under `WindowsApps`, which a standard user cannot
-  change, so the elevated indexer is protected.
-- **`allowElevation`:** restricted capability, needed to start the indexer through UAC.
-- **Build:** single-project MSIX with `UseOptimizedPublish=false`
-  (microsoft/WindowsAppSDK#6897). The tooling packs before native compilation, so the script
-  takes binaries from the publish output, adds the indexer and repacks with `makeappx`. A hand-written layout was rejected: the MSIX tooling generates the
-  resource index and the Windows App SDK registrations.
-- **Check (CI, windows-2025, commit 3a9b35f):** the package installs unsigned and the installed app
-  passes the UI check. Installing on Windows 11 itself is not yet verified.
-
 ## Indexer task (2026-12-30)
 
 - **`schtasks.exe`:** the indexer registers, and the app queries and runs, the task with the Windows
@@ -137,9 +124,6 @@
 - **Definition file:** written to the administrators-only folder in `%ProgramData%`, never to a folder
   where a user process could swap it before an elevated read.
 - **App lifetime:** the indexer exits when the app closes the pipe, so it needs no process ID.
-- **MSIX gets no task (CI, commit b899532):** the scheduler's start of the indexer under
-  `WindowsApps` fails with `0x80070005`, so a packaged copy asks through UAC on every start. No
-  released form has a task until the owner picks another target.
 - **Open:** CI runs with UAC off, and runs no unpackaged copy under Program Files, so the task path
   is unverified.
 
@@ -157,3 +141,7 @@
 - **Generated project (custom code):** a `.vdproj` names each file and takes no wildcard, so
   `packaging/pack-msi.ps1` writes it from the publish output; the file is never committed.
 - **Task removal:** an uninstall action runs `Spotlight.Indexer.exe --unregister`.
+
+## MSI only (2026-12-30)
+
+- **One installer (owner):** the second package format and its code, jobs and images were removed.

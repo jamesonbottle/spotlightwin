@@ -13,7 +13,6 @@
   <data name="IndexingDots.Status" xml:space="preserve"><value>Indexing</value></data>
   <data name="IndexingText.Text" xml:space="preserve"><value>Indexing</value></data>
   <data name="StartupSwitch.Header" xml:space="preserve"><value>Start with Windows</value></data>
-  <data name="StartupBlocked" xml:space="preserve"><value>Turned off in Windows startup settings</value></data>
   <data name="AppsOnlySwitch.Header" xml:space="preserve"><value>Apps only</value></data>
   <data name="HotkeyLabel.Text" xml:space="preserve"><value>Hotkey</value></data>
   <data name="PressKeys" xml:space="preserve"><value>Press keys</value></data>

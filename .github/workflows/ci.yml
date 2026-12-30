@@ -136,52 +136,6 @@ jobs:
           path: out/shots
           if-no-files-found: error
 
-  package:
-    runs-on: windows-2025
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
-        with:
-          global-json-file: global.json
-      - name: Publish indexer
-        run: dotnet publish src/Spotlight.Indexer -c Release -r win-x64 -o out/indexer
-      - name: Pack the MSIX
-        shell: pwsh
-        run: packaging/pack-msix.ps1 -Version "1.0.$env:GITHUB_RUN_NUMBER.0"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: spotlight-msix
-          path: out/msix/Spotlight.msix
-          if-no-files-found: error
-
-  ui-msix:
-    needs: package
-    runs-on: windows-2025
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Get spotlight-msix
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh run download $env:GITHUB_RUN_ID --name spotlight-msix --dir out/msix
-      - name: Install the MSIX unsigned
-        shell: powershell
-        run: |
-          Add-AppxPackage -Path out/msix/Spotlight.msix -AllowUnsigned
-          "AUMID=$((Get-AppxPackage Spotlight).PackageFamilyName)!App" >> $env:GITHUB_ENV
-      - name: Drive the installed package
-        shell: pwsh
-        run: .github/scripts/ui-check.ps1 -App "shell:AppsFolder\$env:AUMID" -Shots out/shots-msix
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: success() || failure()
-        with:
-          name: shots-msix
-          path: out/shots-msix
-          if-no-files-found: error
-
   msi:
     needs: build
     runs-on: windows-2025
@@ -249,7 +203,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [test, ui, ui-msix, ui-msi]
+    needs: [test, ui, ui-msi]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: windows-2025
     timeout-minutes: 10
@@ -263,11 +217,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh run download $env:GITHUB_RUN_ID --name spotlight-msix --dir out/msix
-          if ($LASTEXITCODE -ne 0) { exit 1 }
           gh run download $env:GITHUB_RUN_ID --name spotlight-msi --dir out/msi
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $tag = "v1.0.$env:GITHUB_RUN_NUMBER"
-          gh release create $tag out/msi/Spotlight.msi out/msix/Spotlight.msix --target $env:GITHUB_SHA --title $tag `
-            --notes 'Run Spotlight.msi to install. Spotlight.msix is the unsigned package.'
+          gh release create $tag out/msi/Spotlight.msi --target $env:GITHUB_SHA --title $tag `
+            --notes 'Run Spotlight.msi to install.'
           if ($LASTEXITCODE -ne 0) { exit 1 }

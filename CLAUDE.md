@@ -76,7 +76,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Indexer: `requireAdministrator`; on demand (first file search, apps only off); exit: 5 min idle or App exit
 - Indexer: no launch, write, delete or execute on user files; admins only
 - Task: per user, highest privileges, interactive token, no trigger, no caller arguments; Program Files target only; re-register on path change
-- No task (other paths, `WindowsApps`): UAC per start
+- No task (other paths): UAC per start
 - UAC declined (1223): apps work; row "File search needs admin. Enter to retry."
 - Launch: `IShellDispatch2.ShellExecute` (parent `explorer.exe`); no shell: `ShellExecuteEx`
 - Apps only (default off): no indexer; AppsFolder, taskbar pins, Start menu, desktops, Quick Launch; `.exe .lnk .appref-ms`, launcher-scheme `.url`
@@ -151,11 +151,10 @@ dotnet publish src/Spotlight.Indexer -c Release -r win-x64
 dotnet publish src/Spotlight.App -c Release -r win-x64
 dotnet run -c Release --project tests/Spotlight.Benchmarks
 ```
-- Jobs: `test`, `build` → `ui`, `msi` → `ui-msi`; `package` → `ui-msix`; `release`
-- Release: push to `main`, all pass → `v1.0.<run>` with MSI + MSIX (unsigned); only job with `contents: write`
+- Jobs: `test`, `build` → `ui`, `msi` → `ui-msi`; `release`
+- Release: push to `main`, all pass → `v1.0.<run>` with MSI (unsigned); only job with `contents: write`
 - `*.md`, `docs/`: no run. Stability run: manual. Actions pinned to SHA
 - MSI: VS Installer Projects 3.0.0, Program Files, uninstall removes task
-- MSIX: self-contained, `Add-AppxPackage -AllowUnsigned`
 
 ### Git
 - `type(scope): imperative` ≤ 72; body: why
@@ -175,10 +174,7 @@ dotnet run -c Release --project tests/Spotlight.Benchmarks
 | White window border | `d7bae3f` |
 | `Recent` shortcuts above their documents | `b6df907` |
 | Launched programs not parented to Explorer | `e9427d8` |
-| MSIX shipped managed, not native, binaries | `3a9b35f` |
-| MSIX startup task named missing file; pack failed | `9cbbe14` |
 | Themed icons missing; App build failed | `7979e6c` |
-| MSIX: scheduled task refused (`0x80070005`); no file search | `94696da` |
 | Apps-only build errors | `8ba90fd`, `5133989` |
 | MSI uninstall action broke setup build | `dae6971` |
 
@@ -187,7 +183,7 @@ dotnet run -c Release --project tests/Spotlight.Benchmarks
 Spotlight.slnx  global.json  Directory.{Build.props,Build.targets,Packages.props}
 .github/            workflows/ci.yml; scripts/{ui,stress}-check.ps1
 docs/decisions.md
-packaging/          pack-msi.ps1, pack-msix.ps1
+packaging/          pack-msi.ps1
 src/
   Spotlight.App/        WinUI 3, standard user
     Apps/ Search/ Launch/ Hotkey/ Tray/ Settings/ Options/
@@ -204,13 +200,13 @@ tests/
 - Win32 names: `NativeMethods.txt` of the calling project
 
 ## Todo cross out these after done
-- Remove msix and its related functionality and mentions publish msi only  - do first
-- Add the missing black/white .ico files	Do first - check if done 
+- ~~Remove the second package format; publish MSI only~~
+- ~~Add the missing black/white .ico files	Do first~~
 - Recolour package PNGs from blue	Black/white by theme where Windows allows it - Fix shell icon fringing and aliasing	Cause still to be confirmed - check if done - do third
 - WinUI 3 tray menu, Quit only Keeps Shell_NotifyIcon, no new package - check if done 
-- Fix the tray "Open" step in ui-check.ps1	- check if done 
+- ~~Fix the tray "Open" step in ui-check.ps1~~
 - Move query text next to the magnifier icon - do second
-- Sync CLAUDE.md with the dots and context menu - check if done 
+- ~~Sync CLAUDE.md with the dots and context menu~~
 - Animations look too abrupt. - check if done 
 - Remove hotkey keybind field from context menu and its functionality and change context menu to flow down below instead of up and make it slimmer.
 - make it strip out pdb and other not needed files publish debug off release stripped builds only
@@ -219,6 +215,5 @@ tests/
 - The 30 ms keystroke target is missed (it's still listed as a target).
 - Alignment at 100% scale is unchecked.
 - The elevation part of the Native AOT gate is unverified.
-- The MSIX hasn't been installed on Windows 11.
 - The idle exit, theme icons, right-click menu and indexing dots have no UI test.
 - The single-source-of-values rule hasn't been audited.

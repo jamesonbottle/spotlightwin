@@ -17,14 +17,6 @@ public static class IndexerTask
         && path.StartsWith(programFiles.TrimEnd('\\') + '\\', StringComparison.OrdinalIgnoreCase)
         && !path.Contains(@"\..\", StringComparison.Ordinal);
 
-    /// <summary>
-    /// Whether the scheduler can run the program. It lacks the package identity that
-    /// <c>WindowsApps</c> asks of whoever starts a program there, and is refused.
-    /// </summary>
-    public static bool CanRun(string path, string programFiles) =>
-        IsProtected(path, programFiles)
-        && !IsProtected(path, programFiles.TrimEnd('\\') + @"\WindowsApps");
-
     public static XDocument Define(string userSid, string command, string argument) => new(
         new XElement(
             Schema + "Task",

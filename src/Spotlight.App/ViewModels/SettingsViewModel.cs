@@ -36,15 +36,15 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     internal void Attach(GlobalHotkey hotkey) => _hotkey = hotkey;
 
-    public async Task RefreshAsync()
+    public void Refresh()
     {
         Note = string.Empty;
         ShowCurrent();
         AppsOnly = _settings.AppsOnly;
-        StartsAtSignIn = await AutoStart.IsEnabledAsync();
+        StartsAtSignIn = AutoStart.IsEnabled;
     }
 
-    public async Task SetStartsAtSignInAsync(bool enabled)
+    public void SetStartsAtSignIn(bool enabled)
     {
         if (enabled == StartsAtSignIn)
         {
@@ -52,12 +52,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         StartsAtSignIn = enabled;
-        var actual = await AutoStart.SetAsync(enabled);
-        if (actual != enabled)
-        {
-            StartsAtSignIn = actual;
-            Note = _text.GetString("StartupBlocked");
-        }
+        AutoStart.Set(enabled);
     }
 
     public void SetAppsOnly(bool appsOnly)

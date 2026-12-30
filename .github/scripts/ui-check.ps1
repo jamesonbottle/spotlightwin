@@ -85,21 +85,9 @@ function Indexers { @(Get-Process Spotlight.Indexer -ErrorAction SilentlyContinu
 
 Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
 
-# An installed package is started by its shell name, anything else by its path.
-$installed = $App -like 'shell:*'
-if (-not $installed) {
-    $icons = [Ui.User32]::ExtractIconEx((Resolve-Path $App).Path, -1, [IntPtr]::Zero, [IntPtr]::Zero, 0)
-    Check ($icons -ge 1) "the program file carries an icon ($icons)"
-}
-function Start-App {
-    if (-not $installed) { return Start-Process $App -PassThru }
-    Start-Process $App
-    if (-not (Wait-Until { Get-Process Spotlight.App -ErrorAction SilentlyContinue })) { throw 'The package did not start' }
-    $started = Get-Process Spotlight.App
-    $null = $started.Handle
-    Check ($started.Path -like '*\WindowsApps\*') "runs from the installed package ($($started.Path))"
-    $started
-}
+$icons = [Ui.User32]::ExtractIconEx((Resolve-Path $App).Path, -1, [IntPtr]::Zero, [IntPtr]::Zero, 0)
+Check ($icons -ge 1) "the program file carries an icon ($icons)"
+function Start-App { Start-Process $App -PassThru }
 
 foreach ($mode in 'light', 'dark') {
     Set-ItemProperty $theme AppsUseLightTheme ([int]($mode -eq 'light'))
@@ -206,9 +194,8 @@ foreach ($mode in 'light', 'dark') {
     }
 }
 
-# Only apps: no indexer, and shortcuts are found without it. An installed package keeps its own
-# local data, so this runs against the plain build.
-if (-not $installed) {
+# Only apps: no indexer, and shortcuts are found without it.
+& {
     $setting = Join-Path $env:LOCALAPPDATA 'Spotlight\apps-only'
     New-Item -ItemType Directory -Force (Split-Path $setting) | Out-Null
     New-Item -ItemType File -Force $setting | Out-Null
