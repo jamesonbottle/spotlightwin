@@ -52,6 +52,15 @@
                     Visibility="{x:Bind Settings.HasNote, Mode=OneWay}" />
             </MenuFlyout>
         </primitives:FlyoutBase.AttachedFlyout>
+        <Grid.Resources>
+            <MenuFlyout x:Key="RowMenu" x:Name="RowMenu" ShouldConstrainToRootBounds="False" Opening="OnRowMenuOpening" Closed="OnMenuClosed">
+                <MenuFlyoutItem x:Uid="RunAsAdminItem" Click="OnRunAsAdminClicked">
+                    <MenuFlyoutItem.Icon>
+                        <FontIcon Glyph="{StaticResource GlyphAdmin}" />
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+            </MenuFlyout>
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -103,8 +112,8 @@
             SelectionMode="Single"
             ItemClick="OnItemClick"
             ItemsSource="{x:Bind ViewModel.Rows}"
-            ScrollViewer.VerticalScrollMode="Disabled"
-            ScrollViewer.VerticalScrollBarVisibility="Hidden">
+            ScrollViewer.VerticalScrollMode="Auto"
+            ScrollViewer.VerticalScrollBarVisibility="Auto">
             <ListView.Resources>
                 <!-- The row's background alone marks the selection: no accent bar on its left. -->
                 <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
@@ -123,32 +132,41 @@
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:ResultRow">
-                    <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
-                            <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
-                        </Grid.ColumnDefinitions>
-                        <FontIcon
-                            Glyph="{x:Bind Glyph}"
-                            FontSize="{StaticResource GlyphSize}"
+                    <Grid>
+                        <TextBlock
+                            Height="{StaticResource HeaderRowHeight}"
+                            Padding="{StaticResource HeaderPadding}"
+                            Text="{x:Bind Title}"
+                            Visibility="{x:Bind IsHeader}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <Image
-                            Grid.Column="1"
-                            Source="{x:Bind Icon, Mode=OneWay}"
-                            Width="{StaticResource GlyphSize}"
-                            Height="{StaticResource GlyphSize}" />
-                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
-                            <TextBlock
-                                Text="{x:Bind Subtitle}"
-                                Visibility="{x:Bind HasSubtitle}"
-                                MaxLines="1"
-                                TextTrimming="CharacterEllipsis"
-                                Style="{StaticResource CaptionTextBlockStyle}"
+                        <Grid Height="{StaticResource ResultRowHeight}" Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource GlyphGap}" Visibility="{x:Bind IsEntry}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{StaticResource GlyphColumnWidth}" />
+                                <ColumnDefinition Width="{StaticResource IconColumnWidth}" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon
+                                Glyph="{x:Bind Glyph}"
+                                FontSize="{StaticResource GlyphSize}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
+                            <Image
+                                Grid.Column="1"
+                                Source="{x:Bind Icon, Mode=OneWay}"
+                                Width="{StaticResource GlyphSize}"
+                                Height="{StaticResource GlyphSize}" />
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Text="{x:Bind Subtitle}"
+                                    Visibility="{x:Bind HasSubtitle}"
+                                    MaxLines="1"
+                                    TextTrimming="CharacterEllipsis"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Grid>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

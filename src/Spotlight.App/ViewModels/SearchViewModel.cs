@@ -17,6 +17,7 @@ namespace Spotlight.App.ViewModels;
 public sealed partial class SearchViewModel : ObservableObject, IDisposable
 {
     private readonly IReadOnlyList<ISearchSource> _sources;
+    private readonly IBrowseSource _browse;
     private readonly IReadOnlyList<IResultAction> _actions;
     private readonly ResultRowFactory _rows;
     private readonly ShellIcons _icons;
@@ -34,6 +35,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     internal SearchViewModel(
         IReadOnlyList<ISearchSource> sources,
+        IBrowseSource browse,
         IReadOnlyList<IResultAction> actions,
         ResultRowFactory rows,
         ShellIcons icons,
@@ -46,6 +48,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         IIndexStatus index)
     {
         _sources = sources;
+        _browse = browse;
         _actions = actions;
         _rows = rows;
         _icons = icons;
@@ -77,42 +80,90 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string Message { get; set; } = string.Empty;
 
-    /// <summary>Rows the window must make room for, the message row included.</summary>
-    public int VisibleRows => Rows.Count + (Message.Length > 0 ? 1 : 0);
+    /// <summary>Rows of results the window is high enough for; a longer list scrolls.</summary>
+    public int MaxVisibleRows => _search.MaxResults;
 
     public void MoveSelection(int delta)
     {
-        if (Rows.Count > 0)
+        // Headers are stepped over.
+        for (var index = SelectedIndex + delta; index >= 0 && index < Rows.Count; index += delta)
         {
-            SelectedIndex = Math.Clamp(SelectedIndex + delta, 0, Rows.Count - 1);
-        }
-    }
-
-    public async Task OpenAsync(ResultRow? row = null)
-    {
-        // Rows left from an earlier query must not be what Enter opens.
-        if (row is null && _shownQuery != Query)
-        {
-            await _latest;
-            if (_shownQuery != Query)
+            if (Rows[index].IsEntry)
             {
+                SelectedIndex = index;
                 return;
             }
         }
+    }
 
-        row ??= SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
-        if (row is null || row.IsLaunching)
+    public bool CanRunAsAdmin(ResultRow row) => ActionFor(row, ActionKind.RunAsAdmin) is not null;
+
+    /// <summary>Opens the given row, or the selected one.</summary>
+    public async Task OpenAsync(ResultRow? row = null)
+    {
+        if (row is null)
+        {
+            if (!await SettleAsync())
+            {
+                return;
+            }
+
+            row = SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
+        }
+
+        await ExecuteAsync(row, ActionKind.Open);
+    }
+
+    public Task RunAsAdminAsync(ResultRow row) => ExecuteAsync(row, ActionKind.RunAsAdmin);
+
+    public async Task RunFirstAsAdminAsync()
+    {
+        if (await SettleAsync())
+        {
+            await ExecuteAsync(Rows.FirstOrDefault(row => row.IsEntry), ActionKind.RunAsAdmin);
+        }
+    }
+
+    public Task LoadIconAsync(ResultRow row) => row.LoadIconAsync(_icons);
+
+    /// <summary>Lists the apps afresh, from the top, while nothing is typed.</summary>
+    public void Reload()
+    {
+        // Rows of the app list are kept across summons, so what a launch marked is cleared here.
+        foreach (var row in Rows)
+        {
+            row.IsLaunching = false;
+        }
+
+        if (Query.Length == 0)
+        {
+            _ = _latest = RunAsync(Query, refresh: false);
+        }
+    }
+
+    // Rows left from an earlier query must not be what a key opens.
+    private async Task<bool> SettleAsync()
+    {
+        if (_shownQuery != Query)
+        {
+            await _latest;
+        }
+
+        return _shownQuery == Query;
+    }
+
+    private IResultAction? ActionFor(ResultRow row, ActionKind kind) => row.IsHeader
+        ? null
+        : _actions.FirstOrDefault(action => action.Kind == kind && action.CanExecute(row.Result.Item));
+
+    private async Task ExecuteAsync(ResultRow? row, ActionKind kind)
+    {
+        if (row is null || row.IsLaunching || ActionFor(row, kind) is not { } action)
         {
             return;
         }
 
         var item = row.Result.Item;
-        var action = _actions.FirstOrDefault(candidate => candidate.CanExecute(item));
-        if (action is null)
-        {
-            return;
-        }
-
         var query = Query;
         row.IsLaunching = true;
         try
@@ -133,8 +184,14 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             return;
         }
 
-        _frecency.RecordLaunch(item.Id, _time.GetUtcNow());
         HideRequested?.Invoke(this, EventArgs.Empty);
+        // Commands are not listed again, so nothing is kept of them.
+        if (item.IsCommand)
+        {
+            return;
+        }
+
+        _frecency.RecordLaunch(item.Id, _time.GetUtcNow());
         try
         {
             await _history.SaveAsync(CancellationToken.None);
@@ -192,9 +249,22 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     private async Task SearchAsync(string query, bool refresh, CancellationToken cancellation)
     {
-        if (string.IsNullOrWhiteSpace(query))
+        // Before anything is typed only apps are listed; no other source is asked.
+        if (query.Length == 0)
         {
-            Show(query, [], string.Empty, keepSelection: false);
+            var apps = await _browse.ListAsync(cancellation);
+            cancellation.ThrowIfCancellationRequested();
+            Show(query, BrowseRows(apps), string.Empty, keepSelection: refresh);
+            return;
+        }
+
+        if (CommandLine.IsCommand(query))
+        {
+            var command = CommandLine.TextOf(query);
+            ResultRow[] rows = command.Length == 0
+                ? []
+                : [_rows.Create(new SearchItem("command:", command, Category.LooseExecutable) { IsCommand = true })];
+            Show(query, rows, string.Empty, keepSelection: false);
             return;
         }
 
@@ -212,23 +282,37 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             if (last || (shown.Count > 0 && !refresh))
             {
                 var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
-                Show(query, shown, message, keepSelection: refresh || index > 0);
+                Show(query, shown.Select(_rows.Create).ToArray(), message, keepSelection: refresh || index > 0);
             }
         }
     }
 
-    private void Show(string query, IReadOnlyList<SearchResult> results, string message, bool keepSelection)
+    private List<ResultRow> BrowseRows(IReadOnlyList<SearchItem> apps)
+    {
+        var rows = new List<ResultRow>();
+        foreach (var (letter, items) in AppList.Group(apps))
+        {
+            rows.Add(ResultRowFactory.Header(letter));
+            rows.AddRange(items.Select(_rows.Create));
+        }
+
+        return rows;
+    }
+
+    private void Show(string query, IReadOnlyList<ResultRow> rows, string message, bool keepSelection)
     {
         _shownQuery = query;
         var selected = keepSelection && SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
-        ListSync.Apply(Rows, results.Select(_rows.Create).ToArray(), ResultRow.Same);
-        foreach (var row in Rows)
-        {
-            _ = row.LoadIconAsync(_icons);
-        }
+        ListSync.Apply(Rows, rows, ResultRow.Same);
 
         var index = selected is null ? -1 : Rows.IndexOf(selected);
-        SelectedIndex = Rows.Count == 0 ? -1 : Math.Max(index, 0);
+        if (index < 0)
+        {
+            var first = Rows.FirstOrDefault(row => row.IsEntry);
+            index = first is null ? -1 : Rows.IndexOf(first);
+        }
+
+        SelectedIndex = index;
         SetMessage(message);
     }
 

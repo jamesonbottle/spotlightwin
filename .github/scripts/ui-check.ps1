@@ -105,7 +105,12 @@ foreach ($mode in 'light', 'dark') {
         # A process started by a script may not get the foreground; the hotkey grants it, as for a user.
         Keys '% '
         if (-not (Visible)) { Keys '% ' }
+        # Nothing typed lists the apps, as many rows as the window holds.
+        Check (Wait-Until { [Math]::Abs((Height) - 456) -le 1 }) "$mode apps are listed before typing (client height $(Height))"
         Shot "$mode-empty"
+        foreach ($step in 1..10) { [System.Windows.Forms.SendKeys]::SendWait('{DOWN}') }
+        Start-Sleep -Seconds 1
+        Shot "$mode-browse-scrolled"
         Check ((Indexers) -eq 0) "$mode no indexer before the first search"
         Check ((Frame) -eq 0) "$mode window has no frame (extra pixels $(Frame))"
         # A right click in the query row opens the menu, which must reach below the window.
@@ -122,6 +127,15 @@ foreach ($mode in 'light', 'dark') {
         Start-Sleep -Seconds 3
         Shot "$mode-results"
         Check ([Math]::Abs((Height) - 456) -le 1) "$mode eight rows fit (client height $(Height))"
+        # A right click on the first result: below the padding and the query row.
+        $null = [Ui.User32]::GetWindowRect((Window), [ref]$box)
+        $null = [Ui.User32]::SetCursorPos($box.Left + 200, $box.Top + 88)
+        [Ui.User32]::mouse_event(0x8, 0, 0, 0, [UIntPtr]::Zero)
+        [Ui.User32]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero)
+        Start-Sleep -Seconds 2
+        Shot "$mode-row-menu"
+        Keys '{ESC}'
+        Check (Visible) "$mode closing the row menu keeps the window"
         Keys '{DOWN}'
         Shot "$mode-selection"
         Keys '{ESC}'
@@ -153,7 +167,7 @@ foreach ($mode in 'light', 'dark') {
         }
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows"
-        Check ([Math]::Abs((Height) - 72) -le 1) "$mode query is cleared on reopen (height $(Height))"
+        Check ([Math]::Abs((Height) - 456) -le 1) "$mode query is cleared on reopen (height $(Height))"
         Keys 'zzqqxx'
         Shot "$mode-none"
         Keys '^a'
@@ -175,6 +189,21 @@ foreach ($mode in 'light', 'dark') {
         Write-Host "Notepad parents: $($parents -join ', '); shell running: $(@(Get-Process explorer -ErrorAction SilentlyContinue).Count)"
         if (Get-Process explorer -ErrorAction SilentlyContinue) {
             Check ($parents -contains 'explorer') "$mode Explorer is the parent of what is launched"
+        }
+        # CI has UAC off, so running as administrator shows no prompt.
+        foreach ($run in @(
+                @{ Text = '>notepad'; Key = '{ENTER}'; What = 'a command runs' },
+                @{ Text = 'notepad'; Key = '+{ENTER}'; What = 'Shift+Enter runs the first result' })) {
+            Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+            Start-Sleep -Seconds 1
+            Keys '% '
+            Check (Wait-Until { Visible }) "$mode window shows before $($run.Text)"
+            Keys $run.Text
+            Start-Sleep -Seconds 2
+            Shot "$mode-$(if ($run.Key -eq '{ENTER}') { 'command' } else { 'admin' })"
+            Keys $run.Key
+            Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "$mode $($run.What)"
+            Check (Wait-Until { -not (Visible) }) "$mode window hides after $($run.Text)"
         }
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows again"

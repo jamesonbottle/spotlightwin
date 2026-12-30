@@ -221,3 +221,18 @@
   under an `.exe` name, although the Icon table documentation asks for EXE format there.
 - **Rejected:** editing the built MSI with a script, to put the icon back or to add
   `DISABLEADVTSHORTCUTS` (tried in 42a340e).
+
+## Commands and elevation (2026-12-30)
+
+- **One action:** `ShellOpenAction` asks Explorer to start the item, with the `runas` verb when it is
+  to run as administrator, so both paths stay as for any launch.
+- **Command splitting (custom code):** the program and its arguments, which are passed on as typed.
+  `CommandLineToArgvW` was rejected: it splits every argument and drops the quotes. Running the text
+  through `cmd /c` was rejected: it opens a console for every program.
+
+## App list (2026-12-30)
+
+- **Headers as rows:** a letter is a row of the same list that cannot be selected or clicked. ListView
+  grouping through `CollectionViewSource` was rejected: a second list source and item path beside the
+  results, with more to keep trim-safe.
+- **No item animations (owner):** the implicit show, hide and move animations of rows were removed.

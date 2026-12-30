@@ -32,6 +32,14 @@ public sealed class IndexSearchTests
             .Select(result => result.Item.Path)];
 
     [Fact]
+    public void AnEmptyQueryFindsNothing()
+    {
+        Add("note.txt");
+
+        Assert.Empty(Find(string.Empty));
+    }
+
+    [Fact]
     public void OrdersByCategoryThenNoiseThenMatch()
     {
         var modules = Add("node_modules", isDirectory: true);

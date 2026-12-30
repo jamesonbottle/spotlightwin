@@ -90,7 +90,8 @@ internal static partial class Composition
             TimeProvider.System));
         services.AddSingleton<IResultAction>(provider =>
             new RetryElevationAction(provider.GetRequiredService<IndexerConnection>()));
-        services.AddSingleton<IResultAction>(_ => new ShellOpenAction());
+        services.AddSingleton<IResultAction>(_ => new ShellOpenAction(ActionKind.Open, fileTypes));
+        services.AddSingleton<IResultAction>(_ => new ShellOpenAction(ActionKind.RunAsAdmin, fileTypes));
         services.AddSingleton(provider => new ResultRowFactory(provider.GetRequiredService<CategoryCatalog>(), ui));
 
         services.AddSingleton(_ => new ShellIcons(ui));
@@ -106,6 +107,7 @@ internal static partial class Composition
                 provider.GetRequiredService<ShortcutSearchSource>(),
                 provider.GetRequiredService<FileSearchSource>(),
             },
+            provider.GetRequiredService<AppSearchSource>(),
             provider.GetServices<IResultAction>().ToArray(),
             provider.GetRequiredService<ResultRowFactory>(),
             provider.GetRequiredService<ShellIcons>(),

@@ -8,7 +8,7 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Spotlight.App.Styles;
 
-/// <summary>Fades and moves from the metrics table; instant when system animations are off.</summary>
+/// <summary>Fades from the metrics table; instant when system animations are off.</summary>
 internal static class Motion
 {
     public static unsafe bool Enabled
@@ -49,33 +49,6 @@ internal static class Motion
     {
         ElementCompositionPreview.GetElementVisual(element).Opacity = 0;
         Fade(element, visible: true, metric);
-    }
-
-    /// <summary>Rows fade in, fade out and slide to their new place; nothing else moves.</summary>
-    public static void AnimateRow(UIElement row)
-    {
-        var visual = ElementCompositionPreview.GetElementVisual(row);
-        if (!Enabled)
-        {
-            visual.ImplicitAnimations = null;
-            ElementCompositionPreview.SetImplicitShowAnimation(row, null);
-            ElementCompositionPreview.SetImplicitHideAnimation(row, null);
-            return;
-        }
-
-        var compositor = visual.Compositor;
-        var move = compositor.CreateVector3KeyFrameAnimation();
-        move.Target = nameof(Visual.Offset);
-        move.InsertExpressionKeyFrame(1f, "this.FinalValue", Decelerate(compositor));
-        move.Duration = Duration("RowMoveDuration");
-        var implicitAnimations = compositor.CreateImplicitAnimationCollection();
-        implicitAnimations[nameof(Visual.Offset)] = move;
-        visual.ImplicitAnimations = implicitAnimations;
-
-        ElementCompositionPreview.SetImplicitShowAnimation(
-            row, OpacityAnimation(compositor, visible: true, Duration("RowFadeInDuration")));
-        ElementCompositionPreview.SetImplicitHideAnimation(
-            row, OpacityAnimation(compositor, visible: false, Duration("RowFadeOutDuration")));
     }
 
     private static ScalarKeyFrameAnimation OpacityAnimation(Compositor compositor, bool visible, TimeSpan duration)

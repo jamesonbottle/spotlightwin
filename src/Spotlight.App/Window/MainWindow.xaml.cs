@@ -96,6 +96,7 @@ public sealed partial class MainWindow : Window
         Activate();
         PInvoke.SetForegroundWindow(Handle);
         _view.FocusQuery();
+        _view.Reveal();
     }
 
     public void Dismiss()
@@ -154,19 +155,19 @@ public sealed partial class MainWindow : Window
 
     private int Pixels(double dips) => (int)Math.Round(dips * _scale);
 
-    private double Height() =>
-        Metric("CollapsedHeight") + (_view.ViewModel.VisibleRows * (double)Application.Current.Resources["ResultRowHeight"]);
+    private double Height()
+    {
+        var model = _view.ViewModel;
+        var row = Metric("ResultRowHeight");
+        var header = Metric("HeaderRowHeight");
+        // A list longer than this scrolls.
+        var list = Math.Min(model.Rows.Sum(entry => entry.IsHeader ? header : row), model.MaxVisibleRows * row);
+        return Metric("CollapsedHeight") + list + (model.Message.Length > 0 ? row : 0);
+    }
 
-    /// <summary>Grows at once; shrinks only after removed rows have faded out.</summary>
-    private async void Resize()
+    private void Resize()
     {
         var height = Pixels(Height());
-        if (height < _height && Motion.Enabled)
-        {
-            await Task.Delay(Motion.Duration("RowFadeOutDuration"));
-            height = Pixels(Height());
-        }
-
         if (height != _height)
         {
             _height = height;

@@ -16,7 +16,7 @@ namespace Spotlight.App.Launching;
 internal static class ExplorerShell
 {
     /// <returns>False when there is no Explorer shell to ask.</returns>
-    public static bool TryOpen(string target)
+    public static bool TryOpen(Request request)
     {
         if (PInvoke.GetShellWindow().IsNull)
         {
@@ -30,7 +30,7 @@ internal static class ExplorerShell
                 return false;
             }
 
-            Execute(shell, target);
+            Execute(shell, request);
             return true;
         }
         catch (Exception exception) when (exception is COMException or InvalidCastException)
@@ -84,17 +84,19 @@ internal static class ExplorerShell
         }
     }
 
-    private static unsafe void Execute(IShellDispatch2 shell, string target)
+    private static unsafe void Execute(IShellDispatch2 shell, Request request)
     {
-        var file = Marshal.StringToBSTR(target);
+        var file = Marshal.StringToBSTR(request.File);
         try
         {
-            using var empty = ComVariant.Create(new BStrWrapper(string.Empty));
+            using var arguments = ComVariant.Create(new BStrWrapper(request.Arguments));
+            using var directory = ComVariant.Create(new BStrWrapper(request.Directory));
+            using var verb = ComVariant.Create(new BStrWrapper(request.Verb));
             using var show = ComVariant.Create((int)SHOW_WINDOW_CMD.SW_SHOWNORMAL);
 
             // Lets what Explorer starts come to the front; only the foreground process can.
             PInvoke.AllowSetForegroundWindow(PInvoke.ASFW_ANY);
-            shell.ShellExecute(new BSTR((char*)file), empty, empty, empty, show);
+            shell.ShellExecute(new BSTR((char*)file), arguments, directory, verb, show);
         }
         finally
         {

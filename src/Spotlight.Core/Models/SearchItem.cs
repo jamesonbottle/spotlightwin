@@ -15,4 +15,7 @@ public sealed record SearchItem(
 {
     /// <summary>A row that says something and may offer an action, rather than a match.</summary>
     public bool IsNotice { get; init; }
+
+    /// <summary>A command typed by the user; <see cref="Name"/> is its text.</summary>
+    public bool IsCommand { get; init; }
 }

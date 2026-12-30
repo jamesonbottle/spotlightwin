@@ -6,7 +6,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ## Rules
 
 ### Scope
-- In: installed apps; files/folders on local NTFS; open; one top-center window; tray; right-click menu (start at sign-in, apps only; native menu; opens downward, clear of the pointer); MSI
+- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, apps only; result: run as administrator; native menu; opens downward, clear of the pointer); MSI
 - Out: web, network drives, cloud, telemetry, content search, calculator, conversions, dictionary, clipboard history, plugins, settings UI, custom themes, previews, auto-update, service, driver
 - Out (verification): 150%/200% scale, high contrast
 - Scheduled tasks: indexer task only
@@ -103,6 +103,9 @@ Flow: hotkey → type → Enter. Apps rank above files.
 
 ### Ranking (§7)
 - AppsFolder refresh on show if older than 60 s
+- Empty query: AppsFolder apps only, A–Z, letter headers for used letters; `#` (all other names) on top; accented letter = base letter
+- `>` prefix: the rest is run as typed (quotes around a program with spaces, variables expanded, start in the user folder); no other results; not recorded in history
+- Indexer: non-empty query only
 - `OrdinalIgnoreCase`, `Span` search; path match only if query has `\`
 - Query: outer and repeated spaces dropped (`d ` = `d`, no new search); spaces in a name query mean all words, any order; in order, a space stands for any run of `` ._-+,()[]``; path queries are literal
 - Sort: category (app < loose program/launcher shortcut < folder < file) → noise → match (exact, prefix, word start/acronym, all words at word starts, substring, all words anywhere, subsequence [apps only, one word]) → frecency → name length → depth → path
@@ -111,9 +114,10 @@ Flow: hotkey → type → Enter. Apps rank above files.
 
 ### UI
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
-- 680 DIP wide; max 8 rows; full = 8+56+8×48+8 = 456; client area = window
+- 680 DIP wide; max 8 rows (longer app list scrolls; header 32); full = 8+56+8×48+8 = 456; client area = window
 - `DesktopAcrylicBackdrop`, system theme
-- Keys: Alt+Space toggle; Up/Down; Enter; Esc/focus loss hide + clear; Ctrl+Q quit both
+- Keys: Alt+Space toggle; Up/Down; Enter; Shift+Enter run first result as administrator; Esc/focus loss hide + clear; Ctrl+Q quit both
+- Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
 - Query row: magnifier in the shell icon column, beside the text; text aligned with titles
 - No clear button, type label, thumbnails, emoji, third-party fonts
@@ -127,14 +131,14 @@ Flow: hotkey → type → Enter. Apps rank above files.
 | Case | ms |
 |---|---|
 | Show / hide: fade | 130 / 86 |
-| First results, late files, new row, empty/error row: fade in | 130 |
-| Row move / removed | 108 / 86 |
+| Empty/error row: fade in | 130 |
 | Selection cross-fade | 80 |
 
 - Platform transitions first; decelerate in, accelerate out; no bounce, overshoot, scale, stagger, slide
+- Result list: no item animations (add, remove, reorder)
 - Diff by stable ID, never clear/refill; unchanged rows static
 - New keystroke retargets from current values; input never delayed
-- One resize per result set: grow before fade in, shrink after fade out
+- One resize per result set
 - System animations off: instant, static `...`; timers stop when hidden
 
 ### Performance
@@ -216,16 +220,17 @@ tests/
 - ~~Animations look too abrupt.~~
 - ~~Remove hotkey keybind field from context menu and its functionality and change context menu to flow down below instead of up and make it slimmer.~~
 - ~~make it strip out pdb and other not needed files publish debug off release stripped builds only~~
-- Command mode: `>` query prefix runs the remainder as a command (`>cmd`)
-- Shift+Enter: run first result as administrator
-- Result row right-click menu: "Run as administrator", `GlyphAdmin` icon, same action; style as the query box settings menu
-- Result list: remove item animations (add, remove, reorder)
-- Empty query: apps only, A–Z, letter headers for populated letters only; `#` group (all other names) on top
-- Indexer results: non-empty query only
+- ~~Command mode: `>` query prefix runs the remainder as a command (`>cmd`)~~
+- ~~Shift+Enter: run first result as administrator~~
+- ~~Result row right-click menu: "Run as administrator", `GlyphAdmin` icon, same action; style as the query box settings menu~~
+- ~~Result list: remove item animations (add, remove, reorder)~~
+- ~~Empty query: apps only, A–Z, letter headers for populated letters only; `#` group (all other names) on top~~
+- ~~Indexer results: non-empty query only~~
 
 ## Open
 - The 30 ms keystroke target is missed (it's still listed as a target).
 - Alignment at 100% scale is unchecked.
 - The elevation part of the Native AOT gate is unverified.
-- The idle exit, theme icons, right-click menu and indexing dots have no UI test.
+- The idle exit, theme icons, right-click menu items and indexing dots have no UI test.
+- Run as administrator with a real UAC prompt, and for Store apps, is unverified.
 - The single-source-of-values rule hasn't been audited.

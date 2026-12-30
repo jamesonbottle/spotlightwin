@@ -7,6 +7,9 @@ public sealed class FileTypeOptions
 
     public IReadOnlyList<string> ShortcutExtensions { get; set; } = [".lnk", ".url", ".appref-ms"];
 
+    /// <summary>Files Windows can run as administrator.</summary>
+    public IReadOnlyList<string> ElevatableExtensions { get; set; } = [".exe", ".bat", ".cmd", ".lnk", ".msc"];
+
     /// <summary>Glyph resource key to the extensions shown with it.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> GlyphsByExtension { get; set; } =
         new Dictionary<string, IReadOnlyList<string>>
@@ -21,6 +24,8 @@ public sealed class FileTypeOptions
     public bool IsExecutable(ReadOnlySpan<char> name) => HasExtension(name, ExecutableExtensions);
 
     public bool IsShortcut(ReadOnlySpan<char> name) => HasExtension(name, ShortcutExtensions);
+
+    public bool IsElevatable(ReadOnlySpan<char> name) => HasExtension(name, ElevatableExtensions);
 
     private static bool HasExtension(ReadOnlySpan<char> name, IReadOnlyList<string> extensions)
     {

@@ -7,6 +7,16 @@ namespace Spotlight.App.ViewModels;
 
 internal sealed class ResultRowFactory(CategoryCatalog categories, UiOptions options)
 {
+    /// <summary>The letter above a group of apps.</summary>
+    public static ResultRow Header(char letter)
+    {
+        var item = new SearchItem($"header:{letter}", letter.ToString(), Category.App);
+        return new ResultRow(Unranked(item), string.Empty, string.Empty) { IsHeader = true };
+    }
+
+    /// <summary>A row that no query ranked: a listed app or a typed command.</summary>
+    public ResultRow Create(SearchItem item) => Create(Unranked(item));
+
     public ResultRow Create(SearchResult result)
     {
         var item = result.Item;
@@ -22,4 +32,6 @@ internal sealed class ResultRowFactory(CategoryCatalog categories, UiOptions opt
             PathText.TrimMiddle(folder, options.MaxSubtitleLength),
             (string)Application.Current.Resources[categories.GlyphKeyFor(item)]);
     }
+
+    private static SearchResult Unranked(SearchItem item) => new(item, MatchKind.None, IsNoisy: false, Frecency: 0);
 }

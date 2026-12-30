@@ -10,6 +10,11 @@ public sealed partial class ResultRow(
 {
     public SearchResult Result { get; } = result;
 
+    /// <summary>A letter above its apps: shown, never selected or opened.</summary>
+    public bool IsHeader { get; init; }
+
+    public bool IsEntry => !IsHeader;
+
     public string Title => Result.Item.Name;
 
     public string Subtitle { get; } = subtitle;
@@ -26,7 +31,8 @@ public sealed partial class ResultRow(
 
     internal async Task LoadIconAsync(ShellIcons icons)
     {
-        if (Icon is null && !Result.Item.IsNotice)
+        // Asked again each time: the cache answers at once, and the scale may have changed.
+        if (IsEntry && !Result.Item.IsNotice && !Result.Item.IsCommand)
         {
             Icon = await icons.GetAsync(Result.Item);
         }

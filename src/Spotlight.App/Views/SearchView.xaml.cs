@@ -4,8 +4,10 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Spotlight.App.Styles;
 using Spotlight.App.ViewModels;
+using Spotlight.Core;
 using Spotlight.Core.Matching;
 using Windows.Foundation;
 using Windows.System;
@@ -15,6 +17,8 @@ namespace Spotlight.App.Views;
 
 public sealed partial class SearchView : UserControl
 {
+    private ResultRow? _menuRow;
+
     public SearchView(SearchViewModel viewModel, SettingsViewModel settings)
     {
         ViewModel = viewModel;
@@ -31,7 +35,8 @@ public sealed partial class SearchView : UserControl
         ViewModel.PropertyChanged += OnViewModelChanged;
         // Focus asked for before the first layout is lost.
         Loaded += (_, _) => FocusQuery();
-        ResultList.ContainerContentChanging += (_, args) => Motion.AnimateRow(args.ItemContainer);
+        ResultList.ContainerContentChanging += OnContainerContentChanging;
+        ViewModel.LayoutChanged += (_, _) => ShowSelection();
     }
 
     public event EventHandler? QuitRequested;
@@ -47,15 +52,36 @@ public sealed partial class SearchView : UserControl
 
     public void FocusQuery() => QueryBox.Focus(FocusState.Programmatic);
 
-    public void Clear() => QueryBox.Text = string.Empty;
+    public void Clear()
+    {
+        QueryBox.Text = string.Empty;
+        // With nothing typed there is no change to react to.
+        ViewModel.Reload();
+    }
+
+    /// <summary>Brings the list up to date as the window is shown.</summary>
+    public void Reveal()
+    {
+        ViewModel.Reload();
+        ShowSelection();
+        // Rows kept from the last time may now be on a monitor of another scale.
+        foreach (var row in ViewModel.Rows.Where(row => ResultList.ContainerFromItem(row) is not null))
+        {
+            _ = ViewModel.LoadIconAsync(row);
+        }
+    }
 
     // A space typed at the end leaves the query as it was, so nothing is searched again.
-    private void OnTextChanged(object sender, TextChangedEventArgs e) =>
-        ViewModel.Query = Matcher.Normalize(QueryBox.Text);
+    private void OnTextChanged(object sender, TextChangedEventArgs e)
+    {
+        // Spaces inside a command are part of it.
+        var text = QueryBox.Text;
+        ViewModel.Query = CommandLine.IsCommand(text) ? text.Trim() : Matcher.Normalize(text);
+    }
 
     private async void OnPreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        var command = KeyMap.Find(e.Key, IsDown(VirtualKey.Control));
+        var command = KeyMap.Find(e.Key, IsDown(VirtualKey.Control), IsDown(VirtualKey.Shift));
         e.Handled = command != SearchCommand.None;
         switch (command)
         {
@@ -67,6 +93,9 @@ public sealed partial class SearchView : UserControl
                 break;
             case SearchCommand.Open:
                 await ViewModel.OpenAsync();
+                break;
+            case SearchCommand.RunAsAdmin:
+                await ViewModel.RunFirstAsAdminAsync();
                 break;
             case SearchCommand.Hide:
                 HideRequested?.Invoke(this, EventArgs.Empty);
@@ -82,6 +111,19 @@ public sealed partial class SearchView : UserControl
     private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args)
     {
         args.Handled = true;
+        var menu = SettingsMenu;
+        if (RowAt(args.OriginalSource as DependencyObject) is { } row)
+        {
+            // A result has its own menu, and none when there is nothing to offer.
+            if (!ViewModel.CanRunAsAdmin(row))
+            {
+                return;
+            }
+
+            _menuRow = row;
+            menu = RowMenu;
+        }
+
         var options = new FlyoutShowOptions { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft };
         // No position when asked from the keyboard.
         if (args.TryGetPosition(Surface, out var point))
@@ -92,7 +134,7 @@ public sealed partial class SearchView : UserControl
                 point.X - clearance, point.Y - clearance, 2 * clearance, 2 * clearance);
         }
 
-        SettingsMenu.ShowAt(Surface, options);
+        menu.ShowAt(Surface, options);
     }
 
     private void OnMenuOpening(object? sender, object e)
@@ -100,6 +142,8 @@ public sealed partial class SearchView : UserControl
         MenuChanged?.Invoke(this, true);
         Settings.Refresh();
     }
+
+    private void OnRowMenuOpening(object? sender, object e) => MenuChanged?.Invoke(this, true);
 
     private void OnMenuClosed(object? sender, object e)
     {
@@ -112,6 +156,55 @@ public sealed partial class SearchView : UserControl
     private async void OnAppsOnlyClicked(object sender, RoutedEventArgs e) =>
         await Settings.SetAppsOnlyAsync(AppsOnlyItem.IsChecked);
 
+    private async void OnRunAsAdminClicked(object sender, RoutedEventArgs e)
+    {
+        if (_menuRow is { } row)
+        {
+            await ViewModel.RunAsAdminAsync(row);
+        }
+    }
+
+    private ResultRow? RowAt(DependencyObject? element)
+    {
+        while (element is not null and not ListViewItem)
+        {
+            element = VisualTreeHelper.GetParent(element);
+        }
+
+        return element is null ? null : ResultList.ItemFromContainer(element) as ResultRow;
+    }
+
+    private void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (args.InRecycleQueue || args.Item is not ResultRow row)
+        {
+            return;
+        }
+
+        args.ItemContainer.MinHeight = (double)Application.Current.Resources[
+            row.IsHeader ? "HeaderRowHeight" : "ResultRowHeight"];
+        args.ItemContainer.IsHitTestVisible = row.IsEntry;
+        _ = ViewModel.LoadIconAsync(row);
+    }
+
+    private void ShowSelection()
+    {
+        var index = ViewModel.SelectedIndex;
+        ResultList.SelectedIndex = index;
+        if (index < 0 || index >= ViewModel.Rows.Count)
+        {
+            return;
+        }
+
+        // The letter comes into view with the first app under it.
+        if (index > 0 && ViewModel.Rows[index - 1].IsHeader)
+        {
+            ResultList.ScrollIntoView(ViewModel.Rows[index - 1]);
+        }
+
+        ResultList.ScrollIntoView(ViewModel.Rows[index]);
+    }
+
     private static bool IsDown(VirtualKey key) =>
         InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
 
@@ -123,7 +216,7 @@ public sealed partial class SearchView : UserControl
         switch (e.PropertyName)
         {
             case nameof(SearchViewModel.SelectedIndex):
-                ResultList.SelectedIndex = ViewModel.SelectedIndex;
+                ShowSelection();
                 break;
             case nameof(SearchViewModel.Message):
                 var wasHidden = MessageRow.Visibility == Visibility.Collapsed;

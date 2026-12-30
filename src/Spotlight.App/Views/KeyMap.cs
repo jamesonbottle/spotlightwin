@@ -8,6 +8,7 @@ internal enum SearchCommand
     SelectPrevious,
     SelectNext,
     Open,
+    RunAsAdmin,
     Hide,
     Quit,
 }
@@ -15,15 +16,16 @@ internal enum SearchCommand
 /// <summary>The one table of keys inside the window.</summary>
 internal static class KeyMap
 {
-    private static readonly Dictionary<(VirtualKey Key, bool Control), SearchCommand> Commands = new()
+    private static readonly Dictionary<(VirtualKey Key, bool Control, bool Shift), SearchCommand> Commands = new()
     {
-        [(VirtualKey.Up, false)] = SearchCommand.SelectPrevious,
-        [(VirtualKey.Down, false)] = SearchCommand.SelectNext,
-        [(VirtualKey.Enter, false)] = SearchCommand.Open,
-        [(VirtualKey.Escape, false)] = SearchCommand.Hide,
-        [(VirtualKey.Q, true)] = SearchCommand.Quit,
+        [(VirtualKey.Up, false, false)] = SearchCommand.SelectPrevious,
+        [(VirtualKey.Down, false, false)] = SearchCommand.SelectNext,
+        [(VirtualKey.Enter, false, false)] = SearchCommand.Open,
+        [(VirtualKey.Enter, false, true)] = SearchCommand.RunAsAdmin,
+        [(VirtualKey.Escape, false, false)] = SearchCommand.Hide,
+        [(VirtualKey.Q, true, false)] = SearchCommand.Quit,
     };
 
-    public static SearchCommand Find(VirtualKey key, bool control) =>
-        Commands.GetValueOrDefault((key, control), SearchCommand.None);
+    public static SearchCommand Find(VirtualKey key, bool control, bool shift) =>
+        Commands.GetValueOrDefault((key, control, shift), SearchCommand.None);
 }
