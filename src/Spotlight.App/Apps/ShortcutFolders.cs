@@ -44,7 +44,7 @@ internal static class ShortcutFolders
             }
         }
 
-        return [.. found.Values];
+        return new List<SearchItem>(found.Values);
     }
 
     private static bool IsListed(string path, string name, ShortcutOptions options)
