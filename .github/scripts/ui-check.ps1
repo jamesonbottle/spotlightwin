@@ -205,6 +205,22 @@ foreach ($mode in 'light', 'dark') {
             Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "$mode $($run.What)"
             Check (Wait-Until { -not (Visible) }) "$mode window hides after $($run.Text)"
         }
+        # The first item of a result's menu runs it; in the settings menu nothing would start.
+        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+        Start-Sleep -Seconds 1
+        Keys '% '
+        Check (Wait-Until { Visible }) "$mode window shows for the row menu"
+        Keys 'notepad'
+        Start-Sleep -Seconds 2
+        $null = [Ui.User32]::GetWindowRect((Window), [ref]$box)
+        $null = [Ui.User32]::SetCursorPos($box.Left + 200, $box.Top + 88)
+        [Ui.User32]::mouse_event(0x8, 0, 0, 0, [UIntPtr]::Zero)
+        [Ui.User32]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero)
+        Start-Sleep -Seconds 2
+        Shot "$mode-admin-menu"
+        Keys '{DOWN}{ENTER}'
+        Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "$mode the row menu runs the result"
+        Check (Wait-Until { -not (Visible) }) "$mode window hides after the row menu"
         Keys '% '
         Check (Wait-Until { Visible }) "$mode Alt+Space shows again"
         Check ((Indexers) -eq 1) "$mode indexer runs"

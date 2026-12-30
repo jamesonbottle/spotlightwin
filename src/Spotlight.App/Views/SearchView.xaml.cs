@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Spotlight.App.Styles;
 using Spotlight.App.ViewModels;
 using Spotlight.Core;
@@ -112,7 +111,7 @@ public sealed partial class SearchView : UserControl
     {
         args.Handled = true;
         var menu = SettingsMenu;
-        if (RowAt(args.OriginalSource as DependencyObject) is { } row)
+        if (RowUnder(args) is { } row)
         {
             // A result has its own menu, and none when there is nothing to offer.
             if (!ViewModel.CanRunAsAdmin(row))
@@ -164,15 +163,18 @@ public sealed partial class SearchView : UserControl
         }
     }
 
-    private ResultRow? RowAt(DependencyObject? element)
-    {
-        while (element is not null and not ListViewItem)
-        {
-            element = VisualTreeHelper.GetParent(element);
-        }
+    // Found by position: the event's source did not lead back to the row under the pointer.
+    private ResultRow? RowUnder(ContextRequestedEventArgs args) =>
+        // Rows scrolled out of the list are still laid out, behind the query row.
+        IsOver(args, ResultList)
+            ? ViewModel.Rows.FirstOrDefault(row =>
+                ResultList.ContainerFromItem(row) is FrameworkElement container && IsOver(args, container))
+            : null;
 
-        return element is null ? null : ResultList.ItemFromContainer(element) as ResultRow;
-    }
+    private static bool IsOver(ContextRequestedEventArgs args, FrameworkElement element) =>
+        args.TryGetPosition(element, out var point)
+        && point.X >= 0 && point.X < element.ActualWidth
+        && point.Y >= 0 && point.Y < element.ActualHeight;
 
     private void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
