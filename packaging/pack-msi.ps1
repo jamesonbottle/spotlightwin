@@ -191,7 +191,11 @@ $project = Block '"DeployProject"' (@(
 ) + (Block '"Hierarchy"' @()) + (Block '"Configurations"' $configuration) + (Block '"Deployable"' $deployable))
 
 function Invoke-Com($object, [string]$kind, [string]$name, [object[]]$arguments) {
-    $object.GetType().InvokeMember($name, $kind, $null, $object, $arguments)
+    # PowerShell wraps values that come out of a pipeline; the installer rejects the wrapper as a
+    # type mismatch.
+    $plain = [object[]]::new($arguments.Count)
+    for ($at = 0; $at -lt $plain.Count; $at++) { $plain[$at] = $arguments[$at].psobject.BaseObject }
+    $object.GetType().InvokeMember($name, $kind, $null, $object, $plain)
 }
 
 # The rows of a query, each as the strings of its columns.
