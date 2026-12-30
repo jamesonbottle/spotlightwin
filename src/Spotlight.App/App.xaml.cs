@@ -30,22 +30,32 @@ public partial class App : Application, IDisposable
         services.GetRequiredService<FrecencyStore>().Load();
         var apps = services.GetRequiredService<AppSearchSource>();
         apps.RefreshIfStale();
+        var shortcuts = services.GetRequiredService<ShortcutSearchSource>();
+        shortcuts.RefreshIfStale();
 
         var window = services.GetRequiredService<MainWindow>();
         var index = services.GetRequiredService<IndexerConnection>();
         index.ElevationChanged += (_, _) => window.HoldOpen(index.IsElevating);
 
+        var settings = services.GetRequiredService<UserSettings>();
+        settings.AppsOnlyChanged += (_, _) =>
+        {
+            shortcuts.RefreshIfStale();
+            index.Stop();
+        };
+
         // The indexer is not started here: the first file search does that.
         void Show(Action show)
         {
             apps.RefreshIfStale();
+            shortcuts.RefreshIfStale();
             show();
         }
 
         _hotkey = new GlobalHotkey(
             window.Handle,
             services.GetRequiredService<HotkeyOptions>(),
-            services.GetRequiredService<UserSettings>().LoadHotkey());
+            settings.LoadHotkey());
         _hotkey.Pressed += (_, _) => Show(window.Toggle);
         services.GetRequiredService<SettingsViewModel>().Attach(_hotkey);
         services.GetRequiredService<SearchView>().QuitRequested += (_, _) => Quit(window);

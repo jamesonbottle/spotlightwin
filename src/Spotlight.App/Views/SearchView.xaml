@@ -41,6 +41,11 @@
                         x:Uid="StartupSwitch"
                         IsOn="{x:Bind Settings.StartsAtSignIn, Mode=OneWay}"
                         Toggled="OnStartupToggled" />
+                    <ToggleSwitch
+                        x:Name="AppsOnlySwitch"
+                        x:Uid="AppsOnlySwitch"
+                        IsOn="{x:Bind Settings.AppsOnly, Mode=OneWay}"
+                        Toggled="OnAppsOnlyToggled" />
                     <TextBlock x:Uid="HotkeyLabel" />
                     <Button
                         x:Name="HotkeyButton"

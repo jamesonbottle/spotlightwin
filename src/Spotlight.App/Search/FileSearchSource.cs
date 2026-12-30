@@ -1,4 +1,5 @@
 using Microsoft.Windows.ApplicationModel.Resources;
+using Spotlight.App.Settings;
 using Spotlight.Contracts;
 using Spotlight.Core.Abstractions;
 using Spotlight.Core.Models;
@@ -9,7 +10,11 @@ namespace Spotlight.App.Search;
 
 /// <summary>Files and folders from the indexer, re-ranked with launch history.</summary>
 internal sealed class FileSearchSource(
-    IndexerConnection connection, Frecency frecency, SearchOptions options, TimeProvider time) : ISearchSource
+    IndexerConnection connection,
+    UserSettings settings,
+    Frecency frecency,
+    SearchOptions options,
+    TimeProvider time) : ISearchSource
 {
     public const string RetryId = "notice:elevation";
 
@@ -19,6 +24,12 @@ internal sealed class FileSearchSource(
     public async ValueTask<IReadOnlyList<SearchResult>> SearchAsync(
         string query, int limit, CancellationToken cancellationToken)
     {
+        // The indexer is not even started while only apps are searched.
+        if (settings.AppsOnly)
+        {
+            return [];
+        }
+
         // A second attempt covers an indexer that left, idle, as this request was made.
         for (var attempt = 0; ; attempt++)
         {

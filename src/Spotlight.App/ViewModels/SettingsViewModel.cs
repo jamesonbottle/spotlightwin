@@ -6,7 +6,7 @@ using Spotlight.Core.Input;
 
 namespace Spotlight.App.ViewModels;
 
-/// <summary>The right-click menu: start at sign-in and the hotkey.</summary>
+/// <summary>The right-click menu: start at sign-in, apps only and the hotkey.</summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private const int EscapeKey = 0x1B;
@@ -19,6 +19,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool StartsAtSignIn { get; set; }
+
+    [ObservableProperty]
+    public partial bool AppsOnly { get; set; }
 
     [ObservableProperty]
     public partial string HotkeyText { get; set; } = string.Empty;
@@ -37,6 +40,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         Note = string.Empty;
         ShowCurrent();
+        AppsOnly = _settings.AppsOnly;
         StartsAtSignIn = await AutoStart.IsEnabledAsync();
     }
 
@@ -53,6 +57,24 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             StartsAtSignIn = actual;
             Note = _text.GetString("StartupBlocked");
+        }
+    }
+
+    public void SetAppsOnly(bool appsOnly)
+    {
+        if (appsOnly == AppsOnly)
+        {
+            return;
+        }
+
+        AppsOnly = appsOnly;
+        try
+        {
+            _settings.SetAppsOnly(appsOnly);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Note = _text.GetString("SettingsNotSaved");
         }
     }
 

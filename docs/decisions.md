@@ -142,3 +142,10 @@
   released form has a task until the owner picks another target.
 - **Open:** CI runs with UAC off, and runs no unpackaged copy under Program Files, so the task path
   is unverified.
+
+## Apps only (2026-12-30)
+
+- **Shortcut folders:** read by the app with BCL enumeration; Quick Launch, which has no BCL name,
+  through `SHGetKnownFolderPath`. Its subfolders hold the taskbar pins.
+- **Duplicates:** one entry per file name without extension, the Start menu first.
+- **Setting:** a marker file beside the hotkey in local app data.

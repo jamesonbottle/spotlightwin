@@ -46,12 +46,14 @@ internal static partial class Composition
         var ui = new UiOptions();
         var hotkeys = new HotkeyOptions();
         var indexer = new IndexerOptions();
+        var shortcuts = new ShortcutOptions();
         Bind(builder.Configuration, "Search", section => section.Bind(search), invalid);
         Bind(builder.Configuration, "Ranking", section => section.Bind(ranking), invalid);
         Bind(builder.Configuration, "Noise", section => section.Bind(noise), invalid);
         Bind(builder.Configuration, "FileTypes", section => section.Bind(fileTypes), invalid);
         Bind(builder.Configuration, "Ui", section => section.Bind(ui), invalid);
         Bind(builder.Configuration, "Hotkeys", section => section.Bind(hotkeys), invalid);
+        Bind(builder.Configuration, "Shortcuts", section => section.Bind(shortcuts), invalid);
         Bind(builder.Configuration, "Indexer", section => section.Bind(indexer), invalid);
 
         var services = builder.Services;
@@ -73,9 +75,16 @@ internal static partial class Composition
         services.AddSingleton(provider => new FrecencyStore(provider.GetRequiredService<Frecency>()));
         services.AddSingleton(provider => new AppSearchSource(
             provider.GetRequiredService<Ranker>(), ui, TimeProvider.System));
+        services.AddSingleton(provider => new ShortcutSearchSource(
+            provider.GetRequiredService<Ranker>(),
+            provider.GetRequiredService<UserSettings>(),
+            shortcuts,
+            ui,
+            TimeProvider.System));
         services.AddSingleton(_ => new IndexerConnection(indexer));
         services.AddSingleton(provider => new FileSearchSource(
             provider.GetRequiredService<IndexerConnection>(),
+            provider.GetRequiredService<UserSettings>(),
             provider.GetRequiredService<Frecency>(),
             search,
             TimeProvider.System));
@@ -93,6 +102,7 @@ internal static partial class Composition
             new ISearchSource[]
             {
                 provider.GetRequiredService<AppSearchSource>(),
+                provider.GetRequiredService<ShortcutSearchSource>(),
                 provider.GetRequiredService<FileSearchSource>(),
             },
             provider.GetServices<IResultAction>().ToArray(),

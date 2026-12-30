@@ -59,6 +59,13 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
         IsIndexing = false;
     }
 
+    /// <summary>Lets the indexer go, which makes it exit, and has the query run again.</summary>
+    public void Stop()
+    {
+        Reset();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Forgets a broken pipe, so that the user can retry.</summary>
     public void Lose()
     {
@@ -187,6 +194,12 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
         }
         catch (Exception exception) when (IsPipeFailure(exception))
         {
+            // A pipe closed on purpose is not a lost indexer.
+            if (Service != service)
+            {
+                return;
+            }
+
             Lose();
         }
 

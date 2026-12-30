@@ -196,4 +196,34 @@ foreach ($mode in 'light', 'dark') {
     }
 }
 
+# Only apps: no indexer, and shortcuts are found without it. An installed package keeps its own
+# local data, so this runs against the plain build.
+if (-not $installed) {
+    $setting = Join-Path $env:LOCALAPPDATA 'Spotlight\apps-only'
+    New-Item -ItemType Directory -Force (Split-Path $setting) | Out-Null
+    New-Item -ItemType File -Force $setting | Out-Null
+    $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'spotlightshortcut.lnk'
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
+    $link.TargetPath = Join-Path $env:SystemRoot 'System32\notepad.exe'
+    $link.Save()
+    $process = Start-App
+    try {
+        Check (Wait-Until { Visible }) "apps only window appears"
+        Start-Sleep -Seconds 3
+        Keys '% '
+        if (-not (Visible)) { Keys '% ' }
+        Keys 'spotlightshortcut'
+        Start-Sleep -Seconds 2
+        Shot 'apps-only'
+        Check ((Indexers) -eq 0) "apps only starts no indexer"
+        Keys '{ENTER}'
+        Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "apps only opens a desktop shortcut"
+        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+    }
+    finally {
+        if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+        Remove-Item $setting, $shortcut -Force -ErrorAction SilentlyContinue
+    }
+}
+
 if ($failures) { Write-Host "UI check failed: $($failures -join '; ')"; exit 1 }

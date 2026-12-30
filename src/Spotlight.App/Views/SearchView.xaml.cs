@@ -84,6 +84,8 @@ public sealed partial class SearchView : UserControl
     private async void OnStartupToggled(object sender, RoutedEventArgs e) =>
         await Settings.SetStartsAtSignInAsync(StartupSwitch.IsOn);
 
+    private void OnAppsOnlyToggled(object sender, RoutedEventArgs e) => Settings.SetAppsOnly(AppsOnlySwitch.IsOn);
+
     private void OnHotkeyClick(object sender, RoutedEventArgs e) => Settings.BeginRecording();
 
     private void OnHotkeyKeyDown(object sender, KeyRoutedEventArgs e)
