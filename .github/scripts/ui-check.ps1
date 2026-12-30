@@ -126,9 +126,8 @@ foreach ($mode in 'light', 'dark') {
         }
         # What the shell sends for a left click: WM_APP + 1 carrying NIN_SELECT.
         $null = [Ui.User32]::PostMessage((Window), 0x8001, [IntPtr]::Zero, [IntPtr]0x400)
-        Check (Wait-Until { Visible }) "$mode a tray click opens"
-        Keys '{ESC}'
-        Check (Wait-Until { -not (Visible) }) "$mode Esc hides after a tray click"
+        Start-Sleep -Seconds 1
+        Check (-not (Visible)) "$mode a tray left click does nothing"
         # A right click: the same message carrying WM_CONTEXTMENU and the pointer position.
         $at = [IntPtr](200 -bor (200 -shl 16))
         $null = [Ui.User32]::PostMessage((Window), 0x8001, $at, [IntPtr]0x7B)

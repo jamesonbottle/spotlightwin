@@ -56,7 +56,6 @@ public partial class App : Application, IDisposable
         services.GetRequiredService<SearchView>().QuitRequested += (_, _) => Quit(window);
 
         _tray = new TrayIcon(window.Handle);
-        _tray.OpenRequested += (_, _) => Show(window.Summon);
         _tray.QuitRequested += (_, _) => Quit(window);
 
         // Started at sign-in: stay out of the way.

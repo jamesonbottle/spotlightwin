@@ -8,7 +8,7 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Spotlight.App.Tray;
 
-/// <summary>The notification area icon: a click opens, the menu quits.</summary>
+/// <summary>The notification area icon: a right click offers Quit; a left click does nothing.</summary>
 internal sealed class TrayIcon : IDisposable
 {
     private const uint IconId = 1;
@@ -34,8 +34,6 @@ internal sealed class TrayIcon : IDisposable
         PInvoke.SetWindowSubclass(window, &Procedure, SubclassId, (nuint)GCHandle.ToIntPtr(_self));
         Add();
     }
-
-    public event EventHandler? OpenRequested;
 
     public event EventHandler? QuitRequested;
 
@@ -114,11 +112,7 @@ internal sealed class TrayIcon : IDisposable
     private void OnCallback(WPARAM position, LPARAM notification)
     {
         var code = (uint)(notification.Value & 0xFFFF);
-        if (code == PInvoke.NIN_SELECT || code == (PInvoke.NIN_SELECT | PInvoke.NINF_KEY))
-        {
-            OpenRequested?.Invoke(this, EventArgs.Empty);
-        }
-        else if (code == PInvoke.WM_CONTEXTMENU)
+        if (code == PInvoke.WM_CONTEXTMENU)
         {
             // Signed: monitors left of or above the primary one have negative coordinates.
             ShowMenu((short)(position.Value & 0xFFFF), (short)((position.Value >> 16) & 0xFFFF));

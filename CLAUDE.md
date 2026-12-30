@@ -114,7 +114,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
 - No clear button, type label, thumbnails, emoji, third-party fonts
 - Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme; program file and shortcut white with black outline, 16–256 px
-- Tray: only quit.
+- Tray: right-click menu with Quit only (plain Win32 menu); left click does nothing
 - Grid 4 DIP; padding 8; query row 56; result row 48; row padding 12; columns 32; glyph/icon 20; gap 12
 - Long name: end trim; long path: middle trim; `UseLayoutRounding`; selection/scrollbar never shift content
 - Progress: indexing only, "Indexing" + text dots, 400 ms (`""` `.` `..` `...`, then third blinks); no rings, bars, spinners, shimmer
