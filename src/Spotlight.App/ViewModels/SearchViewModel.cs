@@ -141,6 +141,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Runs what is typed again, after a change to what is listed.</summary>
+    public void Refresh() => _ = _latest = RunAsync(Query, refresh: false);
+
     // Rows left from an earlier query must not be what a key opens.
     private async Task<bool> SettleAsync()
     {

@@ -46,6 +46,11 @@
                     x:Uid="AppsOnlyItem"
                     IsChecked="{x:Bind Settings.AppsOnly, Mode=OneWay}"
                     Click="OnAppsOnlyClicked" />
+                <ToggleMenuFlyoutItem
+                    x:Name="UserAppsOnlyItem"
+                    x:Uid="UserAppsOnlyItem"
+                    IsChecked="{x:Bind Settings.UserAppsOnly, Mode=OneWay}"
+                    Click="OnUserAppsOnlyClicked" />
                 <MenuFlyoutItem
                     IsEnabled="False"
                     Text="{x:Bind Settings.Note, Mode=OneWay}"

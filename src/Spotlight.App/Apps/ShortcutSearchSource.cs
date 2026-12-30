@@ -14,9 +14,12 @@ internal sealed class ShortcutSearchSource(
 {
     private readonly CachedItems _items = new(() => ShortcutFolders.Read(shortcuts), options.AppRefreshAge, time);
 
+    // With only user apps shown, the app source already lists these folders.
+    private bool Applies => settings.AppsOnly && !settings.UserAppsOnly;
+
     public void RefreshIfStale()
     {
-        if (settings.AppsOnly)
+        if (Applies)
         {
             _items.RefreshIfStale();
         }
@@ -24,7 +27,7 @@ internal sealed class ShortcutSearchSource(
 
     public async ValueTask<IReadOnlyList<SearchResult>> SearchAsync(
         string query, int limit, CancellationToken cancellationToken) =>
-        settings.AppsOnly
+        Applies
             ? ranker.Rank(await _items.GetAsync(cancellationToken), query, limit, time.GetUtcNow())
             : [];
 }

@@ -25,13 +25,30 @@ internal sealed partial class UserSettings : IDisposable
 
     public event EventHandler? AppsOnlyChanged;
 
+    public event EventHandler? UserAppsOnlyChanged;
+
     public bool AppsOnly => _settings.AppsOnly;
 
+    public bool UserAppsOnly => _settings.UserAppsOnly;
+
     /// <summary>Takes effect at once, even when it cannot be saved.</summary>
-    public async Task SetAppsOnlyAsync(bool appsOnly, CancellationToken cancellationToken)
+    public Task SetAppsOnlyAsync(bool appsOnly, CancellationToken cancellationToken)
     {
         _settings.AppsOnly = appsOnly;
         AppsOnlyChanged?.Invoke(this, EventArgs.Empty);
+        return SaveAsync(cancellationToken);
+    }
+
+    /// <inheritdoc cref="SetAppsOnlyAsync"/>
+    public Task SetUserAppsOnlyAsync(bool userAppsOnly, CancellationToken cancellationToken)
+    {
+        _settings.UserAppsOnly = userAppsOnly;
+        UserAppsOnlyChanged?.Invoke(this, EventArgs.Empty);
+        return SaveAsync(cancellationToken);
+    }
+
+    private async Task SaveAsync(CancellationToken cancellationToken)
+    {
         await _saving.WaitAsync(cancellationToken);
         try
         {

@@ -10,18 +10,33 @@ namespace Spotlight.App.Apps;
 /// <summary>Taskbar pins, Start menu, desktop and Quick Launch entries.</summary>
 internal static class ShortcutFolders
 {
-    public static IReadOnlyList<SearchItem> Read(ShortcutOptions options)
-    {
-        (string Path, bool Deep)[] folders =
-        [
-            (Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), true),
-            (Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), true),
-            (Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), false),
-            (Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), false),
-            // Taskbar pins are kept below it.
-            (QuickLaunch(), true),
-        ];
+    private const string PinsFolder = "User Pinned";
+    private const string TaskbarFolder = "TaskBar";
 
+    /// <summary>Program shortcuts listed beside the installed apps while only apps are searched.</summary>
+    public static IReadOnlyList<SearchItem> Read(ShortcutOptions options) =>
+        // Taskbar pins are kept below Quick Launch.
+        Read(options, [.. StartAndDesktop(), (QuickLaunch(), true)]);
+
+    /// <summary>What the user keeps at hand, listed as the apps themselves.</summary>
+    public static IReadOnlyList<SearchItem> ReadUserApps(ShortcutOptions options)
+    {
+        var pins = Path.Combine(QuickLaunch(), PinsFolder, TaskbarFolder);
+        return Read(options, [.. StartAndDesktop(), (pins, false)])
+            .Select(item => ProgramShortcuts.AsApp(item.Path))
+            .ToList();
+    }
+
+    private static (string Path, bool Deep)[] StartAndDesktop() =>
+    [
+        (Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), true),
+        (Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), true),
+        (Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), false),
+        (Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), false),
+    ];
+
+    private static List<SearchItem> Read(ShortcutOptions options, (string Path, bool Deep)[] folders)
+    {
         // The same program is often in several of these; the first one stands for all.
         var found = new Dictionary<string, SearchItem>(StringComparer.OrdinalIgnoreCase);
         foreach (var (folder, deep) in folders)

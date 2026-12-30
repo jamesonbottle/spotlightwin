@@ -280,6 +280,28 @@ foreach ($mode in 'light', 'dark') {
         Keys '{ENTER}'
         Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "apps only opens a desktop shortcut"
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+
+        # The third item of the query row's menu lists only pinned, desktop and Start menu apps.
+        Start-Sleep -Seconds 1
+        Keys '% '
+        Check (Wait-Until { Visible }) "window shows for user apps only"
+        $box = New-Object Ui.User32+Rect
+        $null = [Ui.User32]::GetWindowRect((Window), [ref]$box)
+        $null = [Ui.User32]::SetCursorPos($box.Left + 200, $box.Top + 36)
+        [Ui.User32]::mouse_event(0x8, 0, 0, 0, [UIntPtr]::Zero)
+        [Ui.User32]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero)
+        Start-Sleep -Seconds 2
+        Shot 'user-apps-menu'
+        Keys '{DOWN}{DOWN}{DOWN}{ENTER}'
+        Check (Wait-Until { (Test-Path $settings) -and (Get-Content $settings -Raw) -match '"userAppsOnly": true' }) "user apps only is saved"
+        Start-Sleep -Seconds 3
+        Shot 'user-apps-list'
+        Keys 'spotlightshortcut'
+        Start-Sleep -Seconds 2
+        Shot 'user-apps-search'
+        Keys '{ENTER}'
+        Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "user apps only opens a desktop shortcut"
+        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
     }
     finally {
         if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }

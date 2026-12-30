@@ -6,7 +6,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ## Rules
 
 ### Scope
-- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, apps only; result: run as administrator; native menu; opens downward, clear of the pointer); MSI
+- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, apps only, user apps only; result: run as administrator; native menu; opens downward, clear of the pointer); MSI
 - Out: web, network drives, cloud, telemetry, content search, calculator, conversions, dictionary, clipboard history, plugins, settings UI, custom themes, previews, auto-update, service, driver
 - Out (verification): 150%/200% scale, high contrast
 - Scheduled tasks: indexer task only
@@ -81,6 +81,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - No task (other paths): UAC per start
 - UAC declined (1223): apps work; row "File search needs admin. Enter to retry."
 - Launch: `IShellDispatch2.ShellExecute` (parent `explorer.exe`); no shell: `ShellExecuteEx`
+- User apps only (default off): apps come from taskbar pins, desktops and Start menu (user and all users) instead of AppsFolder; files unaffected
 - Apps only (default on): no indexer; AppsFolder, taskbar pins, Start menu, desktops, Quick Launch; `.exe .lnk .appref-ms`, launcher-scheme `.url`
 
 ### IPC and security
@@ -103,7 +104,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 
 ### Ranking (§7)
 - AppsFolder refresh on show if older than 60 s
-- Empty query: AppsFolder apps only, A–Z, letter headers for used letters; `#` (all other names) on top; accented letter = base letter
+- Empty query: apps only (AppsFolder, or user apps), A–Z, letter headers for used letters; `#` (all other names) on top; accented letter = base letter
 - `>` prefix: the rest is run as typed (quotes around a program with spaces, variables expanded, start in the user folder); no other results; not recorded in history
 - Indexer: non-empty query only
 - `OrdinalIgnoreCase`, `Span` search; path match only if query has `\`

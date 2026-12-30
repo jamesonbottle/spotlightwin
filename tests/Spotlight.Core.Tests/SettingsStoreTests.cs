@@ -26,6 +26,17 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.False(invalid);
     }
 
+    [Fact]
+    public async Task UserAppsOnlyIsOffUntilChosenAndIsKept()
+    {
+        var store = new SettingsStore(_folder);
+        Assert.False(store.Load(out _).UserAppsOnly);
+
+        await store.SaveAsync(new AppSettings { UserAppsOnly = true }, TestContext.Current.CancellationToken);
+
+        Assert.True(store.Load(out _).UserAppsOnly);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

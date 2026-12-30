@@ -15,6 +15,7 @@
   <data name="StartupItem.Text" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="AppsOnlyItem.Text" xml:space="preserve"><value>Apps only</value></data>
   <data name="RunAsAdminItem.Text" xml:space="preserve"><value>Run as administrator</value></data>
+  <data name="UserAppsOnlyItem.Text" xml:space="preserve"><value>User apps only</value></data>
   <data name="SettingsNotSaved" xml:space="preserve"><value>Could not save</value></data>
   <data name="TrayQuit" xml:space="preserve"><value>Quit</value></data>
 </root>

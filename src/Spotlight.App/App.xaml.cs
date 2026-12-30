@@ -43,6 +43,14 @@ public partial class App : Application, IDisposable
             index.Stop();
         };
 
+        var search = services.GetRequiredService<SearchViewModel>();
+        settings.UserAppsOnlyChanged += (_, _) =>
+        {
+            apps.RefreshIfStale();
+            shortcuts.RefreshIfStale();
+            search.Refresh();
+        };
+
         // The indexer is not started here: the first file search does that.
         void Show(Action show)
         {

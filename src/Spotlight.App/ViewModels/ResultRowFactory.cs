@@ -26,7 +26,8 @@ internal sealed class ResultRowFactory(CategoryCatalog categories, UiOptions opt
                 result, string.Empty, (string)Application.Current.Resources["GlyphAdmin"]);
         }
 
-        var folder = item.Path.Length == 0 ? string.Empty : Path.GetDirectoryName(item.Path) ?? string.Empty;
+        // An app is known by its name, wherever its shortcut is kept.
+        var folder = item.Path.Length == 0 || item.Category == Category.App ? string.Empty : Path.GetDirectoryName(item.Path) ?? string.Empty;
         return new ResultRow(
             result,
             PathText.TrimMiddle(folder, options.MaxSubtitleLength),

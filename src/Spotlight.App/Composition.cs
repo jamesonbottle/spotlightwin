@@ -74,7 +74,11 @@ internal static partial class Composition
             SortKey.CreateDefault()));
         services.AddSingleton(provider => new FrecencyStore(provider.GetRequiredService<Frecency>()));
         services.AddSingleton(provider => new AppSearchSource(
-            provider.GetRequiredService<Ranker>(), ui, TimeProvider.System));
+            provider.GetRequiredService<Ranker>(),
+            provider.GetRequiredService<UserSettings>(),
+            shortcuts,
+            ui,
+            TimeProvider.System));
         services.AddSingleton(provider => new ShortcutSearchSource(
             provider.GetRequiredService<Ranker>(),
             provider.GetRequiredService<UserSettings>(),

@@ -236,3 +236,11 @@
   grouping through `CollectionViewSource` was rejected: a second list source and item path beside the
   results, with more to keep trim-safe.
 - **No item animations (owner):** the implicit show, hide and move animations of rows were removed.
+
+## User apps only (2026-12-30)
+
+- **Folders (owner):** taskbar pins, desktops and both Start menu folders. Quick Launch outside the
+  pins is left out.
+- **As apps:** each entry is listed as an app under its file name, so ranking, the letter list and
+  the hiding of the same file from the file search work unchanged.
+- **Limit:** an app with no file in these folders, such as most Store apps, is not listed.

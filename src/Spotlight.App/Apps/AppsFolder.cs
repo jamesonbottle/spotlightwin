@@ -13,7 +13,7 @@ internal static class AppsFolder
 
     /// <summary>The name the shell knows an item by.</summary>
     public static string ParsingName(SearchItem item) =>
-        item.Category == Category.App ? Prefix + item.Id : item.Path;
+        item.Path.Length == 0 ? Prefix + item.Id : item.Path;
 
     public static unsafe IReadOnlyList<SearchItem> Read()
     {

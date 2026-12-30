@@ -155,6 +155,9 @@ public sealed partial class SearchView : UserControl
     private async void OnAppsOnlyClicked(object sender, RoutedEventArgs e) =>
         await Settings.SetAppsOnlyAsync(AppsOnlyItem.IsChecked);
 
+    private async void OnUserAppsOnlyClicked(object sender, RoutedEventArgs e) =>
+        await Settings.SetUserAppsOnlyAsync(UserAppsOnlyItem.IsChecked);
+
     private async void OnRunAsAdminClicked(object sender, RoutedEventArgs e)
     {
         if (_menuRow is { } row)
