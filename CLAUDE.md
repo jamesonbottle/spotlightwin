@@ -112,6 +112,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - `DesktopAcrylicBackdrop`, system theme
 - Keys: Alt+Space toggle; Up/Down; Enter; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
+- Query row: magnifier in the shell icon column, beside the text; text aligned with titles
 - No clear button, type label, thumbnails, emoji, third-party fonts
 - Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme; program file and shortcut white with black outline, 16–256 px
 - Tray: right-click menu with Quit only (plain Win32 menu); left click does nothing
@@ -205,9 +206,9 @@ tests/
 - ~~Add the missing black/white .ico files	Do first~~
 - ~~Icons legible on either theme at every size: tray and window switch black/white; program file, Start menu and installed-apps list use white with a black outline (Windows cannot switch a file icon by theme)~~
 - Fix shell icon fringing and aliasing; cause still to be confirmed - do third
-- WinUI 3 tray menu, Quit only Keeps Shell_NotifyIcon, no new package - check if done 
+- ~~Tray: plain menu, Quit only, left click does nothing; `Shell_NotifyIcon`, no new package~~
 - ~~Fix the tray "Open" step in ui-check.ps1~~
-- Move query text next to the magnifier icon - do second
+- ~~Put the magnifier next to the query text~~
 - ~~Sync CLAUDE.md with the dots and context menu~~
 - ~~Animations look too abrupt.~~
 - ~~Remove hotkey keybind field from context menu and its functionality and change context menu to flow down below instead of up and make it slimmer.~~

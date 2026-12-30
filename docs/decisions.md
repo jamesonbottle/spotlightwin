@@ -157,3 +157,8 @@
 - **Shell icons (custom code):** read at 48 px and area-averaged to the drawn size; colors are
   premultiplied when the shell returns them straight. WIC's scaler was rejected: more native surface
   and it does not detect straight alpha. Scaling in XAML was rejected: it jags large reductions.
+
+## Query row (2026-12-30)
+
+- **Owner:** the magnifier sits beside the query text, in the shell icon column; rows are unchanged.
+- **Tray (owner):** the Win32 menu stays; a WinUI menu would need a second window.

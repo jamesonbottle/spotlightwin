@@ -66,7 +66,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" MinWidth="{StaticResource RightColumnMinWidth}" />
             </Grid.ColumnDefinitions>
-            <FontIcon Glyph="{StaticResource GlyphSearch}" FontSize="{StaticResource GlyphSize}" />
+            <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphSearch}" FontSize="{StaticResource GlyphSize}" />
             <TextBox
                 x:Name="QueryBox"
                 x:Uid="QueryBox"
