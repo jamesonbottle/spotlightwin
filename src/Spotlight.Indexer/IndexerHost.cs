@@ -49,16 +49,17 @@ internal static partial class IndexerHost
                 new CategoryCatalog(fileTypes), new NoiseFilter(noise), SortKey.CreateDefault());
             var service = new IndexService(
                 Volumes.FindFixed(), search, SnapshotStore.CreateDefault(), index, stop.Cancel, TimeProvider.System);
-            await using var server = new PipeServer(
+            var server = new PipeServer(
                 Protocol.PipeName(user.Value), user, Path.Combine(AppContext.BaseDirectory, Protocol.AppFileName));
+            await using var disposal = server.ConfigureAwait(false);
 
             var indexing = service.RunAsync(stop.Token);
             var serving = server.ServeAsync(service, stop.Token);
             var idle = WaitUntilIdleAsync(service, index.IdleTimeout, stop.Token);
             // Serving ends when the app closes its end of the pipe.
-            await Task.WhenAny(serving, idle);
-            await stop.CancelAsync();
-            await Task.WhenAll(serving, indexing);
+            await Task.WhenAny(serving, idle).ConfigureAwait(false);
+            await stop.CancelAsync().ConfigureAwait(false);
+            await Task.WhenAll(serving, indexing).ConfigureAwait(false);
             return 0;
         }
         catch (OperationCanceledException)
@@ -79,7 +80,7 @@ internal static partial class IndexerHost
     {
         for (var left = timeout - service.IdleFor; left > TimeSpan.Zero; left = timeout - service.IdleFor)
         {
-            await Task.Delay(left, cancellationToken);
+            await Task.Delay(left, cancellationToken).ConfigureAwait(false);
         }
     }
 

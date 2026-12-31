@@ -10,8 +10,12 @@ public static class CommandLine
     public static bool IsCommand(ReadOnlySpan<char> query) => query.TrimStart().StartsWith(Prefix);
 
     /// <returns>What follows the prefix, without outer spaces.</returns>
-    public static string TextOf(string query) =>
-        IsCommand(query) ? query.TrimStart()[1..].Trim() : string.Empty;
+    public static string TextOf(string query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        return IsCommand(query) ? query.TrimStart()[1..].Trim() : string.Empty;
+    }
 
     /// <summary>
     /// Splits a command into the program, which quotes may surround, and its arguments, kept as typed.

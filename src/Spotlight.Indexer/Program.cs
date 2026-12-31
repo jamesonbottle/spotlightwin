@@ -16,7 +16,7 @@ switch (args)
     case [Protocol.ServeArgument]:
         using (var identity = WindowsIdentity.GetCurrent())
         {
-            return await IndexerHost.RunAsync(identity.User!);
+            return await IndexerHost.RunAsync(identity.User!).ConfigureAwait(false);
         }
 
     default:

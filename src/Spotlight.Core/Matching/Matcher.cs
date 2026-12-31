@@ -18,8 +18,12 @@ public static class Matcher
     private static readonly SearchValues<char> NameSeparators = SearchValues.Create(" ._-+,()[]");
 
     /// <summary>The query as searched: no outer spaces, single ones between words.</summary>
-    public static string Normalize(string query) =>
-        string.Join(TermSeparator, query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    public static string Normalize(string query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        return string.Join(TermSeparator, query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    }
 
     /// <summary>What a name must hold to match; a space asks for no character of its own.</summary>
     public static uint MaskOf(ReadOnlySpan<char> query)

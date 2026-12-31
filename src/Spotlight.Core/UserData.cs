@@ -38,6 +38,10 @@ public static class UserData
     ];
 
     /// <summary>True when the sign-in command starts exactly this program.</summary>
-    public static bool Starts(string command, string program) =>
-        command.StartsWith($"\"{program}\"", StringComparison.OrdinalIgnoreCase);
+    public static bool Starts(string command, string program)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        return command.StartsWith($"\"{program}\"", StringComparison.OrdinalIgnoreCase);
+    }
 }

@@ -21,6 +21,8 @@ public sealed class CategoryCatalog(FileTypeOptions fileTypes)
     /// <summary>Glyph by category, refined by file type for plain files.</summary>
     public string GlyphKeyFor(SearchItem item)
     {
+        ArgumentNullException.ThrowIfNull(item);
+
         if (item.Category == Category.File)
         {
             var extension = System.IO.Path.GetExtension(item.Name);

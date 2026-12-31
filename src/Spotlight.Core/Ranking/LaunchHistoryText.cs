@@ -14,8 +14,12 @@ public static class LaunchHistoryText
             $"{record.Id}{Separator}{record.Score}{Separator}{record.At.UtcTicks}\n")));
 
     /// <summary>Lines that are not records are skipped.</summary>
-    public static IReadOnlyList<LaunchRecord> Parse(string text) =>
-        [.. text.Split('\n').Select(line => ParseLine(line.TrimEnd('\r'))).OfType<LaunchRecord>()];
+    public static IReadOnlyList<LaunchRecord> Parse(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        return [.. text.Split('\n').Select(line => ParseLine(line.TrimEnd('\r'))).OfType<LaunchRecord>()];
+    }
 
     private static LaunchRecord? ParseLine(string line)
     {

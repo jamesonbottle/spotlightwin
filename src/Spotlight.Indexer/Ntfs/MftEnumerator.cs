@@ -12,6 +12,8 @@ public static class MftEnumerator
 
     public static unsafe void Enumerate(VolumeHandle volume, UsnVisitor visitor, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(volume);
+
         var buffer = GC.AllocateUninitializedArray<byte>(BufferSize, pinned: true);
         var request = new MFT_ENUM_DATA_V0 { StartFileReferenceNumber = 0, LowUsn = 0, HighUsn = long.MaxValue };
         fixed (byte* output = buffer)

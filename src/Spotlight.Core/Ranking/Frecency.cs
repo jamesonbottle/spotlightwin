@@ -26,6 +26,8 @@ public sealed class Frecency(RankingOptions options)
 
     public void Import(IEnumerable<LaunchRecord> records)
     {
+        ArgumentNullException.ThrowIfNull(records);
+
         foreach (var record in records)
         {
             _launches[record.Id] = (record.Score, record.At);

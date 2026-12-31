@@ -12,10 +12,15 @@ public static class IndexerTask
     private static readonly XNamespace Schema = "http://schemas.microsoft.com/windows/2004/02/mit/task";
 
     /// <summary>Whether only administrators can replace the program, as below Program Files.</summary>
-    public static bool IsProtected(string path, string programFiles) =>
-        programFiles.Length > 0
-        && path.StartsWith(programFiles.TrimEnd('\\') + '\\', StringComparison.OrdinalIgnoreCase)
-        && !path.Contains(@"\..\", StringComparison.Ordinal);
+    public static bool IsProtected(string path, string programFiles)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(programFiles);
+
+        return programFiles.Length > 0
+            && path.StartsWith(programFiles.TrimEnd('\\') + '\\', StringComparison.OrdinalIgnoreCase)
+            && !path.Contains(@"\..\", StringComparison.Ordinal);
+    }
 
     public static XDocument Define(string userSid, string command, string argument) => new(
         new XElement(
@@ -52,6 +57,8 @@ public static class IndexerTask
     /// <returns>The program a task definition runs; null when it cannot be read.</returns>
     public static string? CommandOf(string definition)
     {
+        ArgumentNullException.ThrowIfNull(definition);
+
         try
         {
             return XDocument.Parse(definition.Trim())

@@ -6,10 +6,15 @@ namespace Spotlight.Core;
 /// <summary>What can be run as administrator.</summary>
 public static class Elevation
 {
-    public static bool Offers(SearchItem item, FileTypeOptions fileTypes) =>
-        !item.IsNotice
+    public static bool Offers(SearchItem item, FileTypeOptions fileTypes)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(fileTypes);
+
         // An installed app has no path; anything with one is judged by its file.
-        && (item.IsCommand
-            || (item.Category == Category.App && item.Path.Length == 0)
-            || fileTypes.IsElevatable(item.Path));
+        return !item.IsNotice
+            && (item.IsCommand
+                || (item.Category == Category.App && item.Path.Length == 0)
+                || fileTypes.IsElevatable(item.Path));
+    }
 }

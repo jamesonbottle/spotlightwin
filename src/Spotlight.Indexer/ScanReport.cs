@@ -16,6 +16,8 @@ public static class ScanReport
 
     public static int Run(TextWriter output, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(output);
+
         var failures = 0;
         var indexes = new List<VolumeIndex>();
         foreach (var volume in Volumes.FindFixed().Where(found => found.IsNtfs))

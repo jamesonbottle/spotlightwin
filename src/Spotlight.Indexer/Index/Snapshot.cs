@@ -15,6 +15,8 @@ public static class Snapshot
     /// <summary>Call from the thread that changes the store.</summary>
     public static void Write(Stream stream, in SnapshotHeader header, RecordStore store)
     {
+        ArgumentNullException.ThrowIfNull(store);
+
         using var writer = new BinaryWriter(stream, Encoding.Unicode, leaveOpen: true);
         var records = store.Read();
         writer.Write(Magic);

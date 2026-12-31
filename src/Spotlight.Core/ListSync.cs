@@ -7,6 +7,10 @@ public static class ListSync
 {
     public static void Apply<T>(ObservableCollection<T> shown, IReadOnlyList<T> wanted, Func<T, T, bool> same)
     {
+        ArgumentNullException.ThrowIfNull(shown);
+        ArgumentNullException.ThrowIfNull(wanted);
+        ArgumentNullException.ThrowIfNull(same);
+
         for (var index = shown.Count - 1; index >= 0; index--)
         {
             if (IndexOf(wanted, 0, shown[index], same) < 0)

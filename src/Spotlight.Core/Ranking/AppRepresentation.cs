@@ -16,6 +16,8 @@ public sealed class AppRepresentation
     /// <param name="apps">The apps in the current results, so nothing is hidden without a stand-in.</param>
     public AppRepresentation(IEnumerable<SearchItem> apps, FileTypeOptions fileTypes)
     {
+        ArgumentNullException.ThrowIfNull(apps);
+
         _fileTypes = fileTypes;
         foreach (var app in apps)
         {
@@ -27,7 +29,11 @@ public sealed class AppRepresentation
         }
     }
 
-    public bool Covers(SearchItem file) =>
-        (file.Arguments.Length == 0 && _targets.Contains(file.Path))
-        || (_fileTypes.IsShortcut(file.Name) && _names.Contains(System.IO.Path.GetFileNameWithoutExtension(file.Name)));
+    public bool Covers(SearchItem file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+
+        return (file.Arguments.Length == 0 && _targets.Contains(file.Path))
+            || (_fileTypes.IsShortcut(file.Name) && _names.Contains(System.IO.Path.GetFileNameWithoutExtension(file.Name)));
+    }
 }

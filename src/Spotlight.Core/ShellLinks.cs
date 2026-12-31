@@ -14,6 +14,8 @@ public static class ShellLinks
     public static IReadOnlyList<SearchItem> Find(
         ShellLinkOptions options, IReadOnlyList<string> folders, Func<string, bool> exists)
     {
+        ArgumentNullException.ThrowIfNull(options);
+
         var found = new List<SearchItem>();
         foreach (var link in options.Links)
         {

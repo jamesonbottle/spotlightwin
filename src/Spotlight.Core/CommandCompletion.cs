@@ -10,9 +10,13 @@ public static class CommandCompletion
     /// <returns>What is typed to run the file, or null when it is not suggested.</returns>
     public static string? NameOf(string fileName, CommandOptions options)
     {
+        ArgumentNullException.ThrowIfNull(fileName);
+        ArgumentNullException.ThrowIfNull(options);
+
         var extension = System.IO.Path.GetExtension(fileName);
         // A name with a space would need quotes around it.
-        if (fileName.Contains(' ') || !options.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+        if (fileName.Contains(' ', StringComparison.Ordinal)
+            || !options.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
         {
             return null;
         }
@@ -28,6 +32,8 @@ public static class CommandCompletion
     /// </returns>
     public static string? Find(string typed, IReadOnlyCollection<string> names, IReadOnlyList<string> preferred)
     {
+        ArgumentNullException.ThrowIfNull(typed);
+
         if (typed.Length == 0 || typed.IndexOfAny(NotInAName) >= 0
             || names.Contains(typed, StringComparer.OrdinalIgnoreCase))
         {

@@ -7,6 +7,8 @@ public static class PathText
     /// <summary>Shortens a path in the middle, keeping the drive side and the nearest folders.</summary>
     public static string TrimMiddle(string path, int maxLength)
     {
+        ArgumentNullException.ThrowIfNull(path);
+
         if (path.Length <= maxLength || maxLength < 2)
         {
             return path;

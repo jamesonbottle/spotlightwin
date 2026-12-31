@@ -55,6 +55,8 @@ public static class AppList
     /// <summary>The letter a name is sorted under; an accented letter counts as its base letter.</summary>
     public static char LetterOf(string name)
     {
+        ArgumentNullException.ThrowIfNull(name);
+
         if (name.Length == 0 || char.IsSurrogate(name[0]))
         {
             return Other;

@@ -12,6 +12,8 @@ public static class PinnedList
     public static IReadOnlyList<SearchItem> Arrange(
         IReadOnlyList<SearchItem> saved, IReadOnlyList<SearchItem> apps, string pinnedTitle, string allTitle)
     {
+        ArgumentNullException.ThrowIfNull(saved);
+
         var all = AppList.Sort(apps);
         return saved.Count == 0
             ? all

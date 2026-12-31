@@ -47,9 +47,9 @@ public sealed class IndexService(
                         }
                     }
                 },
-                cancellationToken);
+                cancellationToken).ConfigureAwait(false);
             _ready = true;
-            await FollowAsync(volumeSyncs, cancellationToken);
+            await FollowAsync(volumeSyncs, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -102,7 +102,7 @@ public sealed class IndexService(
         using var timer = new PeriodicTimer(options.JournalInterval);
         var sinceSave = Stopwatch.StartNew();
         Save(volumeSyncs);
-        while (await timer.WaitForNextTickAsync(cancellationToken))
+        while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
         {
             volumeSyncs.RemoveAll(sync => !Try(sync, () => sync.CatchUp(cancellationToken)));
             if (sinceSave.Elapsed >= options.SnapshotInterval)

@@ -12,7 +12,12 @@ public sealed class NoiseFilter(NoiseOptions options)
 
     public IReadOnlyList<string[]> DocumentShortcutRuns { get; } = Split(options.DocumentShortcutPaths);
 
-    public bool IsNoisy(SearchItem item) => IsNoisy(item.Name, item.Path, item.Category);
+    public bool IsNoisy(SearchItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return IsNoisy(item.Name, item.Path, item.Category);
+    }
 
     public bool IsNoisy(ReadOnlySpan<char> name, ReadOnlySpan<char> path, Category category)
     {

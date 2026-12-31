@@ -37,7 +37,7 @@ public sealed class SettingsStore(string folder)
     {
         var data = JsonSerializer.SerializeToUtf8Bytes(settings, SettingsJson.Default.AppSettings);
         Directory.CreateDirectory(folder);
-        await File.WriteAllBytesAsync(_temporary, data, cancellationToken);
+        await File.WriteAllBytesAsync(_temporary, data, cancellationToken).ConfigureAwait(false);
         File.Move(_temporary, _path, overwrite: true);
     }
 }

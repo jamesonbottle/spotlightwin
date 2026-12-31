@@ -20,6 +20,8 @@ public static class ProgramShortcuts
     /// <returns>Null when there is no title to show.</returns>
     public static string? TitleOf(string path, Func<string?> description)
     {
+        ArgumentNullException.ThrowIfNull(description);
+
         var title = System.IO.Path.GetExtension(path).Equals(Program, StringComparison.OrdinalIgnoreCase)
             ? description()?.Trim()
             : System.IO.Path.GetFileNameWithoutExtension(path);
@@ -42,6 +44,9 @@ public static class ProgramShortcuts
     /// <param name="lines">The file's lines; read only for an internet shortcut.</param>
     public static bool IsListed(string name, Func<IEnumerable<string>> lines, ShortcutOptions options)
     {
+        ArgumentNullException.ThrowIfNull(lines);
+        ArgumentNullException.ThrowIfNull(options);
+
         var extension = System.IO.Path.GetExtension(name);
         if (!extension.Equals(InternetShortcut, StringComparison.OrdinalIgnoreCase))
         {

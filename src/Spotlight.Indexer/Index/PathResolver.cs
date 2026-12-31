@@ -15,6 +15,10 @@ public static class PathResolver
     public static ReadOnlySpan<char> Write(
         RecordStore store, string root, int parent, ReadOnlySpan<char> name, ref char[] buffer)
     {
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(root);
+        ArgumentNullException.ThrowIfNull(buffer);
+
         Span<int> chain = stackalloc int[MaximumDepth];
         var depth = 0;
         var length = root.Length + name.Length;
@@ -47,6 +51,9 @@ public static class PathResolver
     /// <param name="root">The volume root, which stands for any unknown parent.</param>
     public static string Resolve(RecordStore store, string root, ulong parentId, ReadOnlySpan<char> name)
     {
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(root);
+
         var parents = new List<ulong>();
         var length = root.Length + name.Length;
         var id = parentId;

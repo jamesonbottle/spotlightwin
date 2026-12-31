@@ -8,6 +8,8 @@ public sealed class Ranker(CategoryCatalog categories, NoiseFilter noise, Frecen
 {
     public IReadOnlyList<SearchResult> Rank(IEnumerable<SearchItem> items, string query, int limit, DateTimeOffset now)
     {
+        ArgumentNullException.ThrowIfNull(items);
+
         var top = new TopN<SearchResult>(limit, order);
         foreach (var item in items)
         {

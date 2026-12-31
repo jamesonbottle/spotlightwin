@@ -21,6 +21,8 @@ public sealed class VolumeHandle : IDisposable
 
     public static VolumeHandle Open(string root)
     {
+        ArgumentNullException.ThrowIfNull(root);
+
         // The device form of "C:\" is "\\.\C:".
         var handle = PInvoke.CreateFile(
             @"\\.\" + root.TrimEnd('\\'),

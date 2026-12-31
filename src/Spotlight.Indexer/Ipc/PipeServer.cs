@@ -40,7 +40,7 @@ public sealed class PipeServer : IAsyncDisposable
     {
         while (true)
         {
-            await _pipe.WaitForConnectionAsync(cancellationToken);
+            await _pipe.WaitForConnectionAsync(cancellationToken).ConfigureAwait(false);
             if (ClientCheck.IsProgram(_pipe.SafePipeHandle, _clientPath))
             {
                 break;
@@ -52,7 +52,7 @@ public sealed class PipeServer : IAsyncDisposable
         using var rpc = new JsonRpc(RpcChannel.CreateHandler(_pipe));
         rpc.AddLocalRpcTarget(RpcTargetMetadata.FromShape<ISearchService>(), service, null);
         rpc.StartListening();
-        await rpc.Completion.WaitAsync(cancellationToken);
+        await rpc.Completion.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public ValueTask DisposeAsync() => _pipe.DisposeAsync();

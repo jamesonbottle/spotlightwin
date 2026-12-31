@@ -14,6 +14,9 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
     public IReadOnlyList<SearchResult> Search(
         IEnumerable<VolumeIndex> volumes, string query, int limit, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(volumes);
+        ArgumentNullException.ThrowIfNull(query);
+
         var best = new TopN<SearchResult>(limit, order);
         if (query.Length == 0 || limit <= 0)
         {

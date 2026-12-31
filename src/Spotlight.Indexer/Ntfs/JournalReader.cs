@@ -19,6 +19,8 @@ public static class JournalReader
     public static unsafe bool TryRead(
         VolumeHandle volume, ulong journalId, ref long position, UsnVisitor visitor, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(volume);
+
         var state = volume.QueryJournal();
         if (state.JournalId != journalId || position < state.FirstUsn || position > state.NextUsn)
         {
