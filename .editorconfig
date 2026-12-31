@@ -88,7 +88,7 @@ dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.CA1724.severity = none
 
 # The shell writes the count through a pointer, which the analysis does not follow.
-[src/Spotlight.App/Apps/AppsFolder.cs]
+[src/Spotlight.App/Apps/{AppsFolder,ControlPanelTasks}.cs]
 dotnet_diagnostic.CA1508.severity = none
 
 # The mouse hook handle belongs to the hook thread, which disposes it before Stop returns.

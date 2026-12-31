@@ -27,8 +27,7 @@ internal sealed class ShellIcons(UiOptions options)
         var key = (item.ShellName.Length > 0 ? item.ShellName : AppsFolder.ParsingName(item), size);
 
         // A load that failed is not kept: the shell may answer the next time.
-        if (!_cache.TryGetValue(key, out var icon)
-            || (icon.IsCompleted && (!icon.IsCompletedSuccessfully || icon.Result is null)))
+        if (!_cache.TryGetValue(key, out var icon) || HasFailed(icon))
         {
             if (_cache.Count >= options.IconCacheSize)
             {
@@ -41,6 +40,10 @@ internal sealed class ShellIcons(UiOptions options)
 
         return icon;
     }
+
+    // Read only once finished, so nothing waits here.
+    private static bool HasFailed(Task<ImageSource?> icon) =>
+        icon.IsCompleted && (!icon.IsCompletedSuccessfully || icon.Result is null);
 
     private static async Task<ImageSource?> LoadAsync(SearchItem item, int size, int source)
     {
