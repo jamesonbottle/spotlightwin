@@ -349,19 +349,14 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var pending = _sources
             .Select(source => source.SearchAsync(query, _search.MaxResults, cancellation).AsTask())
             .ToList();
-        // Sources are in rank order: apps render first, later ones only append below.
-        IReadOnlyList<SearchResult> shown = [];
-        for (var index = 0; index < pending.Count; index++)
+        // Sources are in rank order: apps render first, later ones only append below. A refreshed
+        // list changes once.
+        var patience = refresh ? null : Task.Delay(_search.AppendDelay, _time, cancellation);
+        await foreach (var shown in ProgressiveResults.MergeAsync(
+            pending, patience, _search.MaxResults, _fileTypes, cancellation))
         {
-            var results = await pending[index];
-            cancellation.ThrowIfCancellationRequested();
-            shown = ResultMerge.Append(shown, results, _search.MaxResults, _fileTypes);
-            var last = index == pending.Count - 1;
-            if (last || (shown.Count > 0 && !refresh))
-            {
-                var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
-                Show(query, shown.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
-            }
+            var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
+            Show(query, shown.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
         }
     }
 

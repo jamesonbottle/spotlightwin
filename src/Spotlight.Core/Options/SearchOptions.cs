@@ -7,4 +7,7 @@ public sealed class SearchOptions
 
     /// <summary>Files asked of the indexer, so launch history has something to reorder.</summary>
     public int FileCandidates { get; set; } = 64;
+
+    /// <summary>Longest the list waits for the later sources before it is drawn without them.</summary>
+    public TimeSpan AppendDelay { get; set; } = TimeSpan.FromMilliseconds(150);
 }
