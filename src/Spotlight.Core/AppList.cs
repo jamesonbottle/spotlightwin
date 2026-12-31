@@ -24,6 +24,24 @@ public static class AppList
         return [.. kept, .. ShellLinks.NotAmong(links, kept)];
     }
 
+    /// <summary>
+    /// The user's shortcuts, then the titled Store and built-in packaged apps none of them is named after.
+    /// </summary>
+    public static IReadOnlyList<SearchItem> UserApps(
+        IReadOnlyList<SearchItem> installed, IReadOnlyList<SearchItem> shortcuts)
+    {
+        SearchItem[] packaged =
+            [.. installed.Where(app => IsPackaged(app.Id) && ProgramShortcuts.IsTitle(app.Name))];
+        return [.. shortcuts, .. ShellLinks.NotAmong(packaged, shortcuts)];
+    }
+
+    /// <summary>True for a packaged app's ID: the package family name, <c>!</c> and the app in it.</summary>
+    private static bool IsPackaged(string id)
+    {
+        var bang = id.IndexOf('!', StringComparison.Ordinal);
+        return bang > 0 && id.AsSpan(0, bang).Contains('_') && !id.AsSpan(0, bang).Contains('\\');
+    }
+
     public static IReadOnlyList<SearchItem> Sort(IEnumerable<SearchItem> apps)
     {
         var names = CultureInfo.InvariantCulture.CompareInfo.GetStringComparer(CompareOptions.IgnoreCase);

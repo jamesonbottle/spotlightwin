@@ -10,7 +10,7 @@ namespace Spotlight.App.Apps;
 
 /// <summary>
 /// Installed programs, or every app while only apps are searched, or only those the user keeps at
-/// hand. The shell links are listed with every app, only matched by a query beside the installed
+/// hand and the packaged apps. The shell links are listed with every app, only matched by a query beside the installed
 /// programs, and left out of the user's apps.
 /// </summary>
 internal sealed class AppSearchSource(
@@ -28,7 +28,10 @@ internal sealed class AppSearchSource(
         options.AppRefreshAge,
         time);
     private readonly CachedItems _users =
-        new(() => ShortcutFolders.ReadUserApps(shortcuts), options.AppRefreshAge, time);
+        new(
+            () => AppList.UserApps(AppsFolder.Read(), ShortcutFolders.ReadUserApps(shortcuts)),
+            options.AppRefreshAge,
+            time);
     private readonly CachedItems _links = new(() => FindLinks(shellLinks), options.AppRefreshAge, time);
 
     private CachedItems Current =>

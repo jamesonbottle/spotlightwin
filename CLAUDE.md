@@ -81,7 +81,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - No task (other paths): UAC per start
 - UAC declined (1223): apps work; row "File search needs admin. Enter to retry."
 - Launch: `IShellDispatch2.ShellExecute` (parent `explorer.exe`); no shell: `ShellExecuteEx`
-- User apps only (default off): apps come from taskbar pins, desktops and Start menu (user and all users) instead of AppsFolder, leaving out the Start menu (user and all users) folders Accessibility, Maintenance, Windows Accessories, Windows PowerShell, Windows System and Windows Tools; no shell links; a subset of apps only; files unaffected
+- User apps only (default off): apps come from taskbar pins, desktops and Start menu (user and all users) plus the packaged (Store and built-in) apps of AppsFolder, leaving out the Start menu (user and all users) folders Accessibility, Maintenance, Windows Accessories, Windows PowerShell, Windows System and Windows Tools; no shell links; a subset of apps only; files unaffected
 - Apps only (default on): no indexer; AppsFolder, taskbar pins, Start menu, desktops, Quick Launch, listed and searched as one app list with the shell links, holding every user app; a `.exe` is listed under its file description; entries without a title are left out; `.exe .lnk .appref-ms`, launcher-scheme `.url`
 
 ### IPC and security
