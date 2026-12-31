@@ -31,25 +31,23 @@ public partial class App : Application, IDisposable
         services.GetRequiredService<FrecencyStore>().Load();
         var apps = services.GetRequiredService<AppSearchSource>();
         apps.RefreshIfStale();
-        var shortcuts = services.GetRequiredService<ShortcutSearchSource>();
-        shortcuts.RefreshIfStale();
 
         var window = services.GetRequiredService<MainWindow>();
         var index = services.GetRequiredService<IndexerConnection>();
         index.ElevationChanged += (_, _) => window.HoldOpen(index.IsElevating);
 
         var settings = services.GetRequiredService<UserSettings>();
+        var search = services.GetRequiredService<SearchViewModel>();
         settings.AppsOnlyChanged += (_, _) =>
         {
-            shortcuts.RefreshIfStale();
+            apps.RefreshIfStale();
             index.Stop();
+            search.Reload();
         };
 
-        var search = services.GetRequiredService<SearchViewModel>();
         settings.UserAppsOnlyChanged += (_, _) =>
         {
             apps.RefreshIfStale();
-            shortcuts.RefreshIfStale();
             search.Refresh();
         };
 
@@ -57,7 +55,6 @@ public partial class App : Application, IDisposable
         void Show(Action show)
         {
             apps.RefreshIfStale();
-            shortcuts.RefreshIfStale();
             show();
         }
 

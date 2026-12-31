@@ -132,6 +132,8 @@
 - **Shortcut folders:** read by the app with BCL enumeration; Quick Launch, which has no BCL name,
   through `SHGetKnownFolderPath`. Its subfolders hold the taskbar pins.
 - **Duplicates:** one entry per file name without extension, the Start menu first.
+- **One list (owner, 2026-12-31):** shortcuts join the installed apps before anything is typed too, so
+  apps only holds every user app.
 - **Setting:** replaced by the settings store below.
 - **Default on (owner):** file search, and with it the indexer, is opt-in.
 

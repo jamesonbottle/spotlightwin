@@ -10,6 +10,13 @@ public static class AppList
     /// <summary>Stands for names that start with no letter from A to Z; they come first.</summary>
     public const char Other = '#';
 
+    /// <summary>
+    /// The installed apps and the shortcuts none of them stands for, by name or by the file it starts.
+    /// </summary>
+    public static IReadOnlyList<SearchItem> WithShortcuts(
+        IReadOnlyList<SearchItem> installed, IReadOnlyList<SearchItem> shortcuts) =>
+        [.. installed, .. ShellLinks.NotAmong(shortcuts, installed)];
+
     public static IReadOnlyList<SearchItem> Sort(IEnumerable<SearchItem> apps)
     {
         var names = CultureInfo.InvariantCulture.CompareInfo.GetStringComparer(CompareOptions.IgnoreCase);

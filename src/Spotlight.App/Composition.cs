@@ -84,12 +84,6 @@ internal static partial class Composition
             shellLinks,
             ui,
             TimeProvider.System));
-        services.AddSingleton(provider => new ShortcutSearchSource(
-            provider.GetRequiredService<Ranker>(),
-            provider.GetRequiredService<UserSettings>(),
-            shortcuts,
-            ui,
-            TimeProvider.System));
         services.AddSingleton(provider => new LibraryFolderSource(
             provider.GetRequiredService<Ranker>(),
             provider.GetRequiredService<UserSettings>(),
@@ -120,7 +114,6 @@ internal static partial class Composition
             new ISearchSource[]
             {
                 provider.GetRequiredService<AppSearchSource>(),
-                provider.GetRequiredService<ShortcutSearchSource>(),
                 provider.GetRequiredService<LibraryFolderSource>(),
                 provider.GetRequiredService<FileSearchSource>(),
             },

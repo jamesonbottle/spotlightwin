@@ -9,7 +9,8 @@ using Spotlight.Core.Ranking;
 namespace Spotlight.App.Apps;
 
 /// <summary>
-/// Installed programs, or only those the user keeps at hand. A query also matches the shell links.
+/// Installed programs, with the program shortcuts while only apps are searched, or only those the user
+/// keeps at hand. A query also matches the shell links.
 /// </summary>
 internal sealed class AppSearchSource(
     Ranker ranker,
@@ -21,11 +22,14 @@ internal sealed class AppSearchSource(
     : ISearchSource, IBrowseSource
 {
     private readonly CachedItems _installed = new(AppsFolder.Read, options.AppRefreshAge, time);
+    private readonly CachedItems _all = new(
+        () => AppList.WithShortcuts(AppsFolder.Read(), ShortcutFolders.Read(shortcuts)), options.AppRefreshAge, time);
     private readonly CachedItems _users =
         new(() => ShortcutFolders.ReadUserApps(shortcuts), options.AppRefreshAge, time);
     private readonly CachedItems _links = new(() => FindLinks(shellLinks), options.AppRefreshAge, time);
 
-    private CachedItems Current => settings.UserAppsOnly ? _users : _installed;
+    private CachedItems Current =>
+        settings.UserAppsOnly ? _users : settings.AppsOnly ? _all : _installed;
 
     public void RefreshIfStale()
     {

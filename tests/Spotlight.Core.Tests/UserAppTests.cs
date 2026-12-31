@@ -42,6 +42,22 @@ public sealed class UserAppTests
         Assert.True(apps.Covers(new SearchItem("hit", name, Category.LooseExecutable, Folder + name)));
     }
 
+    [Fact]
+    public void EveryUserAppIsAmongAllApps()
+    {
+        var paint = new SearchItem("paint-id", "Paint", Category.App, TargetPath: Folder + "mspaint.exe");
+        SearchItem[] shortcuts =
+        [
+            ProgramShortcuts.AsApp(Folder + "Paint.lnk"),
+            ProgramShortcuts.AsApp(Folder + "mspaint.exe"),
+            ProgramShortcuts.AsApp(Folder + "Portable Tool.lnk"),
+        ];
+
+        var all = AppList.WithShortcuts([paint], shortcuts);
+
+        Assert.Equal(["Paint", "Portable Tool"], all.Select(app => app.Name));
+    }
+
     [Theory]
     [InlineData("game.url", false)]
     [InlineData("tool.lnk", true)]

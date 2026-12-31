@@ -11,23 +11,24 @@ internal static class ShortcutFolders
     private const string PinsFolder = "User Pinned";
     private const string TaskbarFolder = "TaskBar";
 
-    /// <summary>Program shortcuts listed beside the installed apps while only apps are searched.</summary>
+    /// <summary>Program shortcuts listed with the installed apps while only apps are searched.</summary>
     public static IReadOnlyList<SearchItem> Read(ShortcutOptions options) =>
         // Taskbar pins are kept below Quick Launch.
-        Read(options, [.. StartAndDesktop(), (QuickLaunch(), true)]);
+        AsApps(Read(options, [.. StartAndDesktop(), (QuickLaunch(), true)]));
 
     /// <summary>What the user keeps at hand, listed as the apps themselves.</summary>
     public static IReadOnlyList<SearchItem> ReadUserApps(ShortcutOptions options)
     {
         var pins = Path.Combine(QuickLaunch(), PinsFolder, TaskbarFolder);
         var programs = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms);
-        return Read(
-                options,
-                [.. StartAndDesktop(), (pins, false)],
-                path => ProgramShortcuts.IsInFolder(path, programs, options.ExcludedUserAppFolders))
-            .Select(item => ProgramShortcuts.AsApp(item.Path))
-            .ToList();
+        return AsApps(Read(
+            options,
+            [.. StartAndDesktop(), (pins, false)],
+            path => ProgramShortcuts.IsInFolder(path, programs, options.ExcludedUserAppFolders)));
     }
+
+    private static List<SearchItem> AsApps(List<SearchItem> shortcuts) =>
+        shortcuts.Select(item => ProgramShortcuts.AsApp(item.Path)).ToList();
 
     private static (string Path, bool Deep)[] StartAndDesktop() =>
     [
