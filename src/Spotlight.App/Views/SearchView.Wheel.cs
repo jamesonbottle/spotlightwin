@@ -61,16 +61,13 @@ public sealed partial class SearchView
         }
 
         _scroller = element as ScrollViewer;
-        if (_scroller is not null)
+        _scroller?.ViewChanged += (_, args) =>
         {
-            _scroller.ViewChanged += (_, args) =>
+            if (!args.IsIntermediate)
             {
-                if (!args.IsIntermediate)
-                {
-                    _destination = null;
-                }
-            };
-        }
+                _destination = null;
+            }
+        };
 
         return _scroller;
     }

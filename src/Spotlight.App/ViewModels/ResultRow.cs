@@ -38,7 +38,13 @@ public sealed partial class ResultRow(
     }
 
     /// <summary>Same identity and same text, so the shown row can stay.</summary>
-    public static bool Same(ResultRow x, ResultRow y) => x.Result.Item == y.Result.Item;
+    public static bool Same(ResultRow x, ResultRow y)
+    {
+        ArgumentNullException.ThrowIfNull(x);
+        ArgumentNullException.ThrowIfNull(y);
+
+        return x.Result.Item == y.Result.Item;
+    }
 
     public override string ToString() => Title;
 }

@@ -21,6 +21,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableStreamJsonRpcInterceptors>true</EnableStreamJsonRpcInterceptors>
     <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
+    <!-- Windows App SDK compiles its own loader into the app, with no search path on its P/Invoke. -->
+    <NoWarn>$(NoWarn);CA5392</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />

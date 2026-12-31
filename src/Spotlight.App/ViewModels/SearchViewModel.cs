@@ -126,6 +126,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     /// <param name="typed">The box's own text: a space after the name ends the suggestion.</param>
     public async void Suggest(string typed)
     {
+        ArgumentNullException.ThrowIfNull(typed);
+
         _typed = typed;
         SetSuggestion(typed, null);
         if (!IsCommand)
@@ -175,10 +177,17 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         }
     }
 
-    public bool IsSaved(ResultRow row) => _saved.Contains(row.Result.Item);
+    public bool IsSaved(ResultRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        return _saved.Contains(row.Result.Item);
+    }
 
     public async Task ToggleSavedAsync(ResultRow row)
     {
+        ArgumentNullException.ThrowIfNull(row);
+
         try
         {
             var saving = _saved.ToggleAsync(row.Result.Item, CancellationToken.None);
@@ -196,7 +205,12 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         }
     }
 
-    public Task LoadIconAsync(ResultRow row) => row.LoadIconAsync(_icons);
+    public Task LoadIconAsync(ResultRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        return row.LoadIconAsync(_icons);
+    }
 
     /// <summary>Lists the apps afresh, from the top, while nothing is typed.</summary>
     public void Reload()
@@ -208,10 +222,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             row.IsLaunching = false;
         }
 
-        if (_command is not null)
-        {
-            _command.IsLaunching = false;
-        }
+        _command?.IsLaunching = false;
 
         if (Query.Length == 0)
         {
