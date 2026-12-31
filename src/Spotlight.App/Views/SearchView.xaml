@@ -95,13 +95,6 @@
             </Grid>
         </ControlTemplate>
 
-        <!-- The glyph alone: its fill says whether the saved items are shown. -->
-        <ControlTemplate x:Key="SavedButtonTemplate" TargetType="Button">
-            <Grid Background="Transparent">
-                <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Grid>
-        </ControlTemplate>
-
         <ControlTemplate x:Key="ResultListTemplate" TargetType="ListView">
             <ScrollViewer
                 x:Name="ScrollViewer"
@@ -167,16 +160,6 @@
                         <FontIcon Glyph="{StaticResource GlyphOpenLocation}" />
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
-                <MenuFlyoutItem x:Uid="SaveItem" Click="OnSaveClicked">
-                    <MenuFlyoutItem.Icon>
-                        <FontIcon Glyph="{StaticResource GlyphSave}" />
-                    </MenuFlyoutItem.Icon>
-                </MenuFlyoutItem>
-                <MenuFlyoutItem x:Uid="UnsaveItem" Click="OnSaveClicked">
-                    <MenuFlyoutItem.Icon>
-                        <FontIcon Glyph="{StaticResource GlyphUnsave}" />
-                    </MenuFlyoutItem.Icon>
-                </MenuFlyoutItem>
             </MenuFlyout>
         </Grid.Resources>
         <Grid.RowDefinitions>
@@ -191,25 +174,6 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" MinWidth="{StaticResource RightColumnMinWidth}" />
             </Grid.ColumnDefinitions>
-            <!-- In the column of the rows' type glyphs; it never takes the focus from the query. -->
-            <Button
-                x:Uid="SavedButton"
-                Width="{StaticResource GlyphColumnWidth}"
-                Height="{StaticResource GlyphColumnWidth}"
-                VerticalAlignment="Center"
-                AllowFocusOnInteraction="False"
-                IsTabStop="False"
-                Template="{StaticResource SavedButtonTemplate}"
-                Click="OnSavedClicked">
-                <!--
-                    Fluent UI System Icons (MIT), bookmark 20 regular and filled. Written here: a geometry
-                    from a style would be shared, and it can belong to one element only.
-                -->
-                <Grid>
-                    <PathIcon Width="{StaticResource GlyphSize}" Height="{StaticResource GlyphSize}" Data="M4 4.5A2.5 2.5 0 0 1 6.5 2h7A2.5 2.5 0 0 1 16 4.5v13a.5.5 0 0 1-.8.4L10 14.12 4.8 17.9a.5.5 0 0 1-.8-.4zM6.5 3C5.67 3 5 3.67 5 4.5v12.02l4.7-3.42a.5.5 0 0 1 .6 0l4.7 3.42V4.5c0-.83-.67-1.5-1.5-1.5z" Visibility="{x:Bind ViewModel.IsSavedHidden, Mode=OneWay}" />
-                    <PathIcon Width="{StaticResource GlyphSize}" Height="{StaticResource GlyphSize}" Data="M4 4.5A2.5 2.5 0 0 1 6.5 2h7A2.5 2.5 0 0 1 16 4.5v13a.5.5 0 0 1-.8.4L10 14.12 4.8 17.9a.5.5 0 0 1-.8-.4z" Visibility="{x:Bind ViewModel.IsSavedShown, Mode=OneWay}" />
-                </Grid>
-            </Button>
             <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphSearch}" FontSize="{StaticResource GlyphSize}" Visibility="{x:Bind ViewModel.IsSearch, Mode=OneWay}" />
             <FontIcon Grid.Column="1" Glyph="{StaticResource GlyphCommand}" FontSize="{StaticResource GlyphSize}" Visibility="{x:Bind ViewModel.IsCommand, Mode=OneWay}" />
             <!-- Behind the box: an unseen copy of what is typed puts the rest of the name after it. -->

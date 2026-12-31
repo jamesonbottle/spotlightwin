@@ -376,33 +376,6 @@ foreach ($mode in 'light', 'dark') {
         Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "apps only opens a desktop shortcut"
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
 
-        # A result is saved from its menu and listed behind the bookmark left of the magnifier.
-        Start-Sleep -Seconds 1
-        Keys '% '
-        Keys 'spotlightshortcut'
-        Start-Sleep -Seconds 2
-        $box = New-Object Ui.User32+Rect
-        $null = [Ui.User32]::GetWindowRect((Window), [ref]$box)
-        $null = [Ui.User32]::SetCursorPos($box.Left + 200, $box.Top + 88)
-        [Ui.User32]::mouse_event(0x8, 0, 0, 0, [UIntPtr]::Zero)
-        [Ui.User32]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero)
-        Start-Sleep -Seconds 2
-        Shot 'save-menu'
-        Keys '{UP}{ENTER}'
-        $saved = Join-Path $env:LOCALAPPDATA 'Spotlight\saved.dat'
-        Check (Wait-Until { Test-Path $saved }) "a result is saved"
-        Keys '{ESC}'
-        Keys '% '
-        Shot 'saved-off'
-        $null = [Ui.User32]::GetWindowRect((Window), [ref]$box)
-        $null = [Ui.User32]::SetCursorPos($box.Left + 36, $box.Top + 32)
-        [Ui.User32]::mouse_event(0x2, 0, 0, 0, [UIntPtr]::Zero)
-        [Ui.User32]::mouse_event(0x4, 0, 0, 0, [UIntPtr]::Zero)
-        Start-Sleep -Seconds 2
-        Shot 'saved-on'
-        Check (@(Rows-Shown)[0] -eq 'spotlightshortcut') "the bookmark lists what was saved (top: $(@(Rows-Shown)[0]))"
-        Keys '{ESC}'
-
         # The last item of the query row's menu lists only pinned, desktop and Start menu apps.
         Start-Sleep -Seconds 1
         Keys '% '

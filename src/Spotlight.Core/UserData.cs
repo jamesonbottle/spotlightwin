@@ -11,11 +11,6 @@ public static class UserData
     /// <summary>Holds the new history until it replaces the old one.</summary>
     public const string HistoryTemporaryFile = HistoryFile + ".tmp";
 
-    public const string SavedFile = "saved.dat";
-
-    /// <summary>Holds the new saved items until they replace the old ones.</summary>
-    public const string SavedTemporaryFile = SavedFile + ".tmp";
-
     public const string SettingsFile = "settings.json";
 
     /// <summary>Holds the new settings until they replace the old ones.</summary>
@@ -34,7 +29,7 @@ public static class UserData
     public static IReadOnlyList<string> Files { get; } =
     [
         HistoryFile, HistoryTemporaryFile, SettingsFile, SettingsTemporaryFile,
-        SavedFile, SavedTemporaryFile, RetiredAppsOnlyFile, RetiredFileSearchFile,
+        RetiredAppsOnlyFile, RetiredFileSearchFile,
     ];
 
     /// <summary>True when the sign-in command starts exactly this program.</summary>

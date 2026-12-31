@@ -127,14 +127,6 @@
 - **Open:** CI runs with UAC off, and runs no unpackaged copy under Program Files, so the task path
   is unverified.
 
-## Saved items (2026-12-31)
-
-- **Glyph:** Fluent UI System Icons `bookmark` paths in a `PathIcon`; the Segoe Fluent Icons font was
-  rejected because a matching outline and filled pair was not available in it. The path is on each element: a style setter
-  would share one geometry between them.
-- **Store (custom code, owner asked):** source-generated `System.Text.Json`, encrypted with DPAPI like
-  the launch history, since it holds file paths. `settings.json` was rejected: it is plain text.
-
 ## Apps only (2026-12-30)
 
 - **Shortcut folders:** read by the app with BCL enumeration; Quick Launch, which has no BCL name,

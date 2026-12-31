@@ -59,8 +59,6 @@ public sealed partial class SearchView : UserControl
 
     public void Clear()
     {
-        // The next summons starts from the usual list.
-        ViewModel.IsSavedShown = false;
         QueryBox.Text = string.Empty;
         // An empty box alone would stay in command mode.
         ViewModel.Query = string.Empty;
@@ -217,11 +215,10 @@ public sealed partial class SearchView : UserControl
         var menu = SettingsMenu;
         if (RowUnder(args) is { } row)
         {
-            // A result has its own menu; a notice has only its action, when it has one.
+            // A result has its own menu, and none when there is nothing to offer.
             var admin = ViewModel.CanRunAsAdmin(row);
             var location = ViewModel.CanOpenLocation(row);
-            var savable = !row.Result.Item.IsNotice;
-            if (!admin && !location && !savable)
+            if (!admin && !location)
             {
                 return;
             }
@@ -229,10 +226,6 @@ public sealed partial class SearchView : UserControl
             // In the order the menu declares them.
             RowMenu.Items[0].Visibility = admin ? Visibility.Visible : Visibility.Collapsed;
             RowMenu.Items[1].Visibility = location ? Visibility.Visible : Visibility.Collapsed;
-
-            var saved = ViewModel.IsSaved(row);
-            RowMenu.Items[2].Visibility = savable && !saved ? Visibility.Visible : Visibility.Collapsed;
-            RowMenu.Items[3].Visibility = savable && saved ? Visibility.Visible : Visibility.Collapsed;
 
             _menuRow = row;
             menu = RowMenu;
@@ -291,16 +284,6 @@ public sealed partial class SearchView : UserControl
             await ViewModel.OpenLocationAsync(row);
         }
     }
-
-    private async void OnSaveClicked(object sender, RoutedEventArgs e)
-    {
-        if (_menuRow is { } row)
-        {
-            await ViewModel.ToggleSavedAsync(row);
-        }
-    }
-
-    private void OnSavedClicked(object sender, RoutedEventArgs e) => ViewModel.ToggleSavedShown();
 
     // Found by position: the event's source did not lead back to the row under the pointer.
     private ResultRow? RowUnder(ContextRequestedEventArgs args) =>

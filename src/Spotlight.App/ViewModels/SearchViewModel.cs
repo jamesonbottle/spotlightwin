@@ -33,10 +33,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private readonly ResourceLoader _text = new();
     private CancellationTokenSource _current = new();
     private Task _latest = Task.CompletedTask;
-    private readonly Ranker _ranker;
-    private readonly SavedStore _saved;
-    // Null when the list has to be made again before a key may act on it.
-    private string? _shownQuery = string.Empty;
+    private string _shownQuery = string.Empty;
     // Run by Enter, never listed: the glyph in the query row stands for it.
     private ResultRow? _command;
 
@@ -53,12 +50,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         UiOptions ui,
         TimeProvider time,
         IIndexStatus index,
-        CommandNames commands,
-        Ranker ranker,
-        SavedStore saved)
+        CommandNames commands)
     {
-        _ranker = ranker;
-        _saved = saved;
         _sources = sources;
         _browse = browse;
         _actions = actions;
@@ -107,13 +100,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     public partial int SelectedIndex { get; set; } = -1;
 
     public bool IsIndexing => _index.IsIndexing;
-
-    /// <summary>The list holds the saved items, and a query searches only them.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSavedHidden))]
-    public partial bool IsSavedShown { get; set; }
-
-    public bool IsSavedHidden => !IsSavedShown;
 
     [ObservableProperty]
     public partial string Message { get; set; } = string.Empty;
@@ -179,34 +165,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         if (await SettleAsync())
         {
             await ExecuteAsync(_command ?? (Rows.Count > 0 ? Rows[0] : null), ActionKind.RunAsAdmin);
-        }
-    }
-
-    public bool IsSaved(ResultRow row) => _saved.Contains(row.Result.Item);
-
-    public void ToggleSavedShown()
-    {
-        IsSavedShown = !IsSavedShown;
-        // Rows of the other list must not be what a key opens.
-        _shownQuery = null;
-        Refresh();
-    }
-
-    public async Task ToggleSavedAsync(ResultRow row)
-    {
-        try
-        {
-            var saving = _saved.ToggleAsync(row.Result.Item, CancellationToken.None);
-            if (IsSavedShown)
-            {
-                _ = _latest = RunAsync(Query, refresh: true);
-            }
-
-            await saving;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or Win32Exception)
-        {
-            SetMessage(_text.GetString("SavedNotStored"));
         }
     }
 
@@ -369,12 +327,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     private async Task SearchAsync(string query, bool refresh, CancellationToken cancellation)
     {
-        if (IsSavedShown && !CommandLine.IsCommand(query))
-        {
-            ShowSaved(query, refresh);
-            return;
-        }
-
         // Before anything is typed only apps are listed; no other source is asked.
         if (query.Length == 0)
         {
@@ -411,19 +363,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
                 Show(query, shown.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
             }
         }
-    }
-
-    private void ShowSaved(string query, bool refresh)
-    {
-        var saved = _saved.Items;
-        // A query only narrows the list: it stays A–Z.
-        var matches = query.Length == 0
-            ? saved
-            : _ranker.Rank(saved, query, Math.Max(saved.Count, 1), _time.GetUtcNow()).Select(result => result.Item);
-        var rows = BrowseRows(matches.ToArray());
-        var message = rows.Length > 0 ? string.Empty
-            : _text.GetString(saved.Count == 0 ? "NothingSaved" : "NoResults");
-        Show(query, rows, message, keepSelection: refresh);
     }
 
     private ResultRow[] BrowseRows(IReadOnlyList<SearchItem> apps) =>

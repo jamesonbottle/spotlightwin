@@ -29,7 +29,6 @@ public partial class App : Application, IDisposable
         _host = Composition.Build();
         var services = _host.Services;
         services.GetRequiredService<FrecencyStore>().Load();
-        services.GetRequiredService<SavedStore>().Load();
         var apps = services.GetRequiredService<AppSearchSource>();
         apps.RefreshIfStale();
 
