@@ -376,6 +376,32 @@ foreach ($mode in 'light', 'dark') {
         Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "apps only opens a desktop shortcut"
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
 
+        # A result is saved from its menu and pinned above the app list.
+        Start-Sleep -Seconds 1
+        Keys '% '
+        Keys 'spotlightshortcut'
+        Start-Sleep -Seconds 2
+        $box = New-Object Ui.User32+Rect
+        $null = [Ui.User32]::GetWindowRect((Window), [ref]$box)
+        $null = [Ui.User32]::SetCursorPos($box.Left + 200, $box.Top + 88)
+        [Ui.User32]::mouse_event(0x8, 0, 0, 0, [UIntPtr]::Zero)
+        [Ui.User32]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero)
+        Start-Sleep -Seconds 2
+        Shot 'save-menu'
+        Keys '{UP}{ENTER}'
+        $saved = Join-Path $env:LOCALAPPDATA 'Spotlight\saved.dat'
+        Check (Wait-Until { Test-Path $saved }) "a result is saved"
+        Keys '{ESC}'
+        Keys '% '
+        Start-Sleep -Seconds 2
+        Shot 'pinned'
+        $rows = @(Rows-Shown)
+        Check (($rows[0..2] -join '|') -eq 'Pinned|spotlightshortcut|All') "what was saved is pinned (top: $($rows[0..2] -join ', '))"
+        # Enter opens the pinned item: the heading above it is never selected.
+        Keys '{ENTER}'
+        Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "Enter opens the first pinned item"
+        Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+
         # The last item of the query row's menu lists only pinned, desktop and Start menu apps.
         Start-Sleep -Seconds 1
         Keys '% '
@@ -392,6 +418,7 @@ foreach ($mode in 'light', 'dark') {
         Check (Wait-Until { (Test-Path $settings) -and (Get-Content $settings -Raw) -match '"userAppsOnly": true' }) "user apps only is saved"
         Start-Sleep -Seconds 3
         Shot 'user-apps-list'
+        Check (@(Rows-Shown)[0] -eq 'Pinned') "user apps only keeps the pinned list"
         Keys 'spotlightshortcut'
         Start-Sleep -Seconds 2
         Shot 'user-apps-search'

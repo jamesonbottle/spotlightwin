@@ -20,5 +20,10 @@
   <data name="OpenLocationItem.Text" xml:space="preserve"><value>Open file location</value></data>
   <data name="UserAppsOnlyItem.Text" xml:space="preserve"><value>User apps only</value></data>
   <data name="SettingsNotSaved" xml:space="preserve"><value>Could not save</value></data>
+  <data name="SaveItem.Text" xml:space="preserve"><value>Save</value></data>
+  <data name="UnsaveItem.Text" xml:space="preserve"><value>Remove from saved</value></data>
+  <data name="SavedNotStored" xml:space="preserve"><value>Could not save</value></data>
+  <data name="PinnedHeader" xml:space="preserve"><value>Pinned</value></data>
+  <data name="AllHeader" xml:space="preserve"><value>All</value></data>
   <data name="TrayQuit" xml:space="preserve"><value>Quit</value></data>
 </root>

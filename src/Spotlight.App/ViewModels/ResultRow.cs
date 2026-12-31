@@ -18,6 +18,10 @@ public sealed partial class ResultRow(
 
     public string Glyph { get; } = glyph;
 
+    public bool IsHeader => Result.Item.IsHeader;
+
+    public bool IsEntry => !IsHeader;
+
     [ObservableProperty]
     public partial ImageSource? Icon { get; set; }
 
@@ -27,7 +31,7 @@ public sealed partial class ResultRow(
     internal async Task LoadIconAsync(ShellIcons icons)
     {
         // Asked again each time: the cache answers at once, and the scale may have changed.
-        if (!Result.Item.IsNotice)
+        if (!Result.Item.IsNotice && IsEntry)
         {
             Icon = await icons.GetAsync(Result.Item);
         }

@@ -13,6 +13,11 @@ internal sealed class ResultRowFactory(CategoryCatalog categories, UiOptions opt
     public ResultRow Create(SearchResult result)
     {
         var item = result.Item;
+        if (item.IsHeader)
+        {
+            return new ResultRow(result, string.Empty, string.Empty);
+        }
+
         if (item.IsNotice)
         {
             return new ResultRow(

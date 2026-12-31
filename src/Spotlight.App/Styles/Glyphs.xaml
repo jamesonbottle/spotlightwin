@@ -16,4 +16,6 @@
     <x:String x:Key="GlyphVideo">&#xE714;</x:String>
     <x:String x:Key="GlyphArchive">&#xF012;</x:String>
     <x:String x:Key="GlyphCode">&#xE943;</x:String>
+    <x:String x:Key="GlyphSave">&#xE718;</x:String>
+    <x:String x:Key="GlyphUnsave">&#xE77A;</x:String>
 </ResourceDictionary>

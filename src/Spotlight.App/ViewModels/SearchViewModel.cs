@@ -31,6 +31,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private readonly CommandNames _commands;
     private string _typed = string.Empty;
     private readonly ResourceLoader _text = new();
+    private readonly SavedStore _saved;
     private CancellationTokenSource _current = new();
     private Task _latest = Task.CompletedTask;
     private string _shownQuery = string.Empty;
@@ -50,8 +51,10 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         UiOptions ui,
         TimeProvider time,
         IIndexStatus index,
-        CommandNames commands)
+        CommandNames commands,
+        SavedStore saved)
     {
+        _saved = saved;
         _sources = sources;
         _browse = browse;
         _actions = actions;
@@ -107,12 +110,16 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     /// <summary>Rows of results the window is high enough for; a longer list scrolls.</summary>
     public int MaxVisibleRows => _search.MaxResults;
 
+    /// <summary>Moves to the next row in that direction that is not a heading.</summary>
     public void MoveSelection(int delta)
     {
-        var index = SelectedIndex + delta;
-        if (index >= 0 && index < Rows.Count)
+        for (var index = SelectedIndex + delta; index >= 0 && index < Rows.Count; index += delta)
         {
-            SelectedIndex = index;
+            if (Rows[index].IsEntry)
+            {
+                SelectedIndex = index;
+                return;
+            }
         }
     }
 
@@ -164,7 +171,28 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         await AcceptSuggestionAsync();
         if (await SettleAsync())
         {
-            await ExecuteAsync(_command ?? (Rows.Count > 0 ? Rows[0] : null), ActionKind.RunAsAdmin);
+            await ExecuteAsync(_command ?? Rows.FirstOrDefault(row => row.IsEntry), ActionKind.RunAsAdmin);
+        }
+    }
+
+    public bool IsSaved(ResultRow row) => _saved.Contains(row.Result.Item);
+
+    public async Task ToggleSavedAsync(ResultRow row)
+    {
+        try
+        {
+            var saving = _saved.ToggleAsync(row.Result.Item, CancellationToken.None);
+            // The pinned part is on screen only while nothing is typed.
+            if (Query.Length == 0)
+            {
+                _ = _latest = RunAsync(Query, refresh: true);
+            }
+
+            await saving;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or Win32Exception)
+        {
+            SetMessage(_text.GetString("SavedNotStored"));
         }
     }
 
@@ -366,7 +394,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     }
 
     private ResultRow[] BrowseRows(IReadOnlyList<SearchItem> apps) =>
-        AppList.Sort(apps).Select(_rows.Create).ToArray();
+        PinnedList.Arrange(_saved.Items, apps, _text.GetString("PinnedHeader"), _text.GetString("AllHeader"))
+            .Select(_rows.Create)
+            .ToArray();
 
     private void Show(
         string query, IReadOnlyList<ResultRow> rows, string message, bool keepSelection, ResultRow? command = null)
@@ -379,7 +409,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var index = selected is null ? -1 : Rows.IndexOf(selected);
         if (index < 0)
         {
-            index = Rows.Count > 0 ? 0 : -1;
+            // The first row that is not a heading; -1 when there are no rows.
+            index = Rows.TakeWhile(row => row.IsHeader).Count();
+            index = index < Rows.Count ? index : -1;
         }
 
         SelectedIndex = index;

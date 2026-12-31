@@ -215,10 +215,16 @@ public sealed partial class SearchView : UserControl
         var menu = SettingsMenu;
         if (RowUnder(args) is { } row)
         {
-            // A result has its own menu, and none when there is nothing to offer.
+            if (row.IsHeader)
+            {
+                return;
+            }
+
+            // A result has its own menu; a notice has only its action, when it has one.
             var admin = ViewModel.CanRunAsAdmin(row);
             var location = ViewModel.CanOpenLocation(row);
-            if (!admin && !location)
+            var savable = !row.Result.Item.IsNotice;
+            if (!admin && !location && !savable)
             {
                 return;
             }
@@ -226,6 +232,10 @@ public sealed partial class SearchView : UserControl
             // In the order the menu declares them.
             RowMenu.Items[0].Visibility = admin ? Visibility.Visible : Visibility.Collapsed;
             RowMenu.Items[1].Visibility = location ? Visibility.Visible : Visibility.Collapsed;
+
+            var saved = ViewModel.IsSaved(row);
+            RowMenu.Items[2].Visibility = savable && !saved ? Visibility.Visible : Visibility.Collapsed;
+            RowMenu.Items[3].Visibility = savable && saved ? Visibility.Visible : Visibility.Collapsed;
 
             _menuRow = row;
             menu = RowMenu;
@@ -285,6 +295,14 @@ public sealed partial class SearchView : UserControl
         }
     }
 
+    private async void OnSaveClicked(object sender, RoutedEventArgs e)
+    {
+        if (_menuRow is { } row)
+        {
+            await ViewModel.ToggleSavedAsync(row);
+        }
+    }
+
     // Found by position: the event's source did not lead back to the row under the pointer.
     private ResultRow? RowUnder(ContextRequestedEventArgs args) =>
         // Rows scrolled out of the list are still laid out, behind the query row.
@@ -305,6 +323,9 @@ public sealed partial class SearchView : UserControl
             return;
         }
 
+        // A heading takes no pointer: no highlight, no click. Containers are reused, so set both ways.
+        args.ItemContainer.IsHitTestVisible = row.IsEntry;
+
         // With a row to show, the list has its panel.
         AttachWheel();
         _ = ViewModel.LoadIconAsync(row);
@@ -318,6 +339,12 @@ public sealed partial class SearchView : UserControl
         if (index < 0 || index >= ViewModel.Rows.Count)
         {
             return;
+        }
+
+        // The heading above the first row is shown with it: nothing else scrolls back to it.
+        if (index == 1 && ViewModel.Rows[0].IsHeader)
+        {
+            index = 0;
         }
 
         // A row with no container is too far off to scroll to smoothly.

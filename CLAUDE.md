@@ -6,7 +6,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ## Rules
 
 ### Scope
-- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, open with Windows key, apps only, user apps only; result: run as administrator, open file location; native menu; opens downward, clear of the pointer); MSI
+- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, open with Windows key, apps only, user apps only; result: run as administrator, open file location, save / remove from saved; native menu; opens downward, clear of the pointer); MSI
 - Out: web, network drives, cloud, telemetry, content search, calculator, conversions, dictionary, clipboard history, plugins, settings UI, custom themes, previews, auto-update, service, driver
 - Out (verification): 150%/200% scale, high contrast
 - Scheduled tasks: indexer task only
@@ -76,7 +76,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - App: medium integrity, single instance (`AppInstance`), never elevated
 - Indexer: `requireAdministrator`; on demand (first file search, apps only off); exit: 5 min idle or App exit
 - Indexer: no launch, write, delete or execute on user files (except removing the app's own data at uninstall); admins only
-- Launch history: DPAPI, current user
+- Launch history and saved items: DPAPI, current user
 - Task: per user, highest privileges, interactive token, no trigger, no caller arguments; Program Files target only; re-register on path change
 - No task (other paths): UAC per start
 - UAC declined (1223): apps work; row "File search needs admin. Enter to retry."
@@ -104,7 +104,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 
 ### Ranking (§7)
 - AppsFolder refresh on show if older than 60 s
-- Empty query: apps only (AppsFolder, or user apps), A–Z without headers; names starting with no letter on top; accented letter = base letter
+- Empty query: apps only (AppsFolder, or user apps), A–Z without letter headers; names starting with no letter on top; accented letter = base letter
 - `>` prefix: enters command mode (the `>` leaves the box; Backspace at the start returns to search); the rest is run as typed (quotes around a program with spaces, variables expanded, start in the user folder); no result rows (Enter runs, Shift+Enter as administrator); not recorded in history; the program name is suggested behind the text in the placeholder color, Tab completes it, Enter and Shift+Enter run the suggested name (programs on `PATH` and in `App Paths`; preferred names first, then shortest)
 - Indexer: non-empty query only
 - `OrdinalIgnoreCase`, `Span` search; path match only if query has `\`
@@ -124,6 +124,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Keys: Alt+Space toggle (not registered while the Windows key opens the window); Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
+- Pinned: saved items of any kind (saved or removed from a result's right-click menu) lead the empty-query list, A–Z, whatever the app modes, under "Pinned"; the app list follows under "All", still holding them; nothing saved: no headings; headings are rows of the result height in the placeholder's text style, never selected or clicked
 - Query row: magnifier in the shell icon column, beside the text (in command mode a `>` chevron of the same size and center, placeholder "Run"); text aligned with titles
 - No clear button, type label, thumbnails, emoji, third-party fonts
 - Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme; program file and shortcut white with black outline, 16–256 px

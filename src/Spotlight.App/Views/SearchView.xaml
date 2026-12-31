@@ -160,6 +160,16 @@
                         <FontIcon Glyph="{StaticResource GlyphOpenLocation}" />
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
+                <MenuFlyoutItem x:Uid="SaveItem" Click="OnSaveClicked">
+                    <MenuFlyoutItem.Icon>
+                        <FontIcon Glyph="{StaticResource GlyphSave}" />
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem x:Uid="UnsaveItem" Click="OnSaveClicked">
+                    <MenuFlyoutItem.Icon>
+                        <FontIcon Glyph="{StaticResource GlyphUnsave}" />
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
             </MenuFlyout>
         </Grid.Resources>
         <Grid.RowDefinitions>
@@ -253,6 +263,13 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="{StaticResource RightColumnWidth}" />
                             </Grid.ColumnDefinitions>
+                            <!-- A heading has the look of the query box's placeholder. -->
+                            <TextBlock
+                                Grid.ColumnSpan="4"
+                                Text="{x:Bind Title}"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Visibility="{x:Bind IsHeader}" />
                             <FontIcon
                                 Glyph="{x:Bind Glyph}"
                                 FontSize="{StaticResource GlyphSize}"
@@ -262,7 +279,7 @@
                                 Source="{x:Bind Icon, Mode=OneWay}"
                                 Width="{StaticResource GlyphSize}"
                                 Height="{StaticResource GlyphSize}" />
-                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Visibility="{x:Bind IsEntry}">
                                 <TextBlock Text="{x:Bind Title}" MaxLines="1" TextTrimming="CharacterEllipsis" />
                                 <TextBlock
                                     Text="{x:Bind Subtitle}"
