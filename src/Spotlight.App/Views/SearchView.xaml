@@ -202,7 +202,7 @@
                 Template="{StaticResource SavedButtonTemplate}"
                 Click="OnSavedClicked">
                 <Grid>
-                    <PathIcon Style="{StaticResource BookmarkOutlineIcon}" Visibility="{x:Bind Not(ViewModel.IsSavedShown), Mode=OneWay}" />
+                    <PathIcon Style="{StaticResource BookmarkOutlineIcon}" Visibility="{x:Bind ViewModel.IsSavedHidden, Mode=OneWay}" />
                     <PathIcon Style="{StaticResource BookmarkFilledIcon}" Visibility="{x:Bind ViewModel.IsSavedShown, Mode=OneWay}" />
                 </Grid>
             </Button>

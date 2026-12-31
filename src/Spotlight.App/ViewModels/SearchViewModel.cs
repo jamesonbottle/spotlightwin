@@ -110,7 +110,10 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     /// <summary>The list holds the saved items, and a query searches only them.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSavedHidden))]
     public partial bool IsSavedShown { get; set; }
+
+    public bool IsSavedHidden => !IsSavedShown;
 
     [ObservableProperty]
     public partial string Message { get; set; } = string.Empty;

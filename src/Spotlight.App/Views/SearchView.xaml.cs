@@ -302,8 +302,6 @@ public sealed partial class SearchView : UserControl
 
     private void OnSavedClicked(object sender, RoutedEventArgs e) => ViewModel.ToggleSavedShown();
 
-    private static Visibility Not(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
-
     // Found by position: the event's source did not lead back to the row under the pointer.
     private ResultRow? RowUnder(ContextRequestedEventArgs args) =>
         // Rows scrolled out of the list are still laid out, behind the query row.
