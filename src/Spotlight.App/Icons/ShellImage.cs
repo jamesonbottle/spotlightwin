@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Spotlight.Core.Imaging;
 using Windows.Win32;
 using Windows.Win32.Foundation;

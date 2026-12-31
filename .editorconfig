@@ -83,6 +83,22 @@ dotnet_diagnostic.CA1003.severity = none
 dotnet_diagnostic.CA1515.severity = none
 dotnet_diagnostic.CA2007.severity = none
 
+# App is what WinUI calls the application class.
+[src/Spotlight.App/App.xaml.cs]
+dotnet_diagnostic.CA1724.severity = none
+
+# The shell writes the count through a pointer, which the analysis does not follow.
+[src/Spotlight.App/Apps/AppsFolder.cs]
+dotnet_diagnostic.CA1508.severity = none
+
+# The mouse hook handle belongs to the hook thread, which disposes it before Stop returns.
+[src/Spotlight.App/Hotkey/WinKeyHook.cs]
+dotnet_diagnostic.CA2213.severity = none
+
+# Every exception is handed to the caller through the task.
+[src/Spotlight.App/StaTask.cs]
+dotnet_diagnostic.CA1031.severity = none
+
 # The tests and benchmarks use these types.
 [src/Spotlight.Indexer/**.cs]
 dotnet_diagnostic.CA1515.severity = none
