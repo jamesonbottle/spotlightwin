@@ -95,13 +95,13 @@ public sealed class RankingInvariantTests
         var apps = new AppRepresentation(
             [new("app", "Google Chrome", Category.App, TargetPath: @"C:\Program Files\Chrome\chrome.exe")],
             new FileTypeOptions());
-        var name = path[(path.LastIndexOf('\\') + 1)..];
+        var name = path[(path.LastIndexOf('\\', StringComparison.Ordinal) + 1)..];
 
         Assert.Equal(expected, apps.Covers(new SearchItem(path, name, Category.File, path)));
     }
 
     private static SearchItem File(string path, Category category, string? id = null) =>
-        new(id ?? path + category, path[(path.LastIndexOf('\\') + 1)..], category, path);
+        new(id ?? path + category, path[(path.LastIndexOf('\\', StringComparison.Ordinal) + 1)..], category, path);
 
     private string[] Rank(string query, params SearchItem[] items) =>
         _ranker.Rank(items, query, items.Length, Now).Select(result => result.Item.Id).ToArray();

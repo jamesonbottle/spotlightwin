@@ -83,6 +83,15 @@ dotnet_diagnostic.CA2007.severity = none
 [src/Spotlight.Indexer/**.cs]
 dotnet_diagnostic.CA1515.severity = none
 
+# Protocol is what the type is, and renaming it for a library's namespace would gain nothing.
+[src/Spotlight.Contracts/Protocol.cs]
+dotnet_diagnostic.CA1724.severity = none
+
+# The shape witness is read by its source generator, and the handler owns the formatter.
+[src/Spotlight.Contracts/RpcChannel.cs]
+dotnet_diagnostic.CA1812.severity = none
+dotnet_diagnostic.CA2000.severity = none
+
 # The index is laid out for speed and memory: one byte of flags in each of millions of records,
 # a name buffer read in place, and a view over both arrays that nothing compares.
 [src/Spotlight.Indexer/Index/*.cs]

@@ -26,7 +26,7 @@ public sealed class ListAndMergeTests
     [Fact]
     public void NoticeSurvivesAFullList()
     {
-        SearchResult Row(string id, bool notice = false) =>
+        static SearchResult Row(string id, bool notice = false) =>
             new(new SearchItem(id, id, Category.File) { IsNotice = notice }, MatchKind.Prefix, false, 0);
 
         var merged = ResultMerge.Append([Row("a"), Row("b")], [Row("n", notice: true)], 2, new FileTypeOptions());

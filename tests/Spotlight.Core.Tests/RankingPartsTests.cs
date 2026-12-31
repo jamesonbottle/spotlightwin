@@ -24,7 +24,7 @@ public sealed class RankingPartsTests
     public void FlagsNoise(string path, Category category, bool expected)
     {
         var filter = new NoiseFilter(new NoiseOptions());
-        var name = path[(path.LastIndexOf('\\') + 1)..];
+        var name = path[(path.LastIndexOf('\\', StringComparison.Ordinal) + 1)..];
 
         Assert.Equal(expected, filter.IsNoisy(new SearchItem(path, name, category, path)));
     }
