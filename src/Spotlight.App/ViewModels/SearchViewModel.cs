@@ -420,7 +420,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var matches = query.Length == 0
             ? saved
             : _ranker.Rank(saved, query, Math.Max(saved.Count, 1), _time.GetUtcNow()).Select(result => result.Item);
-        var rows = BrowseRows([.. matches]);
+        var rows = BrowseRows(matches.ToArray());
         var message = rows.Length > 0 ? string.Empty
             : _text.GetString(saved.Count == 0 ? "NothingSaved" : "NoResults");
         Show(query, rows, message, keepSelection: refresh);
