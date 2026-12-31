@@ -16,4 +16,15 @@
     <x:String x:Key="GlyphVideo">&#xE714;</x:String>
     <x:String x:Key="GlyphArchive">&#xF012;</x:String>
     <x:String x:Key="GlyphCode">&#xE943;</x:String>
+    <!-- Fluent UI System Icons (MIT), bookmark 20 regular and filled: the glyph font has no filled one. -->
+    <Style x:Key="BookmarkOutlineIcon" TargetType="PathIcon">
+        <Setter Property="Data" Value="M4 4.5A2.5 2.5 0 0 1 6.5 2h7A2.5 2.5 0 0 1 16 4.5v13a.5.5 0 0 1-.8.4L10 14.12 4.8 17.9a.5.5 0 0 1-.8-.4zM6.5 3C5.67 3 5 3.67 5 4.5v12.02l4.7-3.42a.5.5 0 0 1 .6 0l4.7 3.42V4.5c0-.83-.67-1.5-1.5-1.5z" />
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+    </Style>
+    <Style x:Key="BookmarkFilledIcon" TargetType="PathIcon">
+        <Setter Property="Data" Value="M4 4.5A2.5 2.5 0 0 1 6.5 2h7A2.5 2.5 0 0 1 16 4.5v13a.5.5 0 0 1-.8.4L10 14.12 4.8 17.9a.5.5 0 0 1-.8-.4z" />
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+    </Style>
 </ResourceDictionary>

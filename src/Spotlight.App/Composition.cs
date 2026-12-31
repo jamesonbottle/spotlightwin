@@ -89,6 +89,7 @@ internal static partial class Composition
             provider.GetRequiredService<UserSettings>(),
             ui,
             TimeProvider.System));
+        services.AddSingleton(_ => new SavedStore());
         services.AddSingleton(_ => new CommandNames(commands, ui.AppRefreshAge, TimeProvider.System));
         services.AddSingleton(_ => new IndexerConnection(indexer));
         services.AddSingleton(provider => new FileSearchSource(
@@ -128,7 +129,9 @@ internal static partial class Composition
             ui,
             TimeProvider.System,
             provider.GetRequiredService<IndexerConnection>(),
-            provider.GetRequiredService<CommandNames>()));
+            provider.GetRequiredService<CommandNames>(),
+            provider.GetRequiredService<Ranker>(),
+            provider.GetRequiredService<SavedStore>()));
         services.AddSingleton(provider => new SearchView(
             provider.GetRequiredService<SearchViewModel>(), provider.GetRequiredService<SettingsViewModel>()));
         services.AddSingleton(provider => new MainWindow(
