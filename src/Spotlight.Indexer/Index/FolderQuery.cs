@@ -30,7 +30,7 @@ internal sealed class FolderQuery
     {
         _store = store;
         _query = query;
-        _head = query.LastIndexOf(Separator) + 1;
+        _head = query.LastIndexOf(Separator, StringComparison.Ordinal) + 1;
         _fallback = new int[query.Length];
         for (int index = 1, length = 0; index < query.Length; index++)
         {

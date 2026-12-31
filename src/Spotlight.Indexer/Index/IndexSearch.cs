@@ -49,7 +49,7 @@ public sealed class IndexSearch(CategoryCatalog categories, NoiseFilter noise, I
                     || query.StartsWith(root, StringComparison.OrdinalIgnoreCase));
 
             // When no folder holds the whole query, only names starting with its last part can.
-            var tail = separated ? query[(query.LastIndexOf(PathSeparator) + 1)..] : query;
+            var tail = separated ? query[(query.LastIndexOf(PathSeparator, StringComparison.Ordinal) + 1)..] : query;
             var namesOnly = folders is null || !AnyFolderHolds(folders, store, records, options);
             var required = !namesOnly ? 0 : separated ? CharacterMask.Of(tail) : Matcher.MaskOf(query);
             var starting = folders is not null && namesOnly ? tail : string.Empty;

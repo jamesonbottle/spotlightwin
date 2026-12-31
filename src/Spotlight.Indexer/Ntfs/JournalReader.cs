@@ -20,6 +20,7 @@ public static class JournalReader
         VolumeHandle volume, ulong journalId, ref long position, UsnVisitor visitor, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(volume);
+        ArgumentNullException.ThrowIfNull(visitor);
 
         var state = volume.QueryJournal();
         if (state.JournalId != journalId || position < state.FirstUsn || position > state.NextUsn)

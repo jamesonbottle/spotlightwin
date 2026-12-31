@@ -1,4 +1,3 @@
-using Spotlight.Core;
 using Xunit;
 
 namespace Spotlight.Core.Tests;

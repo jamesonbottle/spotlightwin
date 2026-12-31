@@ -1,4 +1,3 @@
-using Spotlight.Core;
 using Spotlight.Core.Models;
 using Spotlight.Core.Options;
 using Xunit;
