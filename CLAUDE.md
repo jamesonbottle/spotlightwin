@@ -113,7 +113,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Library folders (Desktop, Documents, Downloads, Music, Pictures, Videos; known-folder APIs; file search only): a source before the file search, so above every other file and folder, shortcuts included
 - Shell links (`ShellLinkOptions`: Windows tools and `shell:` folders): matched with the apps in every app mode, not in the empty-query list; left out when an app has the same name or target, or the file is missing
 - Noise: `WinSxS`, `Temp`, `$Recycle.Bin`, `node_modules`, uninstallers; `Windows\Recent` shortcuts rank as files
-- Invariants (tested): app above every file; deterministic; app-represented shortcut/exe removed; apps render first, files append, selection fixed; bounded top-N heap
+- Invariants (tested): app above every file; deterministic; app-represented shortcut/exe removed; files drawn with apps, or appended below if later than 150 ms, selection fixed; bounded top-N heap
 
 ### UI
 - Borderless, topmost, not in taskbar/Alt+Tab; cursor monitor, centered, top 18% of work area; per-monitor DPI
@@ -192,6 +192,7 @@ dotnet run -c Release --project tests/Spotlight.Benchmarks
 | Apps-only build errors | `8ba90fd`, `5133989` |
 | MSI uninstall action broke setup build | `dae6971` |
 | Right click on a result opened the settings menu | `4db7fa0` |
+| File rows left the list for a frame on each keystroke | `8bc4a4c` |
 
 ## Structure
 ```
