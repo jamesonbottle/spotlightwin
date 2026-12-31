@@ -5,6 +5,8 @@ namespace Spotlight.Core.Tests;
 
 public sealed class WheelNotchesTests
 {
+    private static readonly int[] ThirdStepTurns = [0, 0, 1, 0];
+
     [Theory]
     [InlineData(1, 120)]
     [InlineData(-1, -120)]
@@ -17,7 +19,7 @@ public sealed class WheelNotchesTests
     {
         var wheel = new WheelNotches();
 
-        Assert.Equal(new[] { 0, 0, 1, 0 }, new[] { wheel.Add(40), wheel.Add(40), wheel.Add(40), wheel.Add(40) });
+        Assert.Equal(ThirdStepTurns, new[] { wheel.Add(40), wheel.Add(40), wheel.Add(40), wheel.Add(40) });
     }
 
     [Fact]
