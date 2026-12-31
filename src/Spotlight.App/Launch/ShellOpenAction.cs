@@ -27,6 +27,14 @@ internal sealed class ShellOpenAction(ActionKind kind, FileTypeOptions fileTypes
     public async ValueTask ExecuteAsync(SearchItem item, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        if (item.ShellName.Length > 0)
+        {
+            // A task is no file for Explorer to be handed, so it is started from here.
+            PInvoke.AllowSetForegroundWindow(PInvoke.ASFW_ANY);
+            await StaTask.Run(() => ControlPanelTasks.Open(item.ShellName));
+            return;
+        }
+
         var request = item.IsCommand ? CommandRequest(item.Name) : new Request(AppsFolder.ParsingName(item), item.Arguments);
         if (kind == ActionKind.RunAsAdmin)
         {

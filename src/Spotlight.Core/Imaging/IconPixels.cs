@@ -12,6 +12,20 @@ public static class IconPixels
     /// </summary>
     public static void Premultiply(Span<byte> pixels)
     {
+        if (!HasAlpha(pixels))
+        {
+            // An icon with no alpha at all would be drawn as nothing: what has a color is opaque.
+            for (var at = 0; at < pixels.Length; at += BytesPerPixel)
+            {
+                if ((pixels[at] | pixels[at + 1] | pixels[at + 2]) != 0)
+                {
+                    pixels[at + Alpha] = byte.MaxValue;
+                }
+            }
+
+            return;
+        }
+
         if (!IsStraight(pixels))
         {
             return;
@@ -64,6 +78,19 @@ public static class IconPixels
         }
 
         return result;
+    }
+
+    private static bool HasAlpha(ReadOnlySpan<byte> pixels)
+    {
+        for (var at = 0; at < pixels.Length; at += BytesPerPixel)
+        {
+            if (pixels[at + Alpha] != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsStraight(ReadOnlySpan<byte> pixels)

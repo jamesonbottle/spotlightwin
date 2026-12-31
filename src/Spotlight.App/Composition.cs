@@ -83,6 +83,7 @@ internal static partial class Composition
             shortcuts,
             shellLinks,
             ui,
+            provider.GetRequiredService<Frecency>(),
             TimeProvider.System));
         services.AddSingleton(provider => new LibraryFolderSource(
             provider.GetRequiredService<Ranker>(),

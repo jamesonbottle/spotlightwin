@@ -14,7 +14,7 @@ public static class Elevation
         // An installed app has no path; anything with one is judged by its file.
         return !item.IsNotice
             && (item.IsCommand
-                || (item.Category == Category.App && item.Path.Length == 0)
+                || (item.Category == Category.App && item.Path.Length == 0 && item.ShellName.Length == 0)
                 || fileTypes.IsElevatable(item.Path));
     }
 }

@@ -36,7 +36,7 @@ public sealed class SavedItems
         try
         {
             var stored = JsonSerializer.Deserialize(data, SavedJson.Default.ListSearchItem) ?? [];
-            _items.AddRange(stored.Where(item => item is { Id: not null, Name: not null, Path: not null, Arguments: not null }));
+            _items.AddRange(stored.Where(item => item is { Id: not null, Name: not null, Path: not null, Arguments: not null, ShellName: not null }));
         }
         catch (JsonException)
         {

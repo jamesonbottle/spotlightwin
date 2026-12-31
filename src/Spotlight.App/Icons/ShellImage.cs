@@ -22,10 +22,15 @@ internal sealed record ShellImage(int Width, int Height, byte[] Pixels)
             : new ShellImage(width, height, IconPixels.Shrink(Pixels, Width, Height, width, height));
     }
 
-    public static unsafe ShellImage? Read(string parsingName, int size)
+    public static ShellImage? Read(string parsingName, int size)
     {
         PInvoke.SHCreateItemFromParsingName<IShellItemImageFactory>(parsingName, null, out var factory)
             .ThrowOnFailure();
+        return Read(factory, size);
+    }
+
+    public static unsafe ShellImage? Read(IShellItemImageFactory factory, int size)
+    {
         factory.GetImage(new SIZE(size, size), SIIGBF.SIIGBF_ICONONLY, out var handle);
         using (handle)
         {

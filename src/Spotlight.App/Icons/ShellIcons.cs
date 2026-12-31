@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Spotlight.App.Apps;
 using Spotlight.App.Options;
+using Spotlight.Core;
 using Spotlight.Core.Models;
 
 namespace Spotlight.App.Icons;
@@ -12,6 +13,8 @@ namespace Spotlight.App.Icons;
 /// <summary>Result icons, read off the UI thread and kept. Used from the UI thread only.</summary>
 internal sealed class ShellIcons(UiOptions options)
 {
+    private const string ControlPanelFile = "control.exe";
+
     private readonly Dictionary<(string Name, int Size), Task<ImageSource?>> _cache = [];
 
     /// <summary>Scale of the monitor the window is on.</summary>
@@ -21,8 +24,11 @@ internal sealed class ShellIcons(UiOptions options)
     public Task<ImageSource?> GetAsync(SearchItem item)
     {
         var size = (int)Math.Round((double)Application.Current.Resources["GlyphSize"] * Scale);
-        var key = (AppsFolder.ParsingName(item), size);
-        if (!_cache.TryGetValue(key, out var icon))
+        var key = (item.ShellName.Length > 0 ? item.ShellName : AppsFolder.ParsingName(item), size);
+
+        // A load that failed is not kept: the shell may answer the next time.
+        if (!_cache.TryGetValue(key, out var icon)
+            || (icon.IsCompleted && (!icon.IsCompletedSuccessfully || icon.Result is null)))
         {
             if (_cache.Count >= options.IconCacheSize)
             {
@@ -30,30 +36,48 @@ internal sealed class ShellIcons(UiOptions options)
             }
 
             var source = Math.Max(size, (int)(double)Application.Current.Resources["IconSourceSize"]);
-            _cache[key] = icon = LoadAsync(key.Item1, size, source);
+            _cache[key] = icon = LoadAsync(item, size, source);
         }
 
         return icon;
     }
 
-    private static async Task<ImageSource?> LoadAsync(string parsingName, int size, int source)
+    private static async Task<ImageSource?> LoadAsync(SearchItem item, int size, int source)
+    {
+        var image = await TryReadAsync(() => item.ShellName.Length > 0
+            ? ControlPanelTasks.IconOf(item.ShellName) is { } task
+                ? ShellImage.Read(task, source)?.Fit(size)
+                : null
+            : ShellImage.Read(AppsFolder.ParsingName(item), source)?.Fit(size));
+
+        // A Windows tool or task is never left blank: it gets the Control Panel's icon.
+        if (image is null && (item.ShellName.Length > 0 || ShellLinks.IsLink(item)))
+        {
+            var controlPanel = Path.Combine(Environment.SystemDirectory, ControlPanelFile);
+            image = await TryReadAsync(() => ShellImage.Read(controlPanel, source)?.Fit(size));
+        }
+
+        if (image is null)
+        {
+            // The type glyph stays.
+            return null;
+        }
+
+        var bitmap = new WriteableBitmap(image.Width, image.Height);
+        image.Pixels.CopyTo(bitmap.PixelBuffer);
+        return bitmap;
+    }
+
+    private static async Task<ShellImage?> TryReadAsync(Func<ShellImage?> read)
     {
         try
         {
-            var image = await StaTask.Run(() => ShellImage.Read(parsingName, source)?.Fit(size));
-            if (image is null)
-            {
-                return null;
-            }
-
-            var bitmap = new WriteableBitmap(image.Width, image.Height);
-            image.Pixels.CopyTo(bitmap.PixelBuffer);
-            return bitmap;
+            return await StaTask.Run(read);
         }
         catch (Exception exception) when (exception
-            is COMException or IOException or ArgumentException or UnauthorizedAccessException)
+            is COMException or IOException or ArgumentException or UnauthorizedAccessException
+            or InvalidCastException or NotImplementedException or OutOfMemoryException)
         {
-            // The type glyph stays.
             return null;
         }
     }

@@ -46,6 +46,7 @@ public sealed partial class App : Application, IDisposable
             search.Reload();
         };
 
+        settings.ToolsChanged += (_, _) => search.Refresh();
         settings.UserAppsOnlyChanged += (_, _) =>
         {
             apps.RefreshIfStale();

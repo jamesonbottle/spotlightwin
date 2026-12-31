@@ -35,4 +35,14 @@ public sealed class IconPixelsTests
 
         Assert.Equal([30, 30, 30, 255, 150, 150, 150, 255], result);
     }
+
+    [Fact]
+    public void AnIconWithoutAlphaIsNotDrawnAsNothing()
+    {
+        byte[] pixels = [10, 20, 30, 0, 0, 0, 0, 0];
+
+        IconPixels.Premultiply(pixels);
+
+        Assert.Equal([10, 20, 30, byte.MaxValue, 0, 0, 0, 0], pixels);
+    }
 }

@@ -1,5 +1,6 @@
 using Spotlight.Core.Models;
 using Spotlight.Core.Options;
+using Spotlight.Core.Settings;
 using Spotlight.Core.Ranking;
 using Xunit;
 
@@ -57,6 +58,54 @@ public sealed class ShellLinksTests
         Assert.Contains(link, ShellLinks.NotAmong(Find(), [app]));
         Assert.False(new AppRepresentation([app], new FileTypeOptions()).Covers(link));
     }
+
+    [Fact]
+    public void ATaskIsAnAppThatCannotRunAsAdministrator()
+    {
+        var task = Assert.Single(ShellLinks.Tasks([("Create partitions", "::{a}")]));
+
+        Assert.Equal(Category.App, task.Category);
+        Assert.Equal("::{a}", task.ShellName);
+        Assert.False(Elevation.Offers(task, new FileTypeOptions()));
+    }
+
+    [Fact]
+    public void TasksWithoutANameOrWithARepeatedOneAreLeftOut() =>
+        Assert.Equal(
+            ["::{a}"],
+            ShellLinks.Tasks([("Mouse", "::{a}"), ("mouse", "::{b}"), (" ", "::{c}"), ("Keys", "")])
+                .Select(task => task.ShellName));
+
+    [Fact]
+    public void ASavedTaskKeepsItsShellName()
+    {
+        var saved = new SavedItems();
+        saved.Toggle(ShellLinks.Tasks([("Mouse", "::{a}")])[0]);
+
+        var loaded = new SavedItems();
+        loaded.Load(saved.Serialize());
+
+        Assert.Equal("::{a}", Assert.Single(loaded.Items).ShellName);
+    }
+
+    [Theory]
+    [InlineData(ToolList.Standard, "App")]
+    [InlineData(ToolList.All, "App,Services,Credential Manager,Group Policy Editor,Mouse")]
+    [InlineData(ToolList.MostUsed, "App,Services,Mouse")]
+    public void TheListHoldsTheToolsThatWereChosen(ToolList choice, string expected)
+    {
+        var app = new SearchItem("app", "App", Category.App);
+        var tasks = ShellLinks.Tasks([("Mouse", "::{a}")]);
+
+        var listed = ShellLinks.Listed(
+            [app], Find(), tasks, choice, tool => tool.Name is "Services" or "Mouse");
+
+        Assert.Equal(expected.Split(','), listed.Select(item => item.Name));
+    }
+
+    [Fact]
+    public void MostUsedDropsAListedLinkThatWasNeverOpened() =>
+        Assert.Empty(ShellLinks.Listed(Find(), Find(), [], ToolList.MostUsed, _ => false));
 
     [Fact]
     public void EveryDefaultLinkHasItsOwnName()

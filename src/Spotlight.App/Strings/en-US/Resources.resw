@@ -18,6 +18,10 @@
   <data name="AppsOnlyItem.Text" xml:space="preserve"><value>Apps only</value></data>
   <data name="RunAsAdminItem.Text" xml:space="preserve"><value>Run as administrator</value></data>
   <data name="OpenLocationItem.Text" xml:space="preserve"><value>Open file location</value></data>
+  <data name="ToolsItem.Text" xml:space="preserve"><value>Windows tools in list</value></data>
+  <data name="StandardToolsItem.Text" xml:space="preserve"><value>Default</value></data>
+  <data name="AllToolsItem.Text" xml:space="preserve"><value>Show all</value></data>
+  <data name="MostUsedToolsItem.Text" xml:space="preserve"><value>Show most used</value></data>
   <data name="UserAppsOnlyItem.Text" xml:space="preserve"><value>User apps only</value></data>
   <data name="SettingsNotSaved" xml:space="preserve"><value>Could not save</value></data>
   <data name="SaveItem.Text" xml:space="preserve"><value>Save</value></data>

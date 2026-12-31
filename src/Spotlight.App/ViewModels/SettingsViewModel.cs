@@ -1,10 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Windows.ApplicationModel.Resources;
 using Spotlight.App.Settings;
+using Spotlight.Core.Settings;
 
 namespace Spotlight.App.ViewModels;
 
-/// <summary>The right-click menu: start at sign-in, the Windows key, apps only and user apps only.</summary>
+/// <summary>The right-click menu: start at sign-in, the Windows key, apps only, the Windows tools listed and user apps only.</summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly UserSettings _settings;
@@ -22,7 +23,20 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial bool AppsOnly { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OffersTools))]
     public partial bool UserAppsOnly { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ListsStandardTools), nameof(ListsAllTools), nameof(ListsMostUsedTools))]
+    public partial ToolList Tools { get; set; }
+
+    public bool OffersTools => !UserAppsOnly;
+
+    public bool ListsStandardTools => Tools == ToolList.Standard;
+
+    public bool ListsAllTools => Tools == ToolList.All;
+
+    public bool ListsMostUsedTools => Tools == ToolList.MostUsed;
 
     public bool HasNote => Note.Length > 0;
 
@@ -35,6 +49,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         OpensWithWinKey = _settings.OpensWithWinKey;
         AppsOnly = _settings.AppsOnly;
         UserAppsOnly = _settings.UserAppsOnly;
+        Tools = _settings.Tools;
         StartsAtSignIn = AutoStart.IsEnabled;
     }
 
@@ -80,6 +95,17 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         UserAppsOnly = userAppsOnly;
         await SaveAsync(_settings.SetUserAppsOnlyAsync(userAppsOnly, CancellationToken.None));
+    }
+
+    public async Task SetToolsAsync(ToolList tools)
+    {
+        if (tools == Tools)
+        {
+            return;
+        }
+
+        Tools = tools;
+        await SaveAsync(_settings.SetToolsAsync(tools, CancellationToken.None));
     }
 
     private async Task SaveAsync(Task saving)

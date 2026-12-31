@@ -137,6 +137,26 @@
                     x:Uid="AppsOnlyItem"
                     IsChecked="{x:Bind Settings.AppsOnly, Mode=OneWay}"
                     Click="OnAppsOnlyClicked" />
+                <!-- Above user apps only, which stays the last item. -->
+                <MenuFlyoutSubItem
+                    x:Uid="ToolsItem"
+                    Visibility="{x:Bind Settings.OffersTools, Mode=OneWay}">
+                    <RadioMenuFlyoutItem
+                        x:Uid="StandardToolsItem"
+                        GroupName="Tools"
+                        IsChecked="{x:Bind Settings.ListsStandardTools, Mode=OneWay}"
+                        Click="OnStandardToolsClicked" />
+                    <RadioMenuFlyoutItem
+                        x:Uid="AllToolsItem"
+                        GroupName="Tools"
+                        IsChecked="{x:Bind Settings.ListsAllTools, Mode=OneWay}"
+                        Click="OnAllToolsClicked" />
+                    <RadioMenuFlyoutItem
+                        x:Uid="MostUsedToolsItem"
+                        GroupName="Tools"
+                        IsChecked="{x:Bind Settings.ListsMostUsedTools, Mode=OneWay}"
+                        Click="OnMostUsedToolsClicked" />
+                </MenuFlyoutSubItem>
                 <ToggleMenuFlyoutItem
                     x:Name="UserAppsOnlyItem"
                     x:Uid="UserAppsOnlyItem"

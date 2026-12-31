@@ -48,6 +48,17 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.True(store.Load(out _).OpensWithWinKey);
     }
 
+    [Fact]
+    public async Task TheListedToolsAreStandardUntilChosenAndAreKept()
+    {
+        var store = new SettingsStore(_folder);
+        Assert.Equal(ToolList.Standard, store.Load(out _).Tools);
+
+        await store.SaveAsync(new AppSettings { Tools = ToolList.MostUsed }, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ToolList.MostUsed, store.Load(out _).Tools);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

@@ -1,5 +1,6 @@
 using Spotlight.Core.Models;
 using Spotlight.Core.Options;
+using Spotlight.Core.Settings;
 
 namespace Spotlight.Core;
 
@@ -40,6 +41,53 @@ public static class ShellLinks
         }
 
         return found;
+    }
+
+    /// <returns>True for an item made from a configured link.</returns>
+    public static bool IsLink(SearchItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return item.Id.StartsWith(IdPrefix, StringComparison.Ordinal);
+    }
+
+    /// <summary>Windows tasks as apps, one for each name; entries without a name are left out.</summary>
+    public static IReadOnlyList<SearchItem> Tasks(IEnumerable<(string Name, string ShellName)> tasks)
+    {
+        ArgumentNullException.ThrowIfNull(tasks);
+
+        return
+        [
+            .. tasks
+                .Where(task => !string.IsNullOrWhiteSpace(task.Name) && task.ShellName.Length > 0)
+                .DistinctBy(task => task.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(task => new SearchItem(task.ShellName, task.Name, Category.App) { ShellName = task.ShellName }),
+        ];
+    }
+
+    /// <summary>The list shown before anything is typed, with the Windows tools the choice asks for.</summary>
+    /// <param name="apps">What is listed as it is; it may hold some of the links.</param>
+    /// <param name="used">True for a tool that has been opened.</param>
+    public static IReadOnlyList<SearchItem> Listed(
+        IReadOnlyList<SearchItem> apps,
+        IReadOnlyList<SearchItem> links,
+        IReadOnlyList<SearchItem> tasks,
+        ToolList choice,
+        Func<SearchItem, bool> used)
+    {
+        ArgumentNullException.ThrowIfNull(apps);
+        ArgumentNullException.ThrowIfNull(used);
+
+        if (choice == ToolList.Standard)
+        {
+            return apps;
+        }
+
+        SearchItem[] linked = [.. apps, .. NotAmong(links, apps)];
+        SearchItem[] all = [.. linked, .. NotAmong(tasks, linked)];
+        return choice == ToolList.All
+            ? all
+            : [.. all.Where(item => !(IsLink(item) || item.ShellName.Length > 0) || used(item))];
     }
 
     /// <summary>The links no app already stands for, by name or by the file it starts.</summary>

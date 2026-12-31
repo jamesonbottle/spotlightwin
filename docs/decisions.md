@@ -308,6 +308,14 @@
 - **No `.url` or `.lnk` files:** writing shortcuts for the app to find was rejected: files to create,
   update and remove at uninstall.
 
+## Windows tasks (2027-01-01)
+
+- **The shell's All Tasks folder (owner asked for every task):** names, icons and the ways to start
+  them come from Windows, in its language. Adding each to the list of links was rejected: hundreds of
+  entries that differ between editions. The list stays for what the folder lacks.
+- **Found again by listing the folder:** parsing a task's name back into an item was not relied on.
+- **`ShellExecuteEx` with the item's ID list:** `IShellDispatch2.ShellExecute` takes a file name.
+
 ## Scroll indicator (2026-12-31)
 
 - **Templates (owner asked):** the list's scroller keeps its behavior and is given a `ScrollBar`

@@ -9,6 +9,9 @@ public sealed class AppSettings
     /// <summary>Apps come from the taskbar pins, desktops and Start menu, not the full installed list.</summary>
     public bool UserAppsOnly { get; set; }
 
+    /// <summary>Has no effect under user apps only.</summary>
+    public ToolList Tools { get; set; }
+
     /// <summary>A tap of the Windows key opens the search window instead of the Start menu.</summary>
     public bool OpensWithWinKey { get; set; }
 }

@@ -16,6 +16,9 @@ public sealed record SearchItem(
     /// <summary>What <see cref="Path"/> is started with; empty for nearly everything.</summary>
     public string Arguments { get; init; } = string.Empty;
 
+    /// <summary>The shell's parsing name of an item that is neither a file nor an installed app; else empty.</summary>
+    public string ShellName { get; init; } = string.Empty;
+
     /// <summary>A row that says something and may offer an action, rather than a match.</summary>
     public bool IsNotice { get; init; }
 

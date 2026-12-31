@@ -8,6 +8,7 @@ using Spotlight.App.Styles;
 using Spotlight.App.ViewModels;
 using Spotlight.Core;
 using Spotlight.Core.Matching;
+using Spotlight.Core.Settings;
 using Windows.Foundation;
 using Windows.System;
 using Windows.UI.Core;
@@ -275,6 +276,15 @@ public sealed partial class SearchView : UserControl
 
     private async void OnAppsOnlyClicked(object sender, RoutedEventArgs e) =>
         await Settings.SetAppsOnlyAsync(AppsOnlyItem.IsChecked);
+
+    private async void OnStandardToolsClicked(object sender, RoutedEventArgs e) =>
+        await Settings.SetToolsAsync(ToolList.Standard);
+
+    private async void OnAllToolsClicked(object sender, RoutedEventArgs e) =>
+        await Settings.SetToolsAsync(ToolList.All);
+
+    private async void OnMostUsedToolsClicked(object sender, RoutedEventArgs e) =>
+        await Settings.SetToolsAsync(ToolList.MostUsed);
 
     private async void OnUserAppsOnlyClicked(object sender, RoutedEventArgs e) =>
         await Settings.SetUserAppsOnlyAsync(UserAppsOnlyItem.IsChecked);
