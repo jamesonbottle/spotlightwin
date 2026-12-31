@@ -10,7 +10,7 @@ public sealed class ShortcutOptions
         ["steam:", "com.epicgames.launcher:", "uplay:", "origin2:", "battlenet:"];
 
     /// <summary>
-    /// Folders of the all-users Start menu left out of the user's apps. Some have one name on disk and
+    /// Folders of either Start menu left out of the user's apps. Some have one name on disk and
     /// another in the menu, so both are here.
     /// </summary>
     public IReadOnlyList<string> ExcludedUserAppFolders { get; set; } =

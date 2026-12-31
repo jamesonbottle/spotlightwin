@@ -13,7 +13,7 @@ public sealed class UserAppTests
     [Fact]
     public void AShortcutIsListedAsAnAppUnderItsName()
     {
-        var app = ProgramShortcuts.AsApp(Folder + "Paint.lnk");
+        var app = App("Paint.lnk");
 
         Assert.Equal("Paint", app.Name);
         Assert.Equal(Category.App, app.Category);
@@ -32,35 +32,43 @@ public sealed class UserAppTests
             excluded, ProgramShortcuts.IsInFolder(path, Folder, new ShortcutOptions().ExcludedUserAppFolders));
     }
 
+    private static SearchItem App(string name) =>
+        ProgramShortcuts.AsApp(Folder + name, Path.GetFileNameWithoutExtension(name));
+
     [Theory]
     [InlineData("tool.exe")]
     [InlineData("tool.lnk")]
     public void TheSameFileFromTheFileSearchIsHidden(string name)
     {
-        var apps = new AppRepresentation([ProgramShortcuts.AsApp(Folder + name)], new FileTypeOptions());
+        var apps = new AppRepresentation([App(name)], new FileTypeOptions());
 
         Assert.True(apps.Covers(new SearchItem("hit", name, Category.LooseExecutable, Folder + name)));
     }
 
+    [Theory]
+    [InlineData("explorer.exe", "Windows Explorer", "Windows Explorer")]
+    [InlineData("explorer.exe", " ", null)]
+    [InlineData("tool.exe", "tool.exe", null)]
+    [InlineData("Editor.lnk", null, "Editor")]
+    public void AProgramNeedsATitleOfItsOwn(string name, string? description, string? expected) =>
+        Assert.Equal(expected, ProgramShortcuts.TitleOf(Folder + name, () => description));
+
     [Fact]
-    public void EveryUserAppIsAmongAllApps()
+    public void EveryTitledAppAndShellLinkIsListed()
     {
         var paint = new SearchItem("paint-id", "Paint", Category.App, TargetPath: Folder + "mspaint.exe");
-        SearchItem[] shortcuts =
-        [
-            ProgramShortcuts.AsApp(Folder + "Paint.lnk"),
-            ProgramShortcuts.AsApp(Folder + "mspaint.exe"),
-            ProgramShortcuts.AsApp(Folder + "Portable Tool.lnk"),
-        ];
+        var bare = new SearchItem("bare-id", "helper.exe", Category.App);
+        SearchItem[] shortcuts = [App("Paint.lnk"), App("mspaint.exe"), App("Portable Tool.lnk")];
+        SearchItem[] links = [App("Group Policy Editor.msc"), App("Portable Tool.msc")];
 
-        var all = AppList.WithShortcuts([paint], shortcuts);
+        var all = AppList.All([paint, bare], shortcuts, links);
 
-        Assert.Equal(["Paint", "Portable Tool"], all.Select(app => app.Name));
+        Assert.Equal(["Paint", "Portable Tool", "Group Policy Editor"], all.Select(app => app.Name));
     }
 
     [Theory]
     [InlineData("game.url", false)]
     [InlineData("tool.lnk", true)]
     public void RunAsAdministratorGoesByTheFile(string name, bool offered) =>
-        Assert.Equal(offered, Elevation.Offers(ProgramShortcuts.AsApp(Folder + name), new FileTypeOptions()));
+        Assert.Equal(offered, Elevation.Offers(App(name), new FileTypeOptions()));
 }

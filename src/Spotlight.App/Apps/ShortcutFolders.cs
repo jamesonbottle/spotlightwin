@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Spotlight.Core;
 using Spotlight.Core.Models;
 using Spotlight.Core.Options;
@@ -14,21 +15,22 @@ internal static class ShortcutFolders
     /// <summary>Program shortcuts listed with the installed apps while only apps are searched.</summary>
     public static IReadOnlyList<SearchItem> Read(ShortcutOptions options) =>
         // Taskbar pins are kept below Quick Launch.
-        AsApps(Read(options, [.. StartAndDesktop(), (QuickLaunch(), true)]));
+        Read(options, [.. StartAndDesktop(), (QuickLaunch(), true)]);
 
     /// <summary>What the user keeps at hand, listed as the apps themselves.</summary>
     public static IReadOnlyList<SearchItem> ReadUserApps(ShortcutOptions options)
     {
         var pins = Path.Combine(QuickLaunch(), PinsFolder, TaskbarFolder);
-        var programs = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms);
-        return AsApps(Read(
+        string[] menus =
+        [
+            Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
+        ];
+        return Read(
             options,
             [.. StartAndDesktop(), (pins, false)],
-            path => ProgramShortcuts.IsInFolder(path, programs, options.ExcludedUserAppFolders)));
+            path => menus.Any(menu => ProgramShortcuts.IsInFolder(path, menu, options.ExcludedUserAppFolders)));
     }
-
-    private static List<SearchItem> AsApps(List<SearchItem> shortcuts) =>
-        shortcuts.Select(item => ProgramShortcuts.AsApp(item.Path)).ToList();
 
     private static (string Path, bool Deep)[] StartAndDesktop() =>
     [
@@ -54,11 +56,11 @@ internal static class ShortcutFolders
             foreach (var path in Directory.EnumerateFiles(folder, "*", enumeration))
             {
                 var name = Path.GetFileName(path);
-                if (excluded?.Invoke(path) != true && IsListed(path, name, options))
+                if (excluded?.Invoke(path) != true
+                    && IsListed(path, name, options)
+                    && ProgramShortcuts.TitleOf(path, () => DescriptionOf(path)) is { } title)
                 {
-                    found.TryAdd(
-                        Path.GetFileNameWithoutExtension(name),
-                        new SearchItem(path, name, Category.LooseExecutable, path));
+                    found.TryAdd(title, ProgramShortcuts.AsApp(path, title));
                 }
             }
         }
@@ -75,6 +77,18 @@ internal static class ShortcutFolders
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             return false;
+        }
+    }
+
+    private static string? DescriptionOf(string path)
+    {
+        try
+        {
+            return FileVersionInfo.GetVersionInfo(path).FileDescription;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return null;
         }
     }
 

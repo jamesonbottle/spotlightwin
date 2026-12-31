@@ -9,8 +9,9 @@ using Spotlight.Core.Ranking;
 namespace Spotlight.App.Apps;
 
 /// <summary>
-/// Installed programs, with the program shortcuts while only apps are searched, or only those the user
-/// keeps at hand. A query also matches the shell links.
+/// Installed programs, or every app while only apps are searched, or only those the user keeps at
+/// hand. The shell links are listed with every app, only matched by a query beside the installed
+/// programs, and left out of the user's apps.
 /// </summary>
 internal sealed class AppSearchSource(
     Ranker ranker,
@@ -23,7 +24,9 @@ internal sealed class AppSearchSource(
 {
     private readonly CachedItems _installed = new(AppsFolder.Read, options.AppRefreshAge, time);
     private readonly CachedItems _all = new(
-        () => AppList.WithShortcuts(AppsFolder.Read(), ShortcutFolders.Read(shortcuts)), options.AppRefreshAge, time);
+        () => AppList.All(AppsFolder.Read(), ShortcutFolders.Read(shortcuts), FindLinks(shellLinks)),
+        options.AppRefreshAge,
+        time);
     private readonly CachedItems _users =
         new(() => ShortcutFolders.ReadUserApps(shortcuts), options.AppRefreshAge, time);
     private readonly CachedItems _links = new(() => FindLinks(shellLinks), options.AppRefreshAge, time);
@@ -43,8 +46,11 @@ internal sealed class AppSearchSource(
     public async ValueTask<IReadOnlyList<SearchResult>> SearchAsync(
         string query, int limit, CancellationToken cancellationToken)
     {
-        var apps = await Current.GetAsync(cancellationToken);
-        var links = ShellLinks.NotAmong(await _links.GetAsync(cancellationToken), apps);
+        var source = Current;
+        var apps = await source.GetAsync(cancellationToken);
+        var links = source == _installed
+            ? ShellLinks.NotAmong(await _links.GetAsync(cancellationToken), apps)
+            : [];
         return ranker.Rank(apps.Concat(links), query, limit, time.GetUtcNow());
     }
 

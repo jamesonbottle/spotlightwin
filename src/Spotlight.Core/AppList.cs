@@ -11,11 +11,18 @@ public static class AppList
     public const char Other = '#';
 
     /// <summary>
-    /// The installed apps and the shortcuts none of them stands for, by name or by the file it starts.
+    /// Every app with a title: the installed ones, then the shortcuts and the shell links that none
+    /// before them stands for, by name or by the file it starts.
     /// </summary>
-    public static IReadOnlyList<SearchItem> WithShortcuts(
-        IReadOnlyList<SearchItem> installed, IReadOnlyList<SearchItem> shortcuts) =>
-        [.. installed, .. ShellLinks.NotAmong(shortcuts, installed)];
+    public static IReadOnlyList<SearchItem> All(
+        IReadOnlyList<SearchItem> installed,
+        IReadOnlyList<SearchItem> shortcuts,
+        IReadOnlyList<SearchItem> links)
+    {
+        SearchItem[] apps = [.. installed.Where(app => ProgramShortcuts.IsTitle(app.Name))];
+        SearchItem[] kept = [.. apps, .. ShellLinks.NotAmong(shortcuts, apps)];
+        return [.. kept, .. ShellLinks.NotAmong(links, kept)];
+    }
 
     public static IReadOnlyList<SearchItem> Sort(IEnumerable<SearchItem> apps)
     {
