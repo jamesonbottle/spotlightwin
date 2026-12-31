@@ -2,7 +2,6 @@ using System.IO.Pipes;
 using System.Security.Principal;
 using Spotlight.Contracts;
 using Spotlight.Core;
-using Spotlight.Core.Models;
 using Spotlight.Core.Options;
 using Spotlight.Core.Ranking;
 using Spotlight.Indexer.Index;

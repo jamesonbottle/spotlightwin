@@ -15,7 +15,7 @@ using Spotlight.App.Windowing;
 
 namespace Spotlight.App;
 
-public partial class App : Application, IDisposable
+public sealed partial class App : Application, IDisposable
 {
     private IHost? _host;
     private GlobalHotkey? _hotkey;

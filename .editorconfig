@@ -77,6 +77,8 @@ dotnet_naming_rule.private_fields.severity = warning
 
 # Continuations in the app belong on the UI thread.
 [src/Spotlight.App/**.cs]
+# WinUI generates public parts for the XAML classes and the types they show.
+dotnet_diagnostic.CA1515.severity = none
 dotnet_diagnostic.CA2007.severity = none
 
 # The tests and benchmarks use these types.
@@ -102,6 +104,8 @@ dotnet_diagnostic.CA1819.severity = none
 
 # The test and benchmark frameworks need public types and pass the arguments, and xunit keeps its own context.
 [tests/**.cs]
+# Random numbers make sample data here, not secrets.
+dotnet_diagnostic.CA5394.severity = none
 dotnet_diagnostic.CA1062.severity = none
 dotnet_diagnostic.CA1515.severity = none
 dotnet_diagnostic.CA2007.severity = none
