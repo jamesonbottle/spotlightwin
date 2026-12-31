@@ -416,10 +416,11 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private void ShowSaved(string query, bool refresh)
     {
         var saved = _saved.Items;
-        var items = query.Length == 0
-            ? AppList.Sort(saved)
+        // A query only narrows the list: it stays A–Z.
+        var matches = query.Length == 0
+            ? saved
             : _ranker.Rank(saved, query, Math.Max(saved.Count, 1), _time.GetUtcNow()).Select(result => result.Item);
-        var rows = items.Select(_rows.Create).ToArray();
+        var rows = BrowseRows([.. matches]);
         var message = rows.Length > 0 ? string.Empty
             : _text.GetString(saved.Count == 0 ? "NothingSaved" : "NoResults");
         Show(query, rows, message, keepSelection: refresh);

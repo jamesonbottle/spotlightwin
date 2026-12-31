@@ -124,7 +124,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Keys: Alt+Space toggle (not registered while the Windows key opens the window); Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
-- Saved items: bookmark button in the type glyph column of the query row, left of the magnifier (Fluent UI System Icons, outline off, filled on); on: lists every saved item A–Z and a query searches only them, whatever the app modes; off again on hide; any result is saved or removed from its right-click menu
+- Saved items: bookmark button in the type glyph column of the query row, left of the magnifier (Fluent UI System Icons, outline off, filled on); on: lists every saved item and a query narrows them, always A–Z, whatever the app modes; off again on hide; any result is saved or removed from its right-click menu
 - Query row: magnifier in the shell icon column, beside the text (in command mode a `>` chevron of the same size and center, placeholder "Run"); text aligned with titles
 - No clear button, type label, thumbnails, emoji, third-party fonts
 - Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme; program file and shortcut white with black outline, 16–256 px
