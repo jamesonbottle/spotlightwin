@@ -288,7 +288,8 @@ foreach ($mode in 'light', 'dark') {
         [Ui.User32]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero)
         Start-Sleep -Seconds 2
         Shot "$mode-admin-menu"
-        Keys '{DOWN}{ENTER}'
+        # The menu opens with its first item focused; an arrow would move off it.
+        Keys '{ENTER}'
         Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "$mode the row menu runs the result"
         Check (Wait-Until { -not (Visible) }) "$mode window hides after the row menu"
         Keys '% '
@@ -307,7 +308,7 @@ foreach ($mode in 'light', 'dark') {
         Keys 'spotlightprobe'
         Start-Sleep -Seconds 5
         Shot "$mode-file"
-        # A text file is not elevatable, so opening its location is the only item of its menu.
+        # A text file is not elevatable, so opening its location is the first item of its menu.
         if (Get-Process explorer -ErrorAction SilentlyContinue) {
             $shell = New-Object -ComObject Shell.Application
             $profileName = Split-Path $env:USERPROFILE -Leaf
@@ -318,7 +319,7 @@ foreach ($mode in 'light', 'dark') {
             [Ui.User32]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero)
             Start-Sleep -Seconds 2
             Shot "$mode-location-menu"
-            Keys '{DOWN}{ENTER}'
+            Keys '{ENTER}'
             Check (Wait-Until { @(Folders).Count -gt 0 }) "$mode the row menu opens the file's folder"
             Shot "$mode-location"
             Folders | ForEach-Object { $_.Quit() }

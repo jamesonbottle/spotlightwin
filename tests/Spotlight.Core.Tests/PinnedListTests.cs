@@ -1,4 +1,5 @@
 using Spotlight.Core.Models;
+using Xunit;
 
 namespace Spotlight.Core.Tests;
 
