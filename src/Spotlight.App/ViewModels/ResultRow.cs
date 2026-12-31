@@ -18,6 +18,9 @@ public sealed partial class ResultRow(
 
     public string Glyph { get; } = glyph;
 
+    /// <summary>Set for a row new to the list; the view clears it as it starts the fade.</summary>
+    public bool FadesIn { get; set; }
+
     [ObservableProperty]
     public partial ImageSource? Icon { get; set; }
 

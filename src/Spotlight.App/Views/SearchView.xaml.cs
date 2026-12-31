@@ -307,6 +307,20 @@ public sealed partial class SearchView : UserControl
 
         // With a row to show, the list has its panel.
         AttachWheel();
+        if (args.ItemContainer.ContentTemplateRoot is { } content)
+        {
+            // Containers are reused, so a row that does not fade undoes what the last one left.
+            if (row.FadesIn)
+            {
+                row.FadesIn = false;
+                Motion.FadeIn(content, "IndexedFadeDuration", Motion.Gentle);
+            }
+            else
+            {
+                Motion.Show(content);
+            }
+        }
+
         _ = ViewModel.LoadIconAsync(row);
     }
 
@@ -357,7 +371,7 @@ public sealed partial class SearchView : UserControl
         CenterMessage.Visibility = empty && message.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (wasHidden && message.Length > 0)
         {
-            Motion.FadeIn(shown, "EmptyFadeDuration");
+            Motion.FadeIn(shown, "EmptyFadeDuration", Motion.Quick);
         }
     }
 }

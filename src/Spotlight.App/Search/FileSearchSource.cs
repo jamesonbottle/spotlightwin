@@ -70,7 +70,7 @@ internal sealed class FileSearchSource(
         var best = new TopN<SearchResult>(limit * 2, _order);
         foreach (var hit in hits)
         {
-            var item = new SearchItem(hit.Path, hit.Name, hit.Category, hit.Path);
+            var item = new SearchItem(hit.Path, hit.Name, hit.Category, hit.Path) { IsIndexed = true };
             best.Add(new SearchResult(item, hit.Match, hit.IsNoisy, frecency.Score(item.Id, now)));
         }
 

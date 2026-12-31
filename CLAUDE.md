@@ -138,9 +138,10 @@ Flow: hotkey → type → Enter. Apps rank above files.
 | Show / hide (also after a launch): whole-window fade | 100 / 100 |
 | Empty/error row: fade in | 130 |
 | Selection cross-fade | 80 |
+| Indexed row new to the list: fade in | 200 |
 
 - Platform transitions first; decelerate in, accelerate out; no bounce, overshoot, scale, stagger, slide
-- Result list: no item animations (add, remove, reorder)
+- Result list: no item animations (add, remove, reorder), except the fade in of a new indexed row; indexed rows stay until the index answers the next query
 - Diff by stable ID, never clear/refill; unchanged rows static
 - New keystroke retargets from current values; input never delayed
 - No resize after the window is placed

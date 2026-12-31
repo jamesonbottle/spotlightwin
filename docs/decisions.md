@@ -243,6 +243,9 @@
   grouping through `CollectionViewSource` was rejected: a second list source and item path beside the
   results, with more to keep trim-safe.
 - **No item animations (owner):** the implicit show, hide and move animations of rows were removed.
+- **Indexed rows fade in (owner):** only a row new to the list, over 200 ms; rows leave at once.
+  Rows already listed are held until the index answers, so app rows are not delayed. Holding the
+  whole list back for the index was tried and taken back at the owner's request.
 
 ## User apps only (2026-12-30)
 

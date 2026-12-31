@@ -349,6 +349,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var pending = _sources
             .Select(source => source.SearchAsync(query, _search.MaxResults, cancellation).AsTask())
             .ToList();
+        // Indexed rows already on screen stay until the index answers again: drawn without them,
+        // they would leave for a frame on every keystroke.
+        SearchResult[] held = Rows.Select(row => row.Result).Where(result => result.Item.IsIndexed).ToArray();
         // Sources are in rank order: apps render first, later ones only append below.
         IReadOnlyList<SearchResult> shown = [];
         for (var index = 0; index < pending.Count; index++)
@@ -360,7 +363,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             if (last || (shown.Count > 0 && !refresh))
             {
                 var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
-                Show(query, shown.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
+                var listed = last ? shown : ResultMerge.Append(shown, held, _search.MaxResults, _fileTypes);
+                Show(query, listed.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
             }
         }
     }
@@ -374,6 +378,12 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         _shownQuery = query;
         _command = command;
         var selected = keepSelection && SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
+        foreach (var row in rows.Where(row => row.Result.Item.IsIndexed))
+        {
+            // Only a row that was not on screen fades; one that stays is left alone.
+            row.FadesIn = !Rows.Any(listed => ResultRow.Same(listed, row));
+        }
+
         ListSync.Apply(Rows, rows, ResultRow.Same);
 
         var index = selected is null ? -1 : Rows.IndexOf(selected);
