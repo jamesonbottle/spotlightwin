@@ -193,6 +193,7 @@ dotnet run -c Release --project tests/Spotlight.Benchmarks
 | Apps-only build errors | `8ba90fd`, `5133989` |
 | MSI uninstall action broke setup build | `dae6971` |
 | Right click on a result opened the settings menu | `4db7fa0` |
+| File rows left the list for a frame on each keystroke | `d99c502` |
 
 ## Structure
 ```
