@@ -1,0 +1,24 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <!-- The shipped programs only: tests keep their stack traces and exception messages. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- Code: optimized for speed, which also applies the runtime's profile data; equal bodies are one. -->
+    <Optimize>true</Optimize>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <IlcFoldIdenticalMethodBodies>true</IlcFoldIdenticalMethodBodies>
+    <TrimMode>full</TrimMode>
+    <!-- Debugging and diagnostics: none of it is published. -->
+    <DebuggerSupport>false</DebuggerSupport>
+    <StackTraceSupport>false</StackTraceSupport>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <EventSourceSupport>false</EventSourceSupport>
+    <MetricsSupport>false</MetricsSupport>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+    <TrimmerRemoveSymbols>true</TrimmerRemoveSymbols>
+    <NativeDebugSymbols>false</NativeDebugSymbols>
+    <!-- Nothing here goes on the network. -->
+    <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
+    <Http3Support>false</Http3Support>
+    <XmlResolverIsNetworkingEnabledByDefault>false</XmlResolverIsNetworkingEnabledByDefault>
+  </PropertyGroup>
+</Project>

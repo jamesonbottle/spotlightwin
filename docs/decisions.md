@@ -328,3 +328,13 @@
 - **Wheel (owner asked, custom code):** the rows' panel takes the wheel and moves the scroller to the
   next row. The scroller's own step was rejected: it has no setting for its length.
 - **Touch and touchpad:** the scroller's mandatory snap points.
+
+## Release optimization (2027-01-01)
+
+- **Speed, debugging support removed (owner asked for the maximum):** `src/Directory.Build.props`,
+  so that tests keep stack traces and messages. A crash report has no managed stack trace.
+- **`IlcInstructionSet` above the baseline:** rejected: the program would not start on a processor
+  without those instructions.
+- **`InvariantGlobalization`:** rejected: names in any language are sorted and matched.
+- **Linker switches:** `/OPT:REF`, `/OPT:ICF` and no `/DEBUG` are already what the Native AOT build does.
+- **Control-flow guard and CET:** left as they were; they are protections, not optimizations.

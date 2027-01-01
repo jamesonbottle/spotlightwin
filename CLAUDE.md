@@ -170,6 +170,7 @@ dotnet publish src/Spotlight.App -c Release -r win-x64
 dotnet run -c Release --project tests/Spotlight.Benchmarks
 ```
 - Publish: Release only, no `.pdb`, `.winmd` or unused package files
+- Release programs (`src/Directory.Build.props`): compiled for speed; no debugger support, stack traces, framework exception messages, event sources or metrics. Baseline CPU only; globalization kept
 - Jobs: `test`, `build` → `ui`, `msi` → `ui-msi`; `release`
 - Release: push to `main`, all pass → `v1.0.<run>` with MSI (unsigned); only job with `contents: write`
 - `*.md`, `docs/`: no run. Stability run: manual. Actions pinned to SHA
