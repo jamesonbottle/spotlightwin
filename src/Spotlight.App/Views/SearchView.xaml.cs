@@ -344,11 +344,11 @@ public sealed partial class SearchView : UserControl
         }
 
         // Containers are reused, so a fade left on one is ended.
-        if (args.ItemContainer.ContentTemplateRoot is { } content)
+        if (args.ItemContainer.ContentTemplateRoot is FrameworkElement content)
         {
             if (row.FadesIn && Motion.Enabled)
             {
-                Motion.FadeIn(content, "ResultFadeInDuration");
+                Motion.FadeInReused(content, "ResultFadeInDuration");
             }
             else
             {

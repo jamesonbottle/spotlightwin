@@ -2,6 +2,8 @@ using System.Numerics;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Media.Animation;
+using Windows.Foundation;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.WindowsAndMessaging;
@@ -25,12 +27,38 @@ internal static class Motion
     public static TimeSpan Duration(string metric) =>
         TimeSpan.FromMilliseconds((double)Application.Current.Resources[metric]);
 
-    /// <summary>Shows an element at once, ending any fade it was in.</summary>
-    public static void Show(UIElement element)
+    /// <summary>
+    /// Fades in an element that is reused. Its own opacity stays 1, so it is seen even if the fade
+    /// never runs to its end. The fade is kept in the element's tag, for <see cref="Show"/>.
+    /// </summary>
+    public static void FadeInReused(FrameworkElement element, string metric)
     {
-        var visual = ElementCompositionPreview.GetElementVisual(element);
-        visual.StopAnimation(nameof(Visual.Opacity));
-        visual.Opacity = 1;
+        Show(element);
+        var animation = new DoubleAnimationUsingKeyFrames { FillBehavior = FillBehavior.Stop };
+        animation.KeyFrames.Add(new DiscreteDoubleKeyFrame { KeyTime = KeyTime.FromTimeSpan(TimeSpan.Zero), Value = 0 });
+        // Decelerate in.
+        animation.KeyFrames.Add(new SplineDoubleKeyFrame
+        {
+            KeyTime = KeyTime.FromTimeSpan(Duration(metric)),
+            KeySpline = new KeySpline { ControlPoint1 = new Point(0, 0), ControlPoint2 = new Point(0, 1) },
+            Value = 1,
+        });
+        Storyboard.SetTarget(animation, element);
+        Storyboard.SetTargetProperty(animation, nameof(UIElement.Opacity));
+        var storyboard = new Storyboard();
+        storyboard.Children.Add(animation);
+        element.Tag = storyboard;
+        storyboard.Begin();
+    }
+
+    /// <summary>Shows a reused element at once, ending any fade it was in.</summary>
+    public static void Show(FrameworkElement element)
+    {
+        if (element.Tag is Storyboard storyboard)
+        {
+            storyboard.Stop();
+            element.Tag = null;
+        }
     }
 
     /// <summary>Fades out an element, then calls <paramref name="done"/>.</summary>
