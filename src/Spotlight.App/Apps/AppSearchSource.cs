@@ -50,7 +50,7 @@ internal sealed class AppSearchSource(
         var apps = await source.GetAsync(CancellationToken.None);
         return source == _users
             ? apps
-            : [.. apps, .. ShellLinks.NotAmong(await _tasks.GetAsync(CancellationToken.None), apps)];
+            : (SearchItem[])[.. apps, .. ShellLinks.NotAmong(await _tasks.GetAsync(CancellationToken.None), apps)];
     }
 
     public async ValueTask<IReadOnlyList<SearchItem>> ListAsync(CancellationToken cancellationToken)
