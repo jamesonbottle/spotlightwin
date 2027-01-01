@@ -31,8 +31,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private readonly IIndexStatus _index;
     private readonly CommandNames _commands;
     private readonly UserSettings _settings;
-    // The rows of the last complete results.
-    private HashSet<SearchItem> _settled = [];
     private string _typed = string.Empty;
     private readonly ResourceLoader _text = new();
     private readonly SavedStore _saved;
@@ -402,6 +400,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var pending = _sources
             .Select(source => source.SearchAsync(query, _search.MaxResults, cancellation).AsTask())
             .ToList();
+        var held = ShownFiles();
         // Sources are in rank order: apps render first, later ones only append below.
         IReadOnlyList<SearchResult> shown = [];
         for (var index = 0; index < pending.Count; index++)
@@ -413,15 +412,16 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             if (last || (shown.Count > 0 && !refresh))
             {
                 var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
-                Show(
-                    query,
-                    shown.Select(_rows.Create).ToArray(),
-                    message,
-                    keepSelection: refresh || _shownQuery == query,
-                    filesPending: !last);
+                // Until the last source answers, the files on screen stay below, so no gap opens.
+                var listed = last ? shown : ResultMerge.Hold(shown, held, _search.MaxResults, _fileTypes);
+                Show(query, listed.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
             }
         }
     }
+
+    // The file rows of a search on screen; the app list and its pinned files are not one.
+    private SearchResult[] ShownFiles() =>
+        _shownQuery.Length > 0 && !_settings.AppsOnly ? Rows.Select(row => row.Result).ToArray() : [];
 
     private ResultRow[] BrowseRows(IReadOnlyList<SearchItem> apps)
     {
@@ -440,13 +440,12 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         IReadOnlyList<ResultRow> rows,
         string message,
         bool keepSelection,
-        ResultRow? command = null,
-        bool filesPending = false)
+        ResultRow? command = null)
     {
         _shownQuery = query;
         _command = command;
         var selected = keepSelection && SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
-        Fade(query, rows, filesPending);
+        Fade(query, rows);
         ListSync.Apply(Rows, rows, ResultRow.Same);
 
         var index = selected is null ? -1 : Rows.IndexOf(selected);
@@ -462,24 +461,18 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     }
 
     // Only where files are searched: a list of apps alone changes at once.
-    private void Fade(string query, IReadOnlyList<ResultRow> wanted, bool filesPending)
+    private void Fade(string query, IReadOnlyList<ResultRow> wanted)
     {
-        var items = wanted.Select(row => row.Result.Item).ToArray();
         if (query.Length > 0 && !CommandLine.IsCommand(query) && !_settings.AppsOnly)
         {
             var (coming, going) = ResultFade.Plan(
-                Rows.Select(row => row.Result.Item).ToArray(), items, _settled, filesPending);
+                Rows.Select(row => row.Result.Item).ToArray(), wanted.Select(row => row.Result.Item).ToArray());
             foreach (var index in coming)
             {
                 wanted[index].FadesIn = true;
             }
 
             Replacing?.Invoke(this, going.Select(index => Rows[index]).ToArray());
-        }
-
-        if (!filesPending)
-        {
-            _settled = [.. items];
         }
     }
 

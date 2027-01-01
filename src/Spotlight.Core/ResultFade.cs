@@ -15,36 +15,30 @@ public static class ResultFade
 
     /// <param name="shown">The rows on screen.</param>
     /// <param name="wanted">The rows about to be shown.</param>
-    /// <param name="settled">The rows of the last complete results: those coming back do not fade in again.</param>
-    /// <param name="filesPending">True while file results are still on their way.</param>
     /// <returns>Places in <paramref name="wanted"/> that fade in, and in <paramref name="shown"/> that fade out.</returns>
     public static (IReadOnlyList<int> In, IReadOnlyList<int> Out) Plan(
-        IReadOnlyList<SearchItem> shown,
-        IReadOnlyList<SearchItem> wanted,
-        IReadOnlySet<SearchItem> settled,
-        bool filesPending)
+        IReadOnlyList<SearchItem> shown, IReadOnlyList<SearchItem> wanted)
     {
         ArgumentNullException.ThrowIfNull(shown);
         ArgumentNullException.ThrowIfNull(wanted);
-        ArgumentNullException.ThrowIfNull(settled);
 
         var before = shown.ToHashSet();
         var after = wanted.ToHashSet();
         var coming = new List<int>();
         for (var index = 0; index < wanted.Count; index++)
         {
-            if (IsFile(wanted[index]) && !before.Contains(wanted[index]) && !settled.Contains(wanted[index]))
+            if (IsFile(wanted[index]) && !before.Contains(wanted[index]))
             {
                 coming.Add(index);
             }
         }
 
-        // A place left empty while files are pending is about to be theirs.
+        // What leaves fades where a file takes its place, and a file also where nothing does.
         var going = new List<int>();
         for (var index = 0; index < shown.Count; index++)
         {
             if (!after.Contains(shown[index])
-                && (index < wanted.Count ? coming.Contains(index) : filesPending))
+                && (index < wanted.Count ? coming.Contains(index) : IsFile(shown[index])))
             {
                 going.Add(index);
             }
