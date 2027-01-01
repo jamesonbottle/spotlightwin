@@ -327,6 +327,13 @@
                 </ListView.ItemTemplate>
             </ListView>
 
+            <!-- Copies of what has just left, fading out where it stood. -->
+            <Canvas
+                x:Name="Leaving"
+                Grid.RowSpan="2"
+                IsHitTestVisible="False"
+                AutomationProperties.AccessibilityView="Raw" />
+
             <TextBlock
                 x:Name="CenterMessage"
                 Grid.RowSpan="2"

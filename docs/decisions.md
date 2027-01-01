@@ -253,6 +253,14 @@
   results, with more to keep trim-safe.
 - **No item animations (owner):** the implicit show, hide and move animations of rows were removed.
 
+## Animations while files are searched (2027-01-01)
+
+- **Apps only off (owner):** every change to the list is animated. Apps only keeps no item animations.
+- **Cross-fade by place (custom code):** a copy of the old row fades out over the new one, which
+  fades in. `AddDeleteThemeTransition` and `RepositionThemeTransition` were rejected: they scale and
+  slide. Implicit show and hide animations on the containers were rejected: containers are reused,
+  so a removed row is not reliably the one that fades.
+
 ## User apps only (2026-12-30)
 
 - **Folders (owner):** taskbar pins, desktops and both Start menu folders. Quick Launch outside the

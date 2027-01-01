@@ -37,6 +37,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private CancellationTokenSource _current = new();
     private Task _latest = Task.CompletedTask;
     private string _shownQuery = string.Empty;
+    // What the sources after the apps last listed, and which rows on screen are still from before.
+    private IReadOnlyList<SearchResult> _later = [];
+    private readonly HashSet<SearchItem> _carried = [];
     // Run by Enter, never listed: the glyph in the query row stands for it.
     private ResultRow? _command;
 
@@ -76,6 +79,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         icons.CachingChanged += OnCachingChanged;
     }
 
+    /// <summary>Raised before the rows change, while the old ones are still on screen.</summary>
+    public event EventHandler? ListChanging;
+
     /// <summary>Raised once the rows and the message are up to date.</summary>
     public event EventHandler? ListChanged;
 
@@ -86,6 +92,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCommand), nameof(IsSearch), nameof(Placeholder))]
     public partial string Query { get; set; } = string.Empty;
+
+    /// <summary>Changes to the list are animated while files are searched too.</summary>
+    public bool AnimatesRows => !_settings.AppsOnly;
 
     public bool IsCommand => CommandLine.IsCommand(Query);
 
@@ -123,6 +132,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         {
             if (Rows[index].IsEntry)
             {
+                // A row the user moved to is theirs, even one still left from the query before.
+                _carried.Remove(Rows[index].Result.Item);
                 SelectedIndex = index;
                 return;
             }
@@ -161,12 +172,12 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         if (row is null)
         {
             await AcceptSuggestionAsync();
-            if (!await SettleAsync())
+            if (!await SettleAsync(Selected))
             {
                 return;
             }
 
-            row = _command ?? (SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null);
+            row = _command ?? Selected();
         }
 
         await ExecuteAsync(row, ActionKind.Open);
@@ -177,9 +188,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     public async Task RunFirstAsAdminAsync()
     {
         await AcceptSuggestionAsync();
-        if (await SettleAsync())
+        if (await SettleAsync(FirstEntry))
         {
-            await ExecuteAsync(_command ?? Rows.FirstOrDefault(row => row.IsEntry), ActionKind.RunAsAdmin);
+            await ExecuteAsync(_command ?? FirstEntry(), ActionKind.RunAsAdmin);
         }
     }
 
@@ -265,10 +276,14 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         }
     }
 
+    private ResultRow? Selected() => SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
+
+    private ResultRow? FirstEntry() => Rows.FirstOrDefault(row => row.IsEntry);
+
     // Rows left from an earlier query must not be what a key opens.
-    private async Task<bool> SettleAsync()
+    private async Task<bool> SettleAsync(Func<ResultRow?> target)
     {
-        if (_shownQuery != Query)
+        if (_shownQuery != Query || (target() is { } row && _carried.Contains(row.Result.Item)))
         {
             await _latest;
         }
@@ -380,6 +395,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         {
             var apps = await _browse.ListAsync(cancellation);
             cancellation.ThrowIfCancellationRequested();
+            _later = [];
             Show(query, BrowseRows(apps), string.Empty, keepSelection: refresh);
             return;
         }
@@ -390,6 +406,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             var command = text.Length == 0
                 ? null
                 : _rows.Create(new SearchItem("command:", text, Category.LooseExecutable) { IsCommand = true });
+            _later = [];
             Show(query, [], string.Empty, keepSelection: false, command);
             return;
         }
@@ -399,18 +416,30 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             .ToList();
         // Sources are in rank order: apps render first, later ones only append below.
         IReadOnlyList<SearchResult> shown = [];
+        // While files are searched, theirs stay until the new ones are in: none leaves only to return.
+        var kept = AnimatesRows ? _later : [];
+        var ofApps = 0;
         for (var index = 0; index < pending.Count; index++)
         {
             var results = await pending[index];
             cancellation.ThrowIfCancellationRequested();
             shown = ResultMerge.Append(shown, results, _search.MaxResults, _fileTypes);
-            var last = index == pending.Count - 1;
-            if (last || (shown.Count > 0 && !refresh))
+            if (index == 0)
             {
-                var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
-                Show(query, shown.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
+                ofApps = shown.Count;
+            }
+
+            var last = index == pending.Count - 1;
+            var listed = last ? shown : ResultMerge.Append(shown, kept, _search.MaxResults, _fileTypes);
+            if (last || (listed.Count > 0 && !refresh))
+            {
+                var message = listed.Count == 0 ? _text.GetString("NoResults") : string.Empty;
+                Show(query, listed.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
+                _carried.UnionWith(listed.Skip(shown.Count).Select(result => result.Item));
             }
         }
+
+        _later = shown.Skip(ofApps).ToArray();
     }
 
     private ResultRow[] BrowseRows(IReadOnlyList<SearchItem> apps)
@@ -430,7 +459,12 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     {
         _shownQuery = query;
         _command = command;
-        var selected = keepSelection && SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
+        // A row that was only left over from before does not hold the selection.
+        var selected = keepSelection && Selected() is { } current && !_carried.Contains(current.Result.Item)
+            ? current
+            : null;
+        _carried.Clear();
+        ListChanging?.Invoke(this, EventArgs.Empty);
         ListSync.Apply(Rows, rows, ResultRow.Same);
 
         var index = selected is null ? -1 : Rows.IndexOf(selected);

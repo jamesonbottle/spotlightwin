@@ -48,6 +48,18 @@ public sealed class ListAndMergeTests
     }
 
     [Fact]
+    public void RowsKeptFromTheQueryBeforeGoBelowTheNewApps()
+    {
+        var app = Result("app", "Tool", Category.App, target: @"C:\tool.exe");
+        var covered = Result("dup", "tool.exe", Category.LooseExecutable, @"C:\tool.exe");
+        var kept = Result("a", "tool.txt", Category.File, @"C:\tool.txt");
+
+        var merged = ResultMerge.Append([app], [covered, kept], 8, new FileTypeOptions());
+
+        Assert.Equal(["app", "a"], merged.Select(result => result.Item.Id));
+    }
+
+    [Fact]
     public void AnEntryAlreadyShownIsNotAddedAgain()
     {
         var library = Result(@"E:\Downloads", "Downloads", Category.Folder, @"E:\Downloads");

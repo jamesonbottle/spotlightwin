@@ -25,6 +25,23 @@ internal static class Motion
     public static TimeSpan Duration(string metric) =>
         TimeSpan.FromMilliseconds((double)Application.Current.Resources[metric]);
 
+    /// <summary>Fades out an element that is on its way off screen.</summary>
+    public static void FadeOut(UIElement element, string metric, double from, Action completed)
+    {
+        var visual = ElementCompositionPreview.GetElementVisual(element);
+        var compositor = visual.Compositor;
+        var animation = compositor.CreateScalarKeyFrameAnimation();
+        animation.InsertKeyFrame(0f, (float)from);
+        // Accelerate out.
+        animation.InsertKeyFrame(
+            1f, 0f, compositor.CreateCubicBezierEasingFunction(new Vector2(1f, 0f), new Vector2(1f, 1f)));
+        animation.Duration = Duration(metric);
+        var batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
+        batch.Completed += (_, _) => completed();
+        visual.StartAnimation(nameof(Visual.Opacity), animation);
+        batch.End();
+    }
+
     /// <summary>Fades in an element that was not on screen.</summary>
     public static void FadeIn(UIElement element, string metric)
     {

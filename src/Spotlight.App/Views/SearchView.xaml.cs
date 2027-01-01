@@ -38,12 +38,14 @@ public sealed partial class SearchView : UserControl
         // Focus asked for before the first layout is lost.
         Loaded += (_, _) => FocusQuery();
         ResultList.ContainerContentChanging += OnContainerContentChanging;
+        ViewModel.ListChanging += (_, _) => RememberList();
         // New results are shown where they belong at once; only a move by key scrolls.
         ViewModel.ListChanged += (_, _) =>
         {
             ShowMessage();
             PlaceScrollIndicator();
             ShowSelection();
+            FadeList();
         };
     }
 
@@ -62,6 +64,7 @@ public sealed partial class SearchView : UserControl
 
     public void Clear()
     {
+        StopFades();
         QueryBox.Text = string.Empty;
         // An empty box alone would stay in command mode.
         ViewModel.Query = string.Empty;
@@ -74,6 +77,8 @@ public sealed partial class SearchView : UserControl
     public void Reveal()
     {
         ViewModel.Reload();
+        // Only now: what changed while the window was away is there as it appears.
+        _onScreen = true;
         ShowSelection();
         // Rows kept from the last time may now be on a monitor of another scale.
         foreach (var row in ViewModel.Rows.Where(row => ResultList.ContainerFromItem(row) is not null))

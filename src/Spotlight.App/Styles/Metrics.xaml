@@ -37,5 +37,7 @@
     <x:Double x:Key="WindowFadeInDuration">100</x:Double>
     <x:Double x:Key="WindowFadeOutDuration">100</x:Double>
     <x:Double x:Key="EmptyFadeDuration">130</x:Double>
+    <x:Double x:Key="RowFadeInDuration">130</x:Double>
+    <x:Double x:Key="RowFadeOutDuration">100</x:Double>
     <x:Double x:Key="DotStepDuration">400</x:Double>
 </ResourceDictionary>

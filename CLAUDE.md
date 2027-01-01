@@ -145,9 +145,11 @@ Flow: hotkey → type → Enter. Apps rank above files.
 | Show / hide (also after a launch): whole-window fade | 100 / 100 |
 | Empty/error row: fade in | 130 |
 | Selection cross-fade | 80 |
+| Apps only off, a place in the list changes: old row out / new row in | 100 / 130 |
 
 - Platform transitions first; decelerate in, accelerate out; no bounce, overshoot, scale, stagger, slide
-- Result list: no item animations (add, remove, reorder)
+- Result list, apps only on: no item animations (add, remove, reorder)
+- Result list, apps only off: every change fades, empty-query list included: each place that comes to show something else cross-fades (apps, files, folders, headings), a message that goes away fades out; no movement; rows from the sources after the apps stay until the new ones arrive, and Enter on such a row waits for them unless the user moved to it
 - Diff by stable ID, never clear/refill; unchanged rows static
 - New keystroke retargets from current values; input never delayed
 - No resize after the window is placed
