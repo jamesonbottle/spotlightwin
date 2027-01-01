@@ -128,7 +128,6 @@ internal static partial class Composition
             search,
             fileTypes,
             ui,
-            provider.GetRequiredService<Ranker>(),
             TimeProvider.System,
             provider.GetRequiredService<IndexerConnection>(),
             provider.GetRequiredService<CommandNames>(),

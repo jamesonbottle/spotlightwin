@@ -117,7 +117,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Windows tools (menu; Default / All / Most used; greyed out under user apps only): what the empty-query list holds under apps only and file search alike; Default: the links; All: every link and task; Most used: those opened before; search finds all of them under every choice; overrides "never in the empty-query list" below
 - Windows tasks (the shell's All Tasks folder): matched by a query with the apps except under user apps only; never in the empty-query list; left out when an app or link has the name; no run as administrator; started from the app (`ShellExecuteEx`), not through Explorer
 - Noise: `WinSxS`, `Temp`, `$Recycle.Bin`, `node_modules`, uninstallers; `Windows\Recent` shortcuts rank as files
-- A source still searching keeps those of its last rows that match the new query, below the answered ones, until it answers
+- A query's rows are listed in one step once every source has answered; past `ListDelay` (250 ms) those answered are listed and later ones append; the previous list stays until then; no row of an earlier query's answer is carried into a new one
 - Invariants (tested): app above every file; deterministic; app-represented shortcut/exe removed; apps render first, files append, selection fixed; bounded top-N heap
 
 ### UI

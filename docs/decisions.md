@@ -348,3 +348,13 @@
   dependency, and hundreds of small files.
 - **DPAPI:** not used: the keys are hashes and the values are program icons.
 - **Keeping shell items:** rejected: they belong to the thread that made them; item IDs do not.
+
+## Listing results (2027-01-02)
+
+- **One step (custom code, `ResultSteps`):** rows wait up to 250 ms for the slower sources, so the
+  previous list is replaced once by a complete one.
+- **Keeping the last answer's matching rows:** rejected: they answer another query, so the real
+  answer swaps them out a moment later.
+- **Listing each source as it answers:** rejected: the file rows leave and return at every keystroke.
+- **Cost:** with files searched too, app rows appear when the file search answers, 250 ms at the
+  latest. A search slower than that still appends below the apps.

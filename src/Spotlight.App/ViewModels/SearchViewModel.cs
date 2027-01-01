@@ -31,13 +31,14 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private readonly IIndexStatus _index;
     private readonly CommandNames _commands;
     private readonly UserSettings _settings;
-    private readonly SourceAnswers _answers;
     private string _typed = string.Empty;
     private readonly ResourceLoader _text = new();
     private readonly SavedStore _saved;
     private CancellationTokenSource _current = new();
     private Task _latest = Task.CompletedTask;
     private string _shownQuery = string.Empty;
+    // Completes once the latest run has listed something.
+    private TaskCompletionSource _listed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     // Run by Enter, never listed: the glyph in the query row stands for it.
     private ResultRow? _command;
 
@@ -52,7 +53,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         SearchOptions search,
         FileTypeOptions fileTypes,
         UiOptions ui,
-        Ranker ranker,
         TimeProvider time,
         IIndexStatus index,
         CommandNames commands,
@@ -71,7 +71,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         _search = search;
         _fileTypes = fileTypes;
         _ui = ui;
-        _answers = new SourceAnswers(sources.Count, ranker, fileTypes);
         _time = time;
         _index = index;
         _commands = commands;
@@ -240,11 +239,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Runs what is typed again, after a change to what is listed.</summary>
-    public void Refresh()
-    {
-        _answers.Forget();
-        _ = _latest = RunAsync(Query, refresh: false);
-    }
+    public void Refresh() => _ = _latest = RunAsync(Query, refresh: false);
 
     private void SetSuggestion(string typed, string? name)
     {
@@ -272,12 +267,13 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         }
     }
 
-    // Rows left from an earlier query must not be what a key opens.
+    // Rows left from an earlier query must not be what a key opens. The first rows listed for this
+    // one will do: a slower source only adds below them.
     private async Task<bool> SettleAsync()
     {
         if (_shownQuery != Query)
         {
-            await _latest;
+            await Task.WhenAny(_latest, _listed.Task);
         }
 
         return _shownQuery == Query;
@@ -359,6 +355,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var previous = _current;
         _current = new CancellationTokenSource();
         var cancellation = _current.Token;
+        _listed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         try
         {
@@ -387,7 +384,6 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         {
             var apps = await _browse.ListAsync(cancellation);
             cancellation.ThrowIfCancellationRequested();
-            _answers.Forget();
             Show(query, BrowseRows(apps), string.Empty, keepSelection: refresh);
             return;
         }
@@ -398,30 +394,21 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             var command = text.Length == 0
                 ? null
                 : _rows.Create(new SearchItem("command:", text, Category.LooseExecutable) { IsCommand = true });
-            _answers.Forget();
             Show(query, [], string.Empty, keepSelection: false, command);
             return;
         }
 
-        var pending = _sources
+        var answers = _sources
             .Select(source => source.SearchAsync(query, _search.MaxResults, cancellation).AsTask())
             .ToList();
-        // Sources are in rank order: apps render first, later ones only append below. Until a later
-        // one answers, its rows that still match stay, or they would flicker on every keystroke.
-        IReadOnlyList<SearchResult> shown = [];
-        for (var index = 0; index < pending.Count; index++)
+        // The same query again waits for every source, so that none of its rows leaves and returns.
+        var hold = Task.Delay(refresh ? Timeout.InfiniteTimeSpan : _search.ListDelay, _time, cancellation);
+        await foreach (var shown in ResultSteps.ReadAsync(answers, hold, _search.MaxResults, _fileTypes, cancellation))
         {
-            var results = await pending[index];
+            // A newer keystroke may have come while the rows were on their way here.
             cancellation.ThrowIfCancellationRequested();
-            _answers.Record(index, results);
-            shown = ResultMerge.Append(shown, results, _search.MaxResults, _fileTypes);
-            var last = index == pending.Count - 1;
-            if (last || (shown.Count > 0 && !refresh))
-            {
-                var listed = _answers.Extend(shown, index + 1, query, _search.MaxResults, _time.GetUtcNow());
-                var message = listed.Count == 0 ? _text.GetString("NoResults") : string.Empty;
-                Show(query, listed.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
-            }
+            var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
+            Show(query, shown.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
         }
     }
 
@@ -455,6 +442,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
         SelectedIndex = index;
         SetMessage(message);
+        _listed.TrySetResult();
     }
 
     private void SetMessage(string message)
