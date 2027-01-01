@@ -338,3 +338,13 @@
 - **`InvariantGlobalization`:** rejected: names in any language are sorted and matched.
 - **Linker switches:** `/OPT:REF`, `/OPT:ICF` and no `/DEBUG` are already what the Native AOT build does.
 - **Control-flow guard and CET:** left as they were; they are protections, not optimizations.
+
+## Icon cache (2027-01-01)
+
+- **Owner asked:** Windows tool icons appeared late and tasks opened slowly: each one listed the
+  whole All Tasks folder again.
+- **Stored pixels (custom code, `IconStore`):** the shell's own icon cache was not enough: it is
+  asked only when a row appears. `System.Drawing` and image files per icon were rejected: a new
+  dependency, and hundreds of small files.
+- **DPAPI:** not used: the keys are hashes and the values are program icons.
+- **Keeping shell items:** rejected: they belong to the thread that made them; item IDs do not.

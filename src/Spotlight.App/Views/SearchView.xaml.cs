@@ -277,6 +277,12 @@ public sealed partial class SearchView : UserControl
     private async void OnAppsOnlyClicked(object sender, RoutedEventArgs e) =>
         await Settings.SetAppsOnlyAsync(AppsOnlyItem.IsChecked);
 
+    private async void OnNameOrderClicked(object sender, RoutedEventArgs e) =>
+        await Settings.SetMostUsedFirstAsync(false);
+
+    private async void OnMostUsedOrderClicked(object sender, RoutedEventArgs e) =>
+        await Settings.SetMostUsedFirstAsync(true);
+
     private async void OnStandardToolsClicked(object sender, RoutedEventArgs e) =>
         await Settings.SetToolsAsync(ToolList.Standard);
 

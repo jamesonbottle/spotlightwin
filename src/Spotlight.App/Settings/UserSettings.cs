@@ -31,6 +31,8 @@ internal sealed partial class UserSettings : IDisposable
 
     public event EventHandler? ToolsChanged;
 
+    public event EventHandler? MostUsedFirstChanged;
+
     public bool AppsOnly => _settings.AppsOnly;
 
     public bool UserAppsOnly => _settings.NarrowsToUserApps;
@@ -38,6 +40,8 @@ internal sealed partial class UserSettings : IDisposable
     public bool OpensWithWinKey => _settings.OpensWithWinKey;
 
     public ToolList Tools => _settings.Tools;
+
+    public bool MostUsedFirst => _settings.MostUsedFirst;
 
     /// <summary>Takes effect at once, even when it cannot be saved.</summary>
     public Task SetAppsOnlyAsync(bool appsOnly, CancellationToken cancellationToken)
@@ -68,6 +72,14 @@ internal sealed partial class UserSettings : IDisposable
     {
         _settings.Tools = tools;
         ToolsChanged?.Invoke(this, EventArgs.Empty);
+        return SaveAsync(cancellationToken);
+    }
+
+    /// <inheritdoc cref="SetAppsOnlyAsync"/>
+    public Task SetMostUsedFirstAsync(bool mostUsedFirst, CancellationToken cancellationToken)
+    {
+        _settings.MostUsedFirst = mostUsedFirst;
+        MostUsedFirstChanged?.Invoke(this, EventArgs.Empty);
         return SaveAsync(cancellationToken);
     }
 

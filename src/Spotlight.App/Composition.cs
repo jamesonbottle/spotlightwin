@@ -131,7 +131,8 @@ internal static partial class Composition
             TimeProvider.System,
             provider.GetRequiredService<IndexerConnection>(),
             provider.GetRequiredService<CommandNames>(),
-            provider.GetRequiredService<SavedStore>()));
+            provider.GetRequiredService<SavedStore>(),
+            provider.GetRequiredService<UserSettings>()));
         services.AddSingleton(provider => new SearchView(
             provider.GetRequiredService<SearchViewModel>(), provider.GetRequiredService<SettingsViewModel>()));
         services.AddSingleton(provider => new MainWindow(

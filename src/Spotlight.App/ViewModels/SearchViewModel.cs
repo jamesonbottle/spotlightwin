@@ -6,6 +6,7 @@ using Spotlight.App.Icons;
 using Spotlight.App.Launching;
 using Spotlight.App.Options;
 using Spotlight.App.Search;
+using Spotlight.App.Settings;
 using Spotlight.Core;
 using Spotlight.Core.Abstractions;
 using Spotlight.Core.Models;
@@ -29,6 +30,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private readonly TimeProvider _time;
     private readonly IIndexStatus _index;
     private readonly CommandNames _commands;
+    private readonly UserSettings _settings;
     private string _typed = string.Empty;
     private readonly ResourceLoader _text = new();
     private readonly SavedStore _saved;
@@ -52,8 +54,10 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         TimeProvider time,
         IIndexStatus index,
         CommandNames commands,
-        SavedStore saved)
+        SavedStore saved,
+        UserSettings settings)
     {
+        _settings = settings;
         _saved = saved;
         _sources = sources;
         _browse = browse;
@@ -69,6 +73,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         _index = index;
         _commands = commands;
         index.Changed += OnIndexChanged;
+        icons.CachingChanged += OnCachingChanged;
     }
 
     /// <summary>Raised once the rows and the message are up to date.</summary>
@@ -102,7 +107,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial int SelectedIndex { get; set; } = -1;
 
-    public bool IsIndexing => _index.IsIndexing;
+    /// <summary>Files are being indexed, or icons read for the first time.</summary>
+    public bool IsIndexing => _index.IsIndexing || _icons.IsCaching;
 
     [ObservableProperty]
     public partial string Message { get; set; } = string.Empty;
@@ -322,11 +328,14 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _index.Changed -= OnIndexChanged;
+        _icons.CachingChanged -= OnCachingChanged;
         _current.Cancel();
         _current.Dispose();
     }
 
     async partial void OnQueryChanged(string value) => await (_latest = RunAsync(value, refresh: false));
+
+    private void OnCachingChanged(object? sender, EventArgs e) => OnPropertyChanged(nameof(IsIndexing));
 
     private async void OnIndexChanged(object? sender, EventArgs e)
     {
@@ -404,10 +413,17 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         }
     }
 
-    private ResultRow[] BrowseRows(IReadOnlyList<SearchItem> apps) =>
-        PinnedList.Arrange(_saved.Items, apps, _text.GetString("PinnedHeader"), _text.GetString("AllHeader"))
-            .Select(_rows.Create)
-            .ToArray();
+    private ResultRow[] BrowseRows(IReadOnlyList<SearchItem> apps)
+    {
+        var saved = _saved.Items;
+        var now = _time.GetUtcNow();
+        var frequent = _settings.MostUsedFirst
+            ? PinnedList.MostUsed(apps, saved, app => _frecency.Score(app.Id, now), _search.MostUsedApps)
+            : [];
+        var titles = new ListTitles(
+            _text.GetString("PinnedHeader"), _text.GetString("MostUsedHeader"), _text.GetString("AllHeader"));
+        return PinnedList.Arrange(saved, frequent, apps, titles).Select(_rows.Create).ToArray();
+    }
 
     private void Show(
         string query, IReadOnlyList<ResultRow> rows, string message, bool keepSelection, ResultRow? command = null)

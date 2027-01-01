@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Spotlight.Core;
@@ -19,14 +20,23 @@ internal static class ControlPanelTasks
     // The shell's "All Tasks" folder.
     private const string Folder = "shell:::{ED7BA470-8E54-465E-825C-99712043E01C}";
 
+    // Each task's item ID, taken while listing: finding a task again would list the whole folder.
+    private static readonly ConcurrentDictionary<string, byte[]> Ids = new(StringComparer.OrdinalIgnoreCase);
+
     /// <returns>Empty when the shell cannot list them.</returns>
     public static IReadOnlyList<SearchItem> Read()
     {
         try
         {
-            return ShellLinks.Tasks(Items().Select(item => (
-                NameOf(item, SIGDN.SIGDN_NORMALDISPLAY),
-                NameOf(item, SIGDN.SIGDN_DESKTOPABSOLUTEPARSING))));
+            var tasks = new List<(string Name, string ShellName)>();
+            foreach (var item in Items())
+            {
+                var shellName = NameOf(item, SIGDN.SIGDN_DESKTOPABSOLUTEPARSING);
+                Ids[shellName] = IdOf(item);
+                tasks.Add((NameOf(item, SIGDN.SIGDN_NORMALDISPLAY), shellName));
+            }
+
+            return ShellLinks.Tasks(tasks);
         }
         catch (Exception exception) when (exception is COMException or IOException or ArgumentException)
         {
@@ -34,42 +44,69 @@ internal static class ControlPanelTasks
         }
     }
 
-    /// <summary>Found by listing the folder again: the name is not relied on to parse back into the item.</summary>
-    public static IShellItem? Find(string shellName) =>
-        Items().FirstOrDefault(item => NameOf(item, SIGDN.SIGDN_DESKTOPABSOLUTEPARSING)
-            .Equals(shellName, StringComparison.OrdinalIgnoreCase));
+    /// <summary>The task's icon source, or null when the task is gone.</summary>
+    public static unsafe IShellItemImageFactory? IconOf(string shellName)
+    {
+        if (Find(shellName) is not { } id)
+        {
+            return null;
+        }
 
-    /// <summary>The task's icon source. Parsing the name is tried first: listing the folder costs more.</summary>
-    public static IShellItemImageFactory? IconOf(string shellName) =>
-        PInvoke.SHCreateItemFromParsingName<IShellItemImageFactory>(shellName, null, out var factory).Succeeded
-            ? factory
-            : Find(shellName) as IShellItemImageFactory;
+        fixed (byte* pointer = id)
+        {
+            PInvoke.SHCreateItemFromIDList<IShellItemImageFactory>((ITEMIDLIST*)pointer, out var factory)
+                .ThrowOnFailure();
+            return factory;
+        }
+    }
 
     /// <summary>Runs the task, as a double click on it in its folder would.</summary>
     /// <exception cref="Win32Exception">The task is gone or could not be started.</exception>
     public static unsafe bool Open(string shellName)
     {
-        ITEMIDLIST* id = null;
         try
         {
-            var item = Find(shellName)
+            var id = Find(shellName)
                 ?? throw new Win32Exception((int)WIN32_ERROR.ERROR_FILE_NOT_FOUND);
-            PInvoke.SHGetIDListFromObject(item, &id).ThrowOnFailure();
-
-            var info = new SHELLEXECUTEINFOW
+            fixed (byte* pointer = id)
             {
-                cbSize = (uint)sizeof(SHELLEXECUTEINFOW),
-                fMask = PInvoke.SEE_MASK_INVOKEIDLIST | PInvoke.SEE_MASK_FLAG_NO_UI,
-                lpIDList = id,
-                nShow = (int)SHOW_WINDOW_CMD.SW_SHOWNORMAL,
-            };
-            return PInvoke.ShellExecuteEx(ref info)
-                ? true
-                : throw new Win32Exception(Marshal.GetLastPInvokeError());
+                var info = new SHELLEXECUTEINFOW
+                {
+                    cbSize = (uint)sizeof(SHELLEXECUTEINFOW),
+                    // The calling thread ends at once, so the launch must finish before the call returns.
+                    fMask = PInvoke.SEE_MASK_INVOKEIDLIST | PInvoke.SEE_MASK_FLAG_NO_UI | PInvoke.SEE_MASK_NOASYNC,
+                    lpIDList = pointer,
+                    nShow = (int)SHOW_WINDOW_CMD.SW_SHOWNORMAL,
+                };
+                return PInvoke.ShellExecuteEx(ref info)
+                    ? true
+                    : throw new Win32Exception(Marshal.GetLastPInvokeError());
+            }
         }
         catch (Exception exception) when (exception is COMException or IOException or ArgumentException)
         {
             throw new Win32Exception(exception.HResult);
+        }
+    }
+
+    // Listed again only for a task not seen yet.
+    private static byte[]? Find(string shellName)
+    {
+        if (!Ids.ContainsKey(shellName))
+        {
+            _ = Read();
+        }
+
+        return Ids.GetValueOrDefault(shellName);
+    }
+
+    private static unsafe byte[] IdOf(IShellItem item)
+    {
+        ITEMIDLIST* id = null;
+        try
+        {
+            PInvoke.SHGetIDListFromObject(item, &id).ThrowOnFailure();
+            return new ReadOnlySpan<byte>(id, checked((int)PInvoke.ILGetSize(id))).ToArray();
         }
         finally
         {

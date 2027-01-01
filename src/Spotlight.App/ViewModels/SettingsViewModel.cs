@@ -5,7 +5,7 @@ using Spotlight.Core.Settings;
 
 namespace Spotlight.App.ViewModels;
 
-/// <summary>The right-click menu: start at sign-in, the Windows key, apps only, the Windows tools listed and user apps only.</summary>
+/// <summary>The right-click menu: start at sign-in, the Windows key, apps only, the order of the list, the Windows tools listed and user apps only.</summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly UserSettings _settings;
@@ -31,6 +31,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ListsStandardTools), nameof(ListsAllTools), nameof(ListsMostUsedTools))]
     public partial ToolList Tools { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ListsByName))]
+    public partial bool MostUsedFirst { get; set; }
+
+    public bool ListsByName => !MostUsedFirst;
+
     // Each setting narrows the one above it, so it is offered only where it can take effect.
     public bool OffersUserApps => AppsOnly;
 
@@ -54,6 +60,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         AppsOnly = _settings.AppsOnly;
         UserAppsOnly = _settings.UserAppsOnly;
         Tools = _settings.Tools;
+        MostUsedFirst = _settings.MostUsedFirst;
         StartsAtSignIn = AutoStart.IsEnabled;
     }
 
@@ -110,6 +117,17 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         Tools = tools;
         await SaveAsync(_settings.SetToolsAsync(tools, CancellationToken.None));
+    }
+
+    public async Task SetMostUsedFirstAsync(bool mostUsedFirst)
+    {
+        if (mostUsedFirst == MostUsedFirst)
+        {
+            return;
+        }
+
+        MostUsedFirst = mostUsedFirst;
+        await SaveAsync(_settings.SetMostUsedFirstAsync(mostUsedFirst, CancellationToken.None));
     }
 
     private async Task SaveAsync(Task saving)

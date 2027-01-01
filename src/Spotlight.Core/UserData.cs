@@ -21,6 +21,12 @@ public static class UserData
     /// <summary>Holds the new settings until they replace the old ones.</summary>
     public const string SettingsTemporaryFile = SettingsFile + ".tmp";
 
+    /// <summary>Icons of the listed apps, so they need not be read again at the next start.</summary>
+    public const string IconsFile = "icons.dat";
+
+    /// <summary>Holds the new icons until they replace the old ones.</summary>
+    public const string IconsTemporaryFile = IconsFile + ".tmp";
+
     // Markers that earlier versions wrote; they are only removed now.
     public const string RetiredAppsOnlyFile = "apps-only";
 
@@ -34,7 +40,7 @@ public static class UserData
     public static IReadOnlyList<string> Files { get; } =
     [
         HistoryFile, HistoryTemporaryFile, SettingsFile, SettingsTemporaryFile,
-        SavedFile, SavedTemporaryFile, RetiredAppsOnlyFile, RetiredFileSearchFile,
+        SavedFile, SavedTemporaryFile, RetiredAppsOnlyFile, RetiredFileSearchFile, IconsFile, IconsTemporaryFile,
     ];
 
     /// <summary>True when the sign-in command starts exactly this program.</summary>

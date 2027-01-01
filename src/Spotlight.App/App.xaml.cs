@@ -1,9 +1,11 @@
+using System.Runtime.InteropServices;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Spotlight.App.Apps;
 using Spotlight.App.Hotkeys;
+using Spotlight.App.Icons;
 using Spotlight.App.Launching;
 using Spotlight.App.Options;
 using Spotlight.App.Search;
@@ -32,6 +34,20 @@ public sealed partial class App : Application, IDisposable
         services.GetRequiredService<SavedStore>().Load();
         var apps = services.GetRequiredService<AppSearchSource>();
         apps.RefreshIfStale();
+        var icons = services.GetRequiredService<ShellIcons>();
+
+        // Icons are read ahead of their rows; a list that cannot be read is tried again at the next show.
+        async void Warm()
+        {
+            try
+            {
+                await icons.WarmAsync(await apps.EverythingAsync());
+            }
+            catch (Exception exception) when (exception is COMException or IOException or UnauthorizedAccessException)
+            {
+                // Rows then read their own icons.
+            }
+        }
 
         var window = services.GetRequiredService<MainWindow>();
         var index = services.GetRequiredService<IndexerConnection>();
@@ -44,13 +60,16 @@ public sealed partial class App : Application, IDisposable
             apps.RefreshIfStale();
             index.Stop();
             search.Reload();
+            Warm();
         };
 
         settings.ToolsChanged += (_, _) => search.Refresh();
+        settings.MostUsedFirstChanged += (_, _) => search.Refresh();
         settings.UserAppsOnlyChanged += (_, _) =>
         {
             apps.RefreshIfStale();
             search.Refresh();
+            Warm();
         };
 
         // The indexer is not started here: the first file search does that.
@@ -58,6 +77,7 @@ public sealed partial class App : Application, IDisposable
         {
             apps.RefreshIfStale();
             show();
+            Warm();
         }
 
         _hotkey = new GlobalHotkey(window.Handle, services.GetRequiredService<HotkeyOptions>());
@@ -79,6 +99,8 @@ public sealed partial class App : Application, IDisposable
         {
             window.Summon();
         }
+
+        Warm();
     }
 
     private static bool StartedAtSignIn() =>

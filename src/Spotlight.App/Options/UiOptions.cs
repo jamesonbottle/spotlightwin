@@ -8,6 +8,6 @@ public sealed class UiOptions
     /// <summary>Longest subtitle before a path is trimmed in the middle.</summary>
     public int MaxSubtitleLength { get; set; } = 72;
 
-    /// <summary>Icons kept before the cache starts over.</summary>
-    public int IconCacheSize { get; set; } = 512;
+    /// <summary>Drawn icons kept before they are made again; above the count of apps and Windows tools.</summary>
+    public int IconCacheSize { get; set; } = 2048;
 }

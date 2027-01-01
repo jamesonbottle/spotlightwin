@@ -43,6 +43,16 @@ internal sealed class AppSearchSource(
         _tasks.RefreshIfStale();
     }
 
+    /// <summary>Everything a row can be made of under the present settings, for reading icons ahead.</summary>
+    public async Task<IReadOnlyList<SearchItem>> EverythingAsync()
+    {
+        var source = Current;
+        var apps = await source.GetAsync(CancellationToken.None);
+        return source == _users
+            ? apps
+            : [.. apps, .. ShellLinks.NotAmong(await _tasks.GetAsync(CancellationToken.None), apps)];
+    }
+
     public async ValueTask<IReadOnlyList<SearchItem>> ListAsync(CancellationToken cancellationToken)
     {
         var source = Current;

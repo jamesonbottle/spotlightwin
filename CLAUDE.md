@@ -6,7 +6,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ## Rules
 
 ### Scope
-- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, open with Windows key, apps only, Windows tools in list, user apps only; result: run as administrator, open file location, save / remove from saved; native menu; opens downward, clear of the pointer); MSI
+- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, open with Windows key, apps only, Windows tools in list, user apps only, app list order; result: run as administrator, open file location, save / remove from saved; native menu; opens downward, clear of the pointer); MSI
 - Out: web, network drives, cloud, telemetry, content search, calculator, conversions, dictionary, clipboard history, plugins, settings UI, custom themes, previews, auto-update, service, driver
 - Out (verification): 150%/200% scale, high contrast
 - Scheduled tasks: indexer task only
@@ -128,6 +128,8 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Keys: Alt+Space toggle (not registered while the Windows key opens the window); Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
+- App list order (menu; A to Z / Most used on top, default A to Z): most used adds up to `MostUsedApps` launched apps, by frecency, under "Most used" after "Pinned"; saved items are left out of it; "All" still holds them
+- Icons: app, link and task icons are read ahead in the background and stored in `icons.dat` (hashed keys), checked against the shell once per run; file icons are not stored; Windows task item IDs are kept from the listing
 - Pinned: saved items of any kind (saved or removed from a result's right-click menu) lead the empty-query list, A–Z, whatever the app modes, under "Pinned"; the app list follows under "All", still holding them; nothing saved: no headings; headings are rows of the result height in the placeholder's text style, never selected or clicked
 - Query row: magnifier in the shell icon column, beside the text (in command mode a `>` chevron of the same size and center, placeholder "Run"); text aligned with titles
 - No clear button, type label, thumbnails, emoji, third-party fonts
@@ -135,7 +137,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Tray: right-click menu with Quit only (plain Win32 menu); left click does nothing
 - Grid 4 DIP; padding 8; query row 48; gap under it 8; result row 48; row padding 12; columns 32; glyph/icon 20; gap 12
 - Long name: end trim; long path: middle trim; `UseLayoutRounding`; selection/scrollbar never shift content
-- Progress: indexing only, "Indexing" + text dots, 400 ms (`""` `.` `..` `...`, then third blinks); no rings, bars, spinners, shimmer
+- Progress: indexing and first-time icon reading only, "Indexing" + text dots, 400 ms (`""` `.` `..` `...`, then third blinks); no rings, bars, spinners, shimmer
 
 ### Animation
 | Case | ms |

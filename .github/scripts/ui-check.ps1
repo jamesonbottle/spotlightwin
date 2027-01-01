@@ -433,6 +433,23 @@ foreach ($mode in 'light', 'dark') {
         Keys '{ENTER}'
         Check (Wait-Until { Get-Process notepad -ErrorAction SilentlyContinue }) "user apps only opens a desktop shortcut"
         Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+        $icons = Join-Path $env:LOCALAPPDATA 'Spotlight\icons.dat'
+        Check (Wait-Until { Test-Path $icons } 60) "icons are stored"
+
+        # With the most used on top, what was opened above leads the list once it is no longer saved.
+        Stop-Process -Id $process.Id -Force
+        $process.WaitForExit()
+        Remove-Item $saved -Force
+        Set-Content $settings '{ "mostUsedFirst": true }'
+        $process = Start-App
+        Check (Wait-Until { Visible }) "window shows with the most used on top"
+        Start-Sleep -Seconds 3
+        Keys '% '
+        if (-not (Visible)) { Keys '% ' }
+        Start-Sleep -Seconds 2
+        Shot 'most-used'
+        $rows = @(Rows-Shown)
+        Check ($rows[0] -eq 'Most used' -and $rows -contains 'spotlightshortcut') "the most used lead the list (top: $($rows[0..2] -join ', '))"
     }
     finally {
         if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }

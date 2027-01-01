@@ -132,6 +132,18 @@
                     x:Uid="WinKeyItem"
                     IsChecked="{x:Bind Settings.OpensWithWinKey, Mode=OneWay}"
                     Click="OnWinKeyClicked" />
+                <MenuFlyoutSubItem x:Uid="OrderItem">
+                    <RadioMenuFlyoutItem
+                        x:Uid="NameOrderItem"
+                        GroupName="Order"
+                        IsChecked="{x:Bind Settings.ListsByName, Mode=OneWay}"
+                        Click="OnNameOrderClicked" />
+                    <RadioMenuFlyoutItem
+                        x:Uid="MostUsedOrderItem"
+                        GroupName="Order"
+                        IsChecked="{x:Bind Settings.MostUsedFirst, Mode=OneWay}"
+                        Click="OnMostUsedOrderClicked" />
+                </MenuFlyoutSubItem>
                 <ToggleMenuFlyoutItem
                     x:Name="AppsOnlyItem"
                     x:Uid="AppsOnlyItem"

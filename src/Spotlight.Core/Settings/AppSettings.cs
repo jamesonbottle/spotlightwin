@@ -21,6 +21,9 @@ public sealed class AppSettings
     /// <summary>Has no effect under user apps only.</summary>
     public ToolList Tools { get; set; }
 
+    /// <summary>The most used apps lead the list shown before anything is typed.</summary>
+    public bool MostUsedFirst { get; set; }
+
     /// <summary>A tap of the Windows key opens the search window instead of the Start menu.</summary>
     public bool OpensWithWinKey { get; set; }
 }
