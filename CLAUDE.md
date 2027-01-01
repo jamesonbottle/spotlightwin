@@ -128,7 +128,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Keys: Alt+Space toggle (not registered while the Windows key opens the window); Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
-- App list order (menu; A to Z / Most used on top, default A to Z): most used adds up to `MostUsedApps` (10: the 8 visible rows and 2 more) launched apps, by frecency, under "Most used" after "Pinned"; saved items are left out of it; "All" still holds them
+- App list order (menu; A to Z / Most used on top, default A to Z): most used adds up to `MostUsedApps` (7) launched apps, by frecency, under "Most used" after "Pinned"; saved items are left out of it; "All" still holds them
 - Icons: app, link and task icons are read ahead in the background and stored in `icons.dat` (hashed keys), checked against the shell once per run; file icons are not stored; Windows task item IDs are kept from the listing
 - Pinned: saved items of any kind (saved or removed from a result's right-click menu) lead the empty-query list, A–Z, whatever the app modes, under "Pinned"; the app list follows under "All", still holding them; nothing saved: no headings; headings are rows of the result height in the placeholder's text style, never selected or clicked
 - Query row: magnifier in the shell icon column, beside the text (in command mode a `>` chevron of the same size and center, placeholder "Run"); text aligned with titles
