@@ -33,7 +33,7 @@ internal sealed partial class UserSettings : IDisposable
 
     public bool AppsOnly => _settings.AppsOnly;
 
-    public bool UserAppsOnly => _settings.UserAppsOnly;
+    public bool UserAppsOnly => _settings.NarrowsToUserApps;
 
     public bool OpensWithWinKey => _settings.OpensWithWinKey;
 

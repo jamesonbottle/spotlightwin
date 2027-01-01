@@ -20,6 +20,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial bool OpensWithWinKey { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OffersUserApps))]
     public partial bool AppsOnly { get; set; }
 
     [ObservableProperty]
@@ -29,6 +30,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ListsStandardTools), nameof(ListsAllTools), nameof(ListsMostUsedTools))]
     public partial ToolList Tools { get; set; }
+
+    // Each setting narrows the one above it, so it is offered only where it can take effect.
+    public bool OffersUserApps => AppsOnly;
 
     public bool OffersTools => !UserAppsOnly;
 

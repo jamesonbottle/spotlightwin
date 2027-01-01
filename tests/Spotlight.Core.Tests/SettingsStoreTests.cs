@@ -48,6 +48,13 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.True(store.Load(out _).OpensWithWinKey);
     }
 
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    public void UserAppsOnlyNarrowsAppsOnly(bool appsOnly, bool userAppsOnly, bool expected) =>
+        Assert.Equal(expected, new AppSettings { AppsOnly = appsOnly, UserAppsOnly = userAppsOnly }.NarrowsToUserApps);
+
     [Fact]
     public async Task TheListedToolsAreStandardUntilChosenAndAreKept()
     {
