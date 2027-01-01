@@ -34,6 +34,7 @@ public sealed partial class SearchView : UserControl
             new TypedEventHandler<UIElement, ContextRequestedEventArgs>(OnContextRequested),
             handledEventsToo: true);
         ViewModel.PropertyChanged += OnViewModelChanged;
+        PlaceScrollIndicator();
         // Focus asked for before the first layout is lost.
         Loaded += (_, _) => FocusQuery();
         ResultList.ContainerContentChanging += OnContainerContentChanging;
@@ -41,6 +42,7 @@ public sealed partial class SearchView : UserControl
         ViewModel.ListChanged += (_, _) =>
         {
             ShowMessage();
+            PlaceScrollIndicator();
             ShowSelection();
         };
     }
@@ -385,6 +387,19 @@ public sealed partial class SearchView : UserControl
         {
             ShowSelection(animate: _movingSelection);
         }
+    }
+
+    // The indicator starts at the first item's highlight, so below a heading that leads the list.
+    // The list's tag carries the place into its template.
+    private void PlaceScrollIndicator()
+    {
+        var margin = (Thickness)Application.Current.Resources["ScrollIndicatorMargin"];
+        if (ViewModel.Rows.Count > 0 && ViewModel.Rows[0].IsHeader)
+        {
+            margin.Top += (double)Application.Current.Resources["ResultRowHeight"];
+        }
+
+        ResultList.Tag = margin;
     }
 
     // In the middle of the empty space, or above the rows it must not replace.

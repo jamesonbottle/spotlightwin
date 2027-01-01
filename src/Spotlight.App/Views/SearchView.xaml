@@ -81,7 +81,7 @@
                     Grid.Column="1"
                     Width="{StaticResource ScrollIndicatorWidth}"
                     MinWidth="0"
-                    Margin="{StaticResource ScrollIndicatorMargin}"
+                    Margin="{TemplateBinding Tag}"
                     HorizontalAlignment="Center"
                     Orientation="Vertical"
                     Maximum="{TemplateBinding ScrollableHeight}"
@@ -99,6 +99,7 @@
             <ScrollViewer
                 x:Name="ScrollViewer"
                 Template="{StaticResource ListScrollerTemplate}"
+                Tag="{TemplateBinding Tag}"
                 HorizontalScrollMode="Disabled"
                 HorizontalScrollBarVisibility="Disabled"
                 VerticalScrollMode="Auto"
