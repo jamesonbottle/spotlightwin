@@ -6,7 +6,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 ## Rules
 
 ### Scope
-- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, open with Windows key, apps only, Windows tools in list, user apps only, app list order; result: run as administrator, open file location, save / remove from saved; native menu; opens downward, clear of the pointer); MSI
+- In: installed apps; files/folders on local NTFS; open; run as administrator; `>` commands; one top-center window; tray; right-click menus (query row: start at sign-in, use Windows key, sort apps, search apps only, my apps only, Windows tools; result: run as administrator, open file location, pin / unpin; native menu; opens downward, clear of the pointer); MSI
 - Out: web, network drives, cloud, telemetry, content search, calculator, conversions, dictionary, clipboard history, plugins, settings UI, custom themes, previews, auto-update, service, driver
 - Out (verification): 150%/200% scale, high contrast
 - Scheduled tasks: indexer task only
@@ -114,7 +114,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Sort: category (app < loose program/launcher shortcut < folder < file) → noise → match (exact, prefix, word start/acronym, all words at word starts, substring, all words anywhere, subsequence [apps only, one word]) → frecency → name length → depth → path
 - Library folders (Desktop, Documents, Downloads, Music, Pictures, Videos; known-folder APIs; file search only): a source before the file search, so above every other file and folder, shortcuts included
 - Shell links (`ShellLinkOptions`: Windows tools and `shell:` folders): matched with the apps except under user apps only; in the empty-query list except under user apps only; left out when an app has the same name or target, or the file is missing
-- Windows tools in list (menu; Default / Show all / Show most used; greyed out under user apps only): what the empty-query list holds under apps only and file search alike; Default: the links; All: every link and task; Most used: those opened before; search finds all of them under every choice; overrides "never in the empty-query list" below
+- Windows tools (menu; Default / All / Most used; greyed out under user apps only): what the empty-query list holds under apps only and file search alike; Default: the links; All: every link and task; Most used: those opened before; search finds all of them under every choice; overrides "never in the empty-query list" below
 - Windows tasks (the shell's All Tasks folder): matched by a query with the apps except under user apps only; never in the empty-query list; left out when an app or link has the name; no run as administrator; started from the app (`ShellExecuteEx`), not through Explorer
 - Noise: `WinSxS`, `Temp`, `$Recycle.Bin`, `node_modules`, uninstallers; `Windows\Recent` shortcuts rank as files
 - Invariants (tested): app above every file; deterministic; app-represented shortcut/exe removed; apps render first, files append, selection fixed; bounded top-N heap
@@ -128,9 +128,9 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Keys: Alt+Space toggle (not registered while the Windows key opens the window); Up/Down; Enter; Shift+Enter run first result as administrator; Backspace at the start of a command leaves command mode; Tab completes a command; Esc/focus loss hide + clear; Ctrl+Q quit both
 - Run as administrator: apps, `.exe .bat .cmd .lnk .msc`, commands
 - Row: type glyph, shell icon (`SIIGBF_ICONONLY`, async, cached, empty until loaded), title/subtitle; right column: dots
-- App list order (menu; A to Z / Most used on top, default A to Z): most used adds up to `MostUsedApps` (7) launched apps, by frecency, under "Most used" after "Pinned"; saved items are left out of it; "All" still holds them
+- Sort apps (menu; A–Z / Most used first, default A–Z): most used adds up to `MostUsedApps` (7) launched apps, by frecency, under "Most used" after "Pinned"; saved items are left out of it; "All" still holds them
 - Icons: app, link and task icons are read ahead in the background and stored in `icons.dat` (hashed keys), checked against the shell once per run; file icons are not stored; Windows task item IDs are kept from the listing
-- Pinned: saved items of any kind (saved or removed from a result's right-click menu) lead the empty-query list, A–Z, whatever the app modes, under "Pinned"; the app list follows under "All", still holding them; nothing saved: no headings; headings are rows of the result height in the placeholder's text style, never selected or clicked
+- Pinned: saved items of any kind (pinned or unpinned from a result's right-click menu) lead the empty-query list, A–Z, whatever the app modes, under "Pinned"; the app list follows under "All", still holding them; nothing saved: no headings; headings are rows of the result height in the placeholder's text style, never selected or clicked
 - Query row: magnifier in the shell icon column, beside the text (in command mode a `>` chevron of the same size and center, placeholder "Run"); text aligned with titles
 - No clear button, type label, thumbnails, emoji, third-party fonts
 - Segoe UI Variable, Segoe Fluent Icons; app icon: Fluent UI System Icons (MIT), 16–256 px; tray/window black or white by theme; program file and shortcut white with black outline, 16–256 px

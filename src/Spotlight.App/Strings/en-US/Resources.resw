@@ -13,23 +13,23 @@
   <data name="CommandPlaceholder" xml:space="preserve"><value>Run</value></data>
   <data name="IndexingDots.Status" xml:space="preserve"><value>Indexing</value></data>
   <data name="IndexingText.Text" xml:space="preserve"><value>Indexing</value></data>
-  <data name="StartupItem.Text" xml:space="preserve"><value>Start with Windows</value></data>
-  <data name="WinKeyItem.Text" xml:space="preserve"><value>Open with Windows key</value></data>
-  <data name="AppsOnlyItem.Text" xml:space="preserve"><value>Apps only</value></data>
+  <data name="StartupItem.Text" xml:space="preserve"><value>Start at sign-in</value></data>
+  <data name="WinKeyItem.Text" xml:space="preserve"><value>Use Windows key</value></data>
+  <data name="AppsOnlyItem.Text" xml:space="preserve"><value>Search apps only</value></data>
   <data name="RunAsAdminItem.Text" xml:space="preserve"><value>Run as administrator</value></data>
   <data name="OpenLocationItem.Text" xml:space="preserve"><value>Open file location</value></data>
-  <data name="OrderItem.Text" xml:space="preserve"><value>App list order</value></data>
-  <data name="NameOrderItem.Text" xml:space="preserve"><value>A to Z</value></data>
-  <data name="MostUsedOrderItem.Text" xml:space="preserve"><value>Most used on top</value></data>
+  <data name="OrderItem.Text" xml:space="preserve"><value>Sort apps</value></data>
+  <data name="NameOrderItem.Text" xml:space="preserve"><value>A–Z</value></data>
+  <data name="MostUsedOrderItem.Text" xml:space="preserve"><value>Most used first</value></data>
   <data name="MostUsedHeader" xml:space="preserve"><value>Most used</value></data>
-  <data name="ToolsItem.Text" xml:space="preserve"><value>Windows tools in list</value></data>
+  <data name="ToolsItem.Text" xml:space="preserve"><value>Windows tools</value></data>
   <data name="StandardToolsItem.Text" xml:space="preserve"><value>Default</value></data>
-  <data name="AllToolsItem.Text" xml:space="preserve"><value>Show all</value></data>
-  <data name="MostUsedToolsItem.Text" xml:space="preserve"><value>Show most used</value></data>
-  <data name="UserAppsOnlyItem.Text" xml:space="preserve"><value>User apps only</value></data>
+  <data name="AllToolsItem.Text" xml:space="preserve"><value>All</value></data>
+  <data name="MostUsedToolsItem.Text" xml:space="preserve"><value>Most used</value></data>
+  <data name="UserAppsOnlyItem.Text" xml:space="preserve"><value>My apps only</value></data>
   <data name="SettingsNotSaved" xml:space="preserve"><value>Could not save</value></data>
-  <data name="SaveItem.Text" xml:space="preserve"><value>Save</value></data>
-  <data name="UnsaveItem.Text" xml:space="preserve"><value>Remove from saved</value></data>
+  <data name="SaveItem.Text" xml:space="preserve"><value>Pin</value></data>
+  <data name="UnsaveItem.Text" xml:space="preserve"><value>Unpin</value></data>
   <data name="SavedNotStored" xml:space="preserve"><value>Could not save</value></data>
   <data name="PinnedHeader" xml:space="preserve"><value>Pinned</value></data>
   <data name="AllHeader" xml:space="preserve"><value>All</value></data>
