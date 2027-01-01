@@ -147,7 +147,7 @@ Flow: hotkey → type → Enter. Apps rank above files.
 | Selection cross-fade | 80 |
 
 - Platform transitions first; decelerate in, accelerate out; no bounce, overshoot, scale, stagger, slide
-- Result list: no item animations (add, remove, reorder)
+- Result list: no item animations (add, remove, reorder), except while files are searched: a file or folder result fades in (`ResultFadeInDuration`, 130 ms) and the row it replaces fades out where it stood (`ResultFadeOutDuration`, 100 ms); apps only search and the empty-query list change at once
 - Diff by stable ID, never clear/refill; unchanged rows static
 - New keystroke retargets from current values; input never delayed
 - No resize after the window is placed

@@ -31,6 +31,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private readonly IIndexStatus _index;
     private readonly CommandNames _commands;
     private readonly UserSettings _settings;
+    // The rows of the last complete results.
+    private HashSet<SearchItem> _settled = [];
     private string _typed = string.Empty;
     private readonly ResourceLoader _text = new();
     private readonly SavedStore _saved;
@@ -78,6 +80,9 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
     /// <summary>Raised once the rows and the message are up to date.</summary>
     public event EventHandler? ListChanged;
+
+    /// <summary>Raised before the rows change, with those to be faded out where they stand.</summary>
+    public event EventHandler<IReadOnlyList<ResultRow>>? Replacing;
 
     public event EventHandler? HideRequested;
 
@@ -408,7 +413,12 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             if (last || (shown.Count > 0 && !refresh))
             {
                 var message = shown.Count == 0 ? _text.GetString("NoResults") : string.Empty;
-                Show(query, shown.Select(_rows.Create).ToArray(), message, keepSelection: refresh || _shownQuery == query);
+                Show(
+                    query,
+                    shown.Select(_rows.Create).ToArray(),
+                    message,
+                    keepSelection: refresh || _shownQuery == query,
+                    filesPending: !last);
             }
         }
     }
@@ -426,11 +436,17 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     }
 
     private void Show(
-        string query, IReadOnlyList<ResultRow> rows, string message, bool keepSelection, ResultRow? command = null)
+        string query,
+        IReadOnlyList<ResultRow> rows,
+        string message,
+        bool keepSelection,
+        ResultRow? command = null,
+        bool filesPending = false)
     {
         _shownQuery = query;
         _command = command;
         var selected = keepSelection && SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex] : null;
+        Fade(query, rows, filesPending);
         ListSync.Apply(Rows, rows, ResultRow.Same);
 
         var index = selected is null ? -1 : Rows.IndexOf(selected);
@@ -443,6 +459,28 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
 
         SelectedIndex = index;
         SetMessage(message);
+    }
+
+    // Only where files are searched: a list of apps alone changes at once.
+    private void Fade(string query, IReadOnlyList<ResultRow> wanted, bool filesPending)
+    {
+        var items = wanted.Select(row => row.Result.Item).ToArray();
+        if (query.Length > 0 && !CommandLine.IsCommand(query) && !_settings.AppsOnly)
+        {
+            var (coming, going) = ResultFade.Plan(
+                Rows.Select(row => row.Result.Item).ToArray(), items, _settled, filesPending);
+            foreach (var index in coming)
+            {
+                wanted[index].FadesIn = true;
+            }
+
+            Replacing?.Invoke(this, going.Select(index => Rows[index]).ToArray());
+        }
+
+        if (!filesPending)
+        {
+            _settled = [.. items];
+        }
     }
 
     private void SetMessage(string message)

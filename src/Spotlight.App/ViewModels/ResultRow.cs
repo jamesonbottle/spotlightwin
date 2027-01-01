@@ -22,6 +22,9 @@ public sealed partial class ResultRow(
 
     public bool IsEntry => !IsHeader;
 
+    /// <summary>Set for a row that fades in when it is first drawn.</summary>
+    internal bool FadesIn { get; set; }
+
     [ObservableProperty]
     public partial ImageSource? Icon { get; set; }
 
