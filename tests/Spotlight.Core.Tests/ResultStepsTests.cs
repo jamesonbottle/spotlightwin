@@ -27,6 +27,20 @@ public sealed class ResultStepsTests
     }
 
     [Fact]
+    public async Task WhileTheHoldLastsAnEarlierAnswerIsNotListedAlone()
+    {
+        await using var steps = Read([Answered("Tool", Category.App), Answered("Tools", Category.Folder), _files.Task]);
+
+        var step = steps.MoveNextAsync().AsTask();
+        Assert.False(step.IsCompleted);
+        _files.SetResult([Result("tool.txt", Category.File)]);
+
+        Assert.True(await step);
+        Assert.Equal(["Tool", "Tools", "tool.txt"], Names(steps.Current));
+        Assert.False(await steps.MoveNextAsync());
+    }
+
+    [Fact]
     public async Task ASlowSourceDoesNotKeepTheOthersOffTheList()
     {
         await using var steps = Read([Answered("Tool", Category.App), _files.Task]);

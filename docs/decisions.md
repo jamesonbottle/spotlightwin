@@ -351,10 +351,13 @@
 
 ## Listing results (2027-01-02)
 
-- **One step (custom code, `ResultSteps`):** rows wait up to 250 ms for the slower sources, so the
-  previous list is replaced once by a complete one.
+- **One step (custom code, `ResultSteps`):** rows wait for every source, so the previous list is
+  replaced once by a complete one.
+- **A time limit on that wait:** rejected for a running indexer: a search past it changed the list
+  twice, which looks like reordering without input. Kept (250 ms) while the indexer starts, which
+  may wait at the UAC prompt.
 - **Keeping the last answer's matching rows:** rejected: they answer another query, so the real
   answer swaps them out a moment later.
 - **Listing each source as it answers:** rejected: the file rows leave and return at every keystroke.
-- **Cost:** with files searched too, app rows appear when the file search answers, 250 ms at the
-  latest. A search slower than that still appends below the apps.
+- **Cost:** with files searched too, app rows appear when the file search answers. Enter does not
+  wait: it lists what has answered and opens the first row.

@@ -39,6 +39,8 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     private string _shownQuery = string.Empty;
     // Completes once the latest run has listed something.
     private TaskCompletionSource _listed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    // Completed by a key that cannot wait for the slower sources.
+    private TaskCompletionSource _hurry = new(TaskCreationOptions.RunContinuationsAsynchronously);
     // Run by Enter, never listed: the glyph in the query row stands for it.
     private ResultRow? _command;
 
@@ -268,11 +270,12 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
     }
 
     // Rows left from an earlier query must not be what a key opens. The first rows listed for this
-    // one will do: a slower source only adds below them.
+    // one will do: a slower source only adds below them. The key does not wait for that source.
     private async Task<bool> SettleAsync()
     {
         if (_shownQuery != Query)
         {
+            _hurry.TrySetResult();
             await Task.WhenAny(_latest, _listed.Task);
         }
 
@@ -356,6 +359,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         _current = new CancellationTokenSource();
         var cancellation = _current.Token;
         _listed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _hurry = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         try
         {
@@ -401,8 +405,13 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
         var answers = _sources
             .Select(source => source.SearchAsync(query, _search.MaxResults, cancellation).AsTask())
             .ToList();
-        // The same query again waits for every source, so that none of its rows leaves and returns.
-        var hold = Task.Delay(refresh ? Timeout.InfiniteTimeSpan : _search.ListDelay, _time, cancellation);
+        // A list that changes twice looks as if it reorders by itself, so a running indexer is waited
+        // for however long it takes. One still starting may sit at the UAC prompt: apps do not wait.
+        // The same query again waits too, so that none of its rows leaves and returns.
+        var delay = refresh || _index.IsConnected ? Timeout.InfiniteTimeSpan : _search.ListDelay;
+        var hold = refresh
+            ? Task.Delay(delay, _time, cancellation)
+            : Task.WhenAny(Task.Delay(delay, _time, cancellation), _hurry.Task);
         await foreach (var shown in ResultSteps.ReadAsync(answers, hold, _search.MaxResults, _fileTypes, cancellation))
         {
             // A newer keystroke may have come while the rows were on their way here.

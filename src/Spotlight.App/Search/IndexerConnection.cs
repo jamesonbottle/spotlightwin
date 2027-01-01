@@ -28,6 +28,8 @@ internal sealed class IndexerConnection(IndexerOptions options) : IIndexStatus, 
 
     public bool IsIndexing { get; private set; }
 
+    public bool IsConnected => Service is not null && _rpc is { Completion.IsCompleted: false };
+
     /// <summary>Null until connected, and after the indexer is lost.</summary>
     public ISearchService? Service { get; private set; }
 
