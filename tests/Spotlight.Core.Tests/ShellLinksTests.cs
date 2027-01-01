@@ -89,7 +89,7 @@ public sealed class ShellLinksTests
     }
 
     [Theory]
-    [InlineData(ToolList.Standard, "App")]
+    [InlineData(ToolList.Standard, "App,Services,Credential Manager,Group Policy Editor")]
     [InlineData(ToolList.All, "App,Services,Credential Manager,Group Policy Editor,Mouse")]
     [InlineData(ToolList.MostUsed, "App,Services,Mouse")]
     public void TheListHoldsTheToolsThatWereChosen(ToolList choice, string expected)
@@ -98,14 +98,14 @@ public sealed class ShellLinksTests
         var tasks = ShellLinks.Tasks([("Mouse", "::{a}")]);
 
         var listed = ShellLinks.Listed(
-            [app], Find(), tasks, choice, tool => tool.Name is "Services" or "Mouse");
+            [app, .. Find()], tasks, choice, tool => tool.Name is "Services" or "Mouse");
 
         Assert.Equal(expected.Split(','), listed.Select(item => item.Name));
     }
 
     [Fact]
     public void MostUsedDropsAListedLinkThatWasNeverOpened() =>
-        Assert.Empty(ShellLinks.Listed(Find(), Find(), [], ToolList.MostUsed, _ => false));
+        Assert.Empty(ShellLinks.Listed(Find(), [], ToolList.MostUsed, _ => false));
 
     [Fact]
     public void EveryDefaultLinkHasItsOwnName()

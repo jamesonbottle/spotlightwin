@@ -82,7 +82,8 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - UAC declined (1223): apps work; row "File search needs admin. Enter to retry."
 - Launch: `IShellDispatch2.ShellExecute` (parent `explorer.exe`); no shell: `ShellExecuteEx`
 - User apps only (default off): apps come from taskbar pins, desktops and Start menu (user and all users) plus the packaged (Store and built-in) apps of AppsFolder, leaving out the Start menu (user and all users) folders Accessibility, Maintenance, Windows Accessories, Windows PowerShell, Windows System and Windows Tools; no shell links; a subset of apps only; files unaffected
-- Apps only (default on): no indexer; AppsFolder, taskbar pins, Start menu, desktops, Quick Launch, listed and searched as one app list with the shell links, holding every user app; a `.exe` is listed under its file description; entries without a title are left out; `.exe .lnk .appref-ms`, launcher-scheme `.url`
+- App list (unless user apps only), the same with apps only on or off: AppsFolder, taskbar pins, Start menu, desktops, Quick Launch, listed and searched as one app list with the shell links, holding every user app; a `.exe` is listed under its file description; entries without a title are left out; `.exe .lnk .appref-ms`, launcher-scheme `.url`
+- Apps only (default on): no indexer; off: files are searched too, the app list is unchanged
 
 ### IPC and security
 - Named pipe, `FirstPipeInstance` (name taken → exit), ACL = App user SID; name derived from SID
@@ -111,8 +112,8 @@ Flow: hotkey → type → Enter. Apps rank above files.
 - Query: outer and repeated spaces dropped (`d ` = `d`, no new search); spaces in a name query mean all words, any order; in order, a space stands for any run of `` ._-+,()[]``; path queries are literal
 - Sort: category (app < loose program/launcher shortcut < folder < file) → noise → match (exact, prefix, word start/acronym, all words at word starts, substring, all words anywhere, subsequence [apps only, one word]) → frecency → name length → depth → path
 - Library folders (Desktop, Documents, Downloads, Music, Pictures, Videos; known-folder APIs; file search only): a source before the file search, so above every other file and folder, shortcuts included
-- Shell links (`ShellLinkOptions`: Windows tools and `shell:` folders): matched with the apps except under user apps only; in the empty-query list only under apps only; left out when an app has the same name or target, or the file is missing
-- Windows tools in list (menu; Default / Show all / Show most used; hidden under user apps only): what the empty-query list holds under apps only and file search alike; Default: the links under apps only, else none; All: every link and task; Most used: those opened before; search finds all of them under every choice; overrides "never in the empty-query list" below
+- Shell links (`ShellLinkOptions`: Windows tools and `shell:` folders): matched with the apps except under user apps only; in the empty-query list except under user apps only; left out when an app has the same name or target, or the file is missing
+- Windows tools in list (menu; Default / Show all / Show most used; hidden under user apps only): what the empty-query list holds under apps only and file search alike; Default: the links; All: every link and task; Most used: those opened before; search finds all of them under every choice; overrides "never in the empty-query list" below
 - Windows tasks (the shell's All Tasks folder): matched by a query with the apps except under user apps only; never in the empty-query list; left out when an app or link has the name; no run as administrator; started from the app (`ShellExecuteEx`), not through Explorer
 - Noise: `WinSxS`, `Temp`, `$Recycle.Bin`, `node_modules`, uninstallers; `Windows\Recent` shortcuts rank as files
 - Invariants (tested): app above every file; deterministic; app-represented shortcut/exe removed; apps render first, files append, selection fixed; bounded top-N heap

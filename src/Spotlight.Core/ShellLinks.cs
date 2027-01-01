@@ -66,11 +66,10 @@ public static class ShellLinks
     }
 
     /// <summary>The list shown before anything is typed, with the Windows tools the choice asks for.</summary>
-    /// <param name="apps">What is listed as it is; it may hold some of the links.</param>
+    /// <param name="apps">Every app, the links among them.</param>
     /// <param name="used">True for a tool that has been opened.</param>
     public static IReadOnlyList<SearchItem> Listed(
         IReadOnlyList<SearchItem> apps,
-        IReadOnlyList<SearchItem> links,
         IReadOnlyList<SearchItem> tasks,
         ToolList choice,
         Func<SearchItem, bool> used)
@@ -83,8 +82,7 @@ public static class ShellLinks
             return apps;
         }
 
-        SearchItem[] linked = [.. apps, .. NotAmong(links, apps)];
-        SearchItem[] all = [.. linked, .. NotAmong(tasks, linked)];
+        SearchItem[] all = [.. apps, .. NotAmong(tasks, apps)];
         return choice == ToolList.All
             ? all
             : [.. all.Where(item => !(IsLink(item) || item.ShellName.Length > 0) || used(item))];

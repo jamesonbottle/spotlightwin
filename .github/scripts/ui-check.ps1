@@ -125,6 +125,11 @@ Set-Content $settings '{ "appsOnly": false }'
 
 foreach ($mode in 'light', 'dark') {
     Set-ItemProperty $theme AppsUseLightTheme ([int]($mode -eq 'light'))
+    # A name that starts with no letter, so it leads the list.
+    $first = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) '0spotlight.lnk'
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($first)
+    $link.TargetPath = Join-Path $env:SystemRoot 'System32\notepad.exe'
+    $link.Save()
     $process = Start-App
     try {
         Check (Wait-Until { Visible }) "$mode window appears"
@@ -140,6 +145,7 @@ foreach ($mode in 'light', 'dark') {
         $null = [Ui.User32]::GetWindowRect((Window), [ref]$at)
         $null = [Ui.User32]::SetCursorPos($at.Left + 200, $at.Top + 200)
         $before = @(Rows-Shown)
+        Check ($before[0] -eq '0spotlight') "$mode file search keeps desktop shortcuts listed (top: $($before[0]))"
         Wheel -120
         Start-Sleep -Seconds 2
         Shot "$mode-wheel"
@@ -353,6 +359,7 @@ foreach ($mode in 'light', 'dark') {
     }
     finally {
         if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+        Remove-Item $first -Force -ErrorAction SilentlyContinue
     }
 }
 

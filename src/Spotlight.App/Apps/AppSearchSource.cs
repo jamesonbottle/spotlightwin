@@ -10,10 +10,9 @@ using Spotlight.Core.Settings;
 namespace Spotlight.App.Apps;
 
 /// <summary>
-/// Installed programs, or every app while only apps are searched, or only those the user keeps at
-/// hand and the packaged apps. The shell links are listed with every app, only matched by a query beside the installed
-/// programs, and left out of the user's apps. The Windows tasks are only matched by a query, and left out of the
-/// user's apps.
+/// Every app, shell links included, or only those the user keeps at hand and the packaged apps. The file
+/// search adds files to either and takes nothing away. The Windows tasks are matched by a query, listed only
+/// when chosen, and left out of the user's apps.
 /// </summary>
 internal sealed class AppSearchSource(
     Ranker ranker,
@@ -25,7 +24,6 @@ internal sealed class AppSearchSource(
     TimeProvider time)
     : ISearchSource, IBrowseSource
 {
-    private readonly CachedItems _installed = new(AppsFolder.Read, options.AppRefreshAge, time);
     private readonly CachedItems _all = new(
         () => AppList.All(AppsFolder.Read(), ShortcutFolders.Read(shortcuts), FindLinks(shellLinks)),
         options.AppRefreshAge,
@@ -35,17 +33,13 @@ internal sealed class AppSearchSource(
             () => AppList.UserApps(AppsFolder.Read(), ShortcutFolders.ReadUserApps(shortcuts)),
             options.AppRefreshAge,
             time);
-    private readonly CachedItems _links = new(() => FindLinks(shellLinks), options.AppRefreshAge, time);
-
     private readonly CachedItems _tasks = new(ControlPanelTasks.Read, options.AppRefreshAge, time);
 
-    private CachedItems Current =>
-        settings.UserAppsOnly ? _users : settings.AppsOnly ? _all : _installed;
+    private CachedItems Current => settings.UserAppsOnly ? _users : _all;
 
     public void RefreshIfStale()
     {
         Current.RefreshIfStale();
-        _links.RefreshIfStale();
         _tasks.RefreshIfStale();
     }
 
@@ -61,7 +55,6 @@ internal sealed class AppSearchSource(
         var now = time.GetUtcNow();
         return ShellLinks.Listed(
             apps,
-            await _links.GetAsync(cancellationToken),
             await _tasks.GetAsync(cancellationToken),
             settings.Tools,
             tool => frecency.Score(tool.Id, now) > 0);
@@ -72,14 +65,10 @@ internal sealed class AppSearchSource(
     {
         var source = Current;
         var apps = await source.GetAsync(cancellationToken);
-        var links = source == _installed
-            ? ShellLinks.NotAmong(await _links.GetAsync(cancellationToken), apps)
-            : [];
-        SearchItem[] listed = [.. apps, .. links];
         var tasks = source == _users
             ? []
-            : ShellLinks.NotAmong(await _tasks.GetAsync(cancellationToken), listed);
-        return ranker.Rank(listed.Concat(tasks), query, limit, time.GetUtcNow());
+            : ShellLinks.NotAmong(await _tasks.GetAsync(cancellationToken), apps);
+        return ranker.Rank(apps.Concat(tasks), query, limit, time.GetUtcNow());
     }
 
     private static IReadOnlyList<SearchItem> FindLinks(ShellLinkOptions links) =>
