@@ -25,30 +25,6 @@ internal static class Motion
     public static TimeSpan Duration(string metric) =>
         TimeSpan.FromMilliseconds((double)Application.Current.Resources[metric]);
 
-    /// <summary>Shows an element at once, ending any fade it was in.</summary>
-    public static void Show(UIElement element)
-    {
-        var visual = ElementCompositionPreview.GetElementVisual(element);
-        visual.StopAnimation(nameof(Visual.Opacity));
-        visual.Opacity = 1;
-    }
-
-    /// <summary>Fades out an element, then calls <paramref name="done"/>.</summary>
-    public static void FadeOut(UIElement element, string metric, Action done)
-    {
-        var visual = ElementCompositionPreview.GetElementVisual(element);
-        var compositor = visual.Compositor;
-        var batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
-        var animation = compositor.CreateScalarKeyFrameAnimation();
-        // Accelerate out.
-        animation.InsertKeyFrame(
-            1f, 0f, compositor.CreateCubicBezierEasingFunction(new Vector2(1f, 0f), new Vector2(1f, 1f)));
-        animation.Duration = Duration(metric);
-        visual.StartAnimation(nameof(Visual.Opacity), animation);
-        batch.Completed += (_, _) => done();
-        batch.End();
-    }
-
     /// <summary>Fades in an element that was not on screen.</summary>
     public static void FadeIn(UIElement element, string metric)
     {

@@ -22,15 +22,4 @@ public static class ResultMerge
         var matches = shown.Concat(late.Where(result => !result.Item.IsNotice && !listed.Contains(result.Item.Id) && !apps.Covers(result.Item)));
         return [.. matches.Take(limit - notices.Length), .. notices];
     }
-
-    /// <summary>
-    /// The rows to show while later sources are still searching: what has arrived, then the files
-    /// already on screen, which stay until their replacements are ready.
-    /// </summary>
-    public static IReadOnlyList<SearchResult> Hold(
-        IReadOnlyList<SearchResult> arrived,
-        IReadOnlyList<SearchResult> onScreen,
-        int limit,
-        FileTypeOptions fileTypes) =>
-        Append(arrived, onScreen.Where(result => ResultFade.IsFile(result.Item)).ToArray(), limit, fileTypes);
 }

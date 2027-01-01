@@ -327,9 +327,6 @@
                 </ListView.ItemTemplate>
             </ListView>
 
-            <!-- Rows on their way out, drawn where they stood while what replaces them comes in. -->
-            <Canvas x:Name="LeavingRows" Grid.Row="1" IsHitTestVisible="False" />
-
             <TextBlock
                 x:Name="CenterMessage"
                 Grid.RowSpan="2"

@@ -13,7 +13,6 @@ public static extern uint ExtractIconEx(string file, int index, IntPtr large, In
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
 [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr window);
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
-[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint param, IntPtr value, uint flags);
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
 [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
@@ -361,93 +360,6 @@ foreach ($mode in 'light', 'dark') {
     finally {
         if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
         Remove-Item $first -Force -ErrorAction SilentlyContinue
-    }
-}
-
-# Apps above files while typing, as files arrive: every listed row has to be drawn. Runners have
-# animations off, which would skip the fades.
-& {
-    # SPI_GETCLIENTAREAANIMATION and SPI_SETCLIENTAREAANIMATION.
-    $hold = [System.Runtime.InteropServices.Marshal]::AllocHGlobal(4)
-    $null = [Ui.User32]::SystemParametersInfo(0x1042, 0, $hold, 0)
-    $animated = [System.Runtime.InteropServices.Marshal]::ReadInt32($hold)
-    [System.Runtime.InteropServices.Marshal]::FreeHGlobal($hold)
-    Write-Host "Animations were $animated"
-    $null = [Ui.User32]::SystemParametersInfo(0x1043, 0, [IntPtr]1, 2)
-
-    # The names of the rows seen, and those of them with nothing drawn where the text goes.
-    function Drawn {
-        $type = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), ([System.Windows.Automation.ControlType]::ListItem)
-        $items = [System.Windows.Automation.AutomationElement]::FromHandle((Window)).FindAll([System.Windows.Automation.TreeScope]::Descendants, $type)
-        $window = New-Object Ui.User32+Rect
-        $null = [Ui.User32]::GetWindowRect((Window), [ref]$window)
-        $names = @(); $blank = @()
-        foreach ($item in $items) {
-            $r = $item.Current.BoundingRectangle
-            if ($r.IsEmpty -or $r.Top -lt $window.Top + 60 -or $r.Bottom -gt $window.Bottom) { continue }
-            $row = New-Object System.Drawing.Bitmap ([int]$r.Width), ([int]$r.Height)
-            $graphics = [System.Drawing.Graphics]::FromImage($row)
-            $graphics.CopyFromScreen([int]$r.Left, [int]$r.Top, 0, 0, $row.Size)
-            $back = $row.GetPixel($row.Width - 10, [int]($row.Height / 2))
-            $ink = 0
-            for ($x = 90; $x -lt 300; $x += 1) {
-                for ($y = 6; $y -lt $row.Height - 6; $y += 2) {
-                    if ([Math]::Abs($row.GetPixel($x, $y).GetBrightness() - $back.GetBrightness()) -gt 0.25) { $ink++ }
-                }
-            }
-            $graphics.Dispose(); $row.Dispose()
-            $names += $item.Current.Name
-            if ($ink -lt 20) { $blank += $item.Current.Name }
-        }
-        @{ Names = $names; Blank = $blank }
-    }
-    function Type-Slowly([string]$text, [int]$pause) {
-        foreach ($key in $text.ToCharArray()) {
-            [System.Windows.Forms.SendKeys]::SendWait([string]$key)
-            Start-Sleep -Milliseconds $pause
-        }
-    }
-
-    $probes = 1..6 | ForEach-Object { Join-Path $env:USERPROFILE "remove probe $_.txt" }
-    $probes | ForEach-Object { Set-Content $_ 'probe' }
-    Set-Content $settings '{ "appsOnly": false }'
-    Set-ItemProperty $theme AppsUseLightTheme 0
-    $process = Start-App
-    try {
-        Check (Wait-Until { Visible }) "window shows for the drawn rows check"
-        Start-Sleep -Seconds 3
-        Keys '% '
-        if (-not (Visible)) { Keys '% ' }
-        $null = [Ui.User32]::SetCursorPos(5, 5)
-        $bad = @(); $files = 0; $trial = 0
-        foreach ($pause in 0, 30, 60, 90, 120, 200, 400) {
-            foreach ($way in 'typed', 'erased', 'reshown') {
-                $trial++
-                if ($way -eq 'reshown') { Keys '{ESC}'; Keys '% ' } else { Keys '^a{BACKSPACE}' }
-                Type-Slowly 'remove pr' $pause
-                if ($way -eq 'erased') {
-                    Start-Sleep -Seconds 1
-                    foreach ($n in 1..3) { [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE}'); Start-Sleep -Milliseconds $pause }
-                    Type-Slowly ' pr' $pause
-                }
-                Start-Sleep -Seconds 2
-                $seen = Drawn
-                $files += @($seen.Names | Where-Object { $_ -like 'remove probe*' }).Count
-                Write-Host "Trial $trial ($way, $pause ms): $($seen.Names.Count) rows, blank: $($seen.Blank -join ', ')"
-                if ($seen.Blank.Count) {
-                    if (-not $bad.Count) { Shot 'blank-rows' }
-                    $bad += $trial
-                }
-                if ($trial -eq 1) { Shot 'mixed' }
-            }
-        }
-        Check ($files -gt 0) "files are listed under apps ($files)"
-        Check (-not $bad.Count) "every listed row is drawn (blank in trials: $($bad -join ', '))"
-    }
-    finally {
-        if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
-        $probes | Remove-Item -Force -ErrorAction SilentlyContinue
-        $null = [Ui.User32]::SystemParametersInfo(0x1043, 0, [IntPtr]$animated, 2)
     }
 }
 

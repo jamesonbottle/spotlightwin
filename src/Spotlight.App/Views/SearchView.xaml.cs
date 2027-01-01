@@ -38,11 +38,9 @@ public sealed partial class SearchView : UserControl
         // Focus asked for before the first layout is lost.
         Loaded += (_, _) => FocusQuery();
         ResultList.ContainerContentChanging += OnContainerContentChanging;
-        ViewModel.Replacing += (_, rows) => FadeOut(rows);
         // New results are shown where they belong at once; only a move by key scrolls.
         ViewModel.ListChanged += (_, _) =>
         {
-            DropReturned();
             ShowMessage();
             PlaceScrollIndicator();
             ShowSelection();
@@ -343,21 +341,6 @@ public sealed partial class SearchView : UserControl
             return;
         }
 
-        // Containers are reused, so a fade left on one is ended.
-        if (args.ItemContainer.ContentTemplateRoot is { } content)
-        {
-            if (row.FadesIn && Motion.Enabled)
-            {
-                Motion.FadeIn(content, "ResultFadeInDuration");
-            }
-            else
-            {
-                Motion.Show(content);
-            }
-
-            row.FadesIn = false;
-        }
-
         // A heading takes no pointer: no highlight, no click. Containers are reused, so set both ways.
         args.ItemContainer.IsHitTestVisible = row.IsEntry;
 
@@ -417,56 +400,6 @@ public sealed partial class SearchView : UserControl
         }
 
         ResultList.Tag = margin;
-    }
-
-    // Called while the rows still stand where they are seen.
-    private void FadeOut(IReadOnlyList<ResultRow> rows)
-    {
-        if (!Motion.Enabled)
-        {
-            return;
-        }
-
-        foreach (var row in rows)
-        {
-            if (ResultList.ContainerFromItem(row) is not ListViewItem container)
-            {
-                continue;
-            }
-
-            var place = container.TransformToVisual(LeavingRows).TransformPoint(default);
-            if (place.Y < 0 || place.Y >= LeavingRows.ActualHeight)
-            {
-                continue;
-            }
-
-            var leaving = new ContentPresenter
-            {
-                Content = row,
-                ContentTemplate = ResultList.ItemTemplate,
-                Width = container.ActualWidth,
-                HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            };
-            Canvas.SetLeft(leaving, place.X);
-            Canvas.SetTop(leaving, place.Y);
-            LeavingRows.Children.Add(leaving);
-            Motion.FadeOut(leaving, "ResultFadeOutDuration", () => LeavingRows.Children.Remove(leaving));
-        }
-    }
-
-    // A row that is listed again is not also drawn on its way out.
-    private void DropReturned()
-    {
-        var listed = ViewModel.Rows.Select(row => row.Result.Item).ToHashSet();
-        var cleared = ViewModel.Query.Length == 0;
-        for (var index = LeavingRows.Children.Count - 1; index >= 0; index--)
-        {
-            if (cleared || (LeavingRows.Children[index] is ContentPresenter { Content: ResultRow row }
-                && listed.Contains(row.Result.Item)))
-            {
-                LeavingRows.Children.RemoveAt(index);
-            }
-        }
     }
 
     // In the middle of the empty space, or above the rows it must not replace.
