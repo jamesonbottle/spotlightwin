@@ -54,7 +54,7 @@ internal static class ControlPanelTasks
 
         fixed (byte* pointer = id)
         {
-            PInvoke.SHCreateItemFromIDList<IShellItemImageFactory>((ITEMIDLIST*)pointer, out var factory)
+            PInvoke.SHCreateItemFromIDList<IShellItemImageFactory>(in *(ITEMIDLIST*)pointer, out var factory)
                 .ThrowOnFailure();
             return factory;
         }
